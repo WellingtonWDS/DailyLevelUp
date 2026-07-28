@@ -1,0 +1,9 @@
+/*
+renderXP()
+
+renderCoins()
+
+renderLevel()
+
+renderAvatar()
+*/

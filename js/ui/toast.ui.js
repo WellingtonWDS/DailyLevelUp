@@ -1,0 +1,435 @@
+/**
+ * ============================================================
+ * Daily Level Up
+ * Toast UI
+ * ============================================================
+ */
+
+const TOAST_TYPES = {
+    success: {
+        icon: "✅",
+        title: "Sucesso",
+        container:
+            "border-green-500/30 bg-green-500/10",
+        titleColor:
+            "text-green-400"
+    },
+
+    error: {
+        icon: "⚠️",
+        title: "Erro",
+        container:
+            "border-red-500/30 bg-red-500/10",
+        titleColor:
+            "text-red-400"
+    },
+
+    warning: {
+        icon: "🔔",
+        title: "Atenção",
+        container:
+            "border-orange-500/30 bg-orange-500/10",
+        titleColor:
+            "text-orange-400"
+    },
+
+    info: {
+        icon: "ℹ️",
+        title: "Informação",
+        container:
+            "border-blue-500/30 bg-blue-500/10",
+        titleColor:
+            "text-blue-400"
+    },
+
+    levelup: {
+        icon: "🏆",
+        title: "Level Up!",
+        container:
+            "border-purple-500/40 bg-purple-500/10",
+        titleColor:
+            "text-purple-300"
+    }
+};
+
+let toastContainer = null;
+
+/**
+ * Escapa HTML para evitar injeção de conteúdo.
+ */
+function escapeHtml(value) {
+
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+}
+
+/**
+ * Cria o container global de toasts, caso ainda não exista.
+ */
+function ensureToastContainer() {
+
+    if (toastContainer?.isConnected) {
+        return toastContainer;
+    }
+
+    toastContainer =
+        document.getElementById("toast-container");
+
+    if (toastContainer) {
+        return toastContainer;
+    }
+
+    toastContainer =
+        document.createElement("div");
+
+    toastContainer.id = "toast-container";
+
+    toastContainer.className = `
+        fixed
+        top-4
+        right-4
+        z-[100]
+        flex
+        w-[calc(100%-2rem)]
+        max-w-sm
+        flex-col
+        gap-3
+        pointer-events-none
+    `;
+
+    toastContainer.setAttribute(
+        "aria-live",
+        "polite"
+    );
+
+    toastContainer.setAttribute(
+        "aria-atomic",
+        "false"
+    );
+
+    document.body.appendChild(
+        toastContainer
+    );
+
+    return toastContainer;
+
+}
+
+/**
+ * Remove um toast com animação.
+ */
+function removeToast(toast) {
+
+    if (!toast?.isConnected) {
+        return;
+    }
+
+    toast.classList.add(
+        "opacity-0",
+        "translate-x-4"
+    );
+
+    window.setTimeout(() => {
+        toast.remove();
+    }, 200);
+
+}
+
+/**
+ * Cria e exibe um toast.
+ *
+ * options:
+ * {
+ *   type: "success" | "error" | "warning" | "info" | "levelup",
+ *   title: string,
+ *   message: string,
+ *   duration: number,
+ *   persistent: boolean
+ * }
+ */
+export function showToast({
+    type = "info",
+    title,
+    message,
+    duration = 4000,
+    persistent = false
+} = {}) {
+
+    const container =
+        ensureToastContainer();
+
+    const config =
+        TOAST_TYPES[type] ||
+        TOAST_TYPES.info;
+
+    const toast =
+        document.createElement("div");
+
+    const resolvedTitle =
+        title || config.title;
+
+    toast.className = `
+        pointer-events-auto
+        translate-x-4
+        opacity-0
+        rounded-xl
+        border
+        p-4
+        shadow-2xl
+        backdrop-blur-sm
+        transition-all
+        duration-200
+        ${config.container}
+    `;
+
+    toast.setAttribute(
+        "role",
+        type === "error"
+            ? "alert"
+            : "status"
+    );
+
+    toast.innerHTML = `
+        <div class="flex items-start gap-3">
+
+            <div
+                class="flex h-9 w-9
+                       flex-shrink-0
+                       items-center justify-center
+                       rounded-full bg-black/15
+                       text-lg"
+                aria-hidden="true"
+            >
+                ${config.icon}
+            </div>
+
+            <div class="min-w-0 flex-1">
+
+                <p
+                    class="text-sm font-semibold
+                           ${config.titleColor}"
+                >
+                    ${escapeHtml(resolvedTitle)}
+                </p>
+
+                ${
+                    message
+                        ? `
+                            <p
+                                class="mt-1 text-sm
+                                       leading-relaxed
+                                       text-gray-300"
+                            >
+                                ${escapeHtml(message)}
+                            </p>
+                        `
+                        : ""
+                }
+
+            </div>
+
+            <button
+                type="button"
+                data-toast-close
+                class="flex h-7 w-7
+                       flex-shrink-0
+                       items-center justify-center
+                       rounded-full
+                       text-gray-500
+                       transition
+                       hover:bg-white/5
+                       hover:text-white"
+                aria-label="Fechar notificação"
+            >
+                ✕
+            </button>
+
+        </div>
+    `;
+
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => {
+
+        toast.classList.remove(
+            "opacity-0",
+            "translate-x-4"
+        );
+
+    });
+
+    toast
+        .querySelector("[data-toast-close]")
+        ?.addEventListener(
+            "click",
+            () => {
+                removeToast(toast);
+            }
+        );
+
+    if (!persistent) {
+
+        window.setTimeout(() => {
+            removeToast(toast);
+        }, duration);
+
+    }
+
+    return toast;
+
+}
+
+/**
+ * Atalhos semânticos.
+ */
+export function showSuccessToast(
+    message,
+    title = "Sucesso"
+) {
+
+    return showToast({
+        type: "success",
+        title,
+        message
+    });
+
+}
+
+export function showErrorToast(
+    message,
+    title = "Erro"
+) {
+
+    return showToast({
+        type: "error",
+        title,
+        message,
+        duration: 6000
+    });
+
+}
+
+export function showWarningToast(
+    message,
+    title = "Atenção"
+) {
+
+    return showToast({
+        type: "warning",
+        title,
+        message,
+        duration: 5000
+    });
+
+}
+
+export function showInfoToast(
+    message,
+    title = "Informação"
+) {
+
+    return showToast({
+        type: "info",
+        title,
+        message
+    });
+
+}
+
+export function showLevelUpToast(
+    level
+) {
+
+    return showToast({
+        type: "levelup",
+        title: "Você subiu de nível!",
+        message:
+            `Parabéns! Você alcançou o nível ${level}.`,
+        duration: 7000
+    });
+
+}
+
+/**
+ * Remove todos os toasts ativos.
+ */
+export function clearToasts() {
+
+    const container =
+        ensureToastContainer();
+
+    container
+        .querySelectorAll(":scope > div")
+        .forEach((toast) => {
+            toast.remove();
+        });
+
+}
+
+/**
+ * Exibe uma notificação especial de conquista desbloqueada.
+ */
+export function showAchievementUnlockedToast(
+    achievement
+) {
+
+    if (!achievement) {
+        return null;
+    }
+
+    const rarityLabels = {
+        COMMON: "Comum",
+        UNCOMMON: "Incomum",
+        RARE: "Rara",
+        EPIC: "Épica",
+        LEGENDARY: "Lendária"
+    };
+
+    const rarity = String(
+        achievement.rarity || "COMMON"
+    ).toUpperCase();
+
+    const rarityLabel =
+        rarityLabels[rarity] || rarity;
+
+    const rewardParts = [];
+
+    if (Number(achievement.xp_reward || 0) > 0) {
+        rewardParts.push(
+            `${achievement.xp_reward} XP`
+        );
+    }
+
+    if (Number(achievement.points_reward || 0) > 0) {
+        rewardParts.push(
+            `${achievement.points_reward} pontos`
+        );
+    }
+
+    const rewardsText =
+        rewardParts.length > 0
+            ? `Recompensa disponível: ${rewardParts.join(" e ")}.`
+            : "";
+
+    const messageParts = [
+        achievement.unlock_message ||
+        achievement.description ||
+        "Uma nova conquista foi desbloqueada.",
+        rewardsText
+    ].filter(Boolean);
+
+    return showToast({
+        type: "levelup",
+        title:
+            `Conquista desbloqueada: ${achievement.title}`,
+        message:
+            `${messageParts.join(" ")} Raridade: ${rarityLabel}.`,
+        duration: 9000
+    });
+
+}
