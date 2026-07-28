@@ -4,6 +4,10 @@
  * Action Sheet
  * ============================================================
  */
+import {
+    icon
+} from "./icons.ui.js";
+
 
 let overlayElement = null;
 
@@ -163,9 +167,23 @@ export function openActionSheet({
                     >
 
                         <span
-                            class="text-xl"
+                            class="
+                                flex
+                                h-10
+                                w-10
+                                flex-shrink-0
+                                items-center
+                                justify-center
+                                rounded-xl
+                                bg-purple-500/10
+                                text-purple-400
+                            "
+                            aria-hidden="true"
                         >
-                            ${action.icon}
+                            ${icon(
+                                action.icon || "circle",
+                                "h-5 w-5"
+                            )}
                         </span>
 
                         <span

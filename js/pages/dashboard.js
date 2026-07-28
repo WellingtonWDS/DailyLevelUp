@@ -13,6 +13,10 @@ import {
     getDashboard
 } from "../services/dashboard.service.js";
 
+import{
+    icon
+} from "../ui/icons.ui.js"
+
 
 /**
  * ============================================================
@@ -59,10 +63,24 @@ function getDashboardPageTemplate() {
                        rounded-2xl p-6 text-center"
             >
                 <div
-                    class="text-4xl mb-3"
+                    class="
+                        mx-auto
+                        mb-4
+                        flex
+                        h-14
+                        w-14
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-yellow-500/10
+                        text-yellow-400
+                    "
                     aria-hidden="true"
                 >
-                    ⚠️
+                    ${icon(
+                        "alertTriangle",
+                        "h-7 w-7"
+                    )}
                 </div>
 
                 <h2 class="text-lg font-semibold mb-2">
@@ -329,44 +347,232 @@ function getDashboardPageTemplate() {
                         </div>
 
                         <span
-                            class="text-3xl"
+                            class="
+                                flex
+                                items-center
+                                justify-center
+                                text-yellow-400
+                            "
                             aria-hidden="true"
                         >
-                            💰
+                            ${icon(
+                                "points",
+                                "h-8 w-8"
+                            )}
                         </span>
                     </div>
                 </article>
 
                 <article
-                    class="bg-[#1E1E1E]
-                           rounded-xl p-4
-                           border border-[#2A2A2A]"
+                    id="dashboard-streak-card"
+                    class="
+                        rounded-xl
+                        border
+                        border-[#2A2A2A]
+                        bg-[#1E1E1E]
+                        p-4
+                    "
                 >
+
+                    <!-- Cabeçalho -->
+
                     <div
-                        class="flex items-center
-                               justify-between"
+                        class="
+                            flex
+                            items-start
+                            justify-between
+                            gap-4
+                        "
                     >
+
                         <div>
-                            <p class="text-gray-400 text-xs mb-1">
-                                Orçamento
+
+                            <div
+                                class="
+                                    flex
+                                    items-center
+                                    gap-2
+                                "
+                            >
+                                <span
+                                    class="
+                                        flex
+                                        items-center
+                                        justify-center
+                                        text-orange-400
+                                    "
+                                    aria-hidden="true"
+                                >
+                                    🔥
+                                </span>
+
+                                <p
+                                    class="
+                                        text-xs
+                                        font-medium
+                                        text-gray-400
+                                    "
+                                >
+                                    Sequência
+                                </p>
+                            </div>
+
+                            <div
+                                class="
+                                    mt-2
+                                    flex
+                                    items-baseline
+                                    gap-2
+                                "
+                            >
+                                <p
+                                    id="dashboard-streak-current"
+                                    class="
+                                        text-3xl
+                                        font-bold
+                                        text-orange-400
+                                    "
+                                >
+                                    —
+                                </p>
+
+                                <p
+                                    id="dashboard-streak-unit"
+                                    class="
+                                        text-xs
+                                        text-gray-500
+                                    "
+                                >
+                                    dias
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="text-right">
+
+                            <p class="text-[11px] text-gray-500">
+                                Recorde
                             </p>
 
                             <p
-                                id="budget-display"
-                                class="text-2xl font-bold
-                                       text-green-400"
+                                id="dashboard-streak-longest"
+                                class="
+                                    mt-1
+                                    text-lg
+                                    font-semibold
+                                    text-yellow-300
+                                "
                             >
                                 —
                             </p>
+
                         </div>
 
+                    </div>
+
+
+                    <!-- Últimos sete dias -->
+
+                    <div
+                        id="dashboard-streak-days"
+                        class="
+                            mt-4
+                            grid
+                            grid-cols-7
+                            gap-1.5
+                        "
+                        aria-label="Atividade dos últimos sete dias"
+                    >
+                        ${
+                            Array.from(
+                                { length: 7 }
+                            )
+                                .map(
+                                    () => `
+                                        <div
+                                            class="
+                                                flex
+                                                flex-col
+                                                items-center
+                                                gap-1.5
+                                            "
+                                        >
+                                            <span
+                                                class="
+                                                    h-2
+                                                    w-8
+                                                    animate-pulse
+                                                    rounded-full
+                                                    bg-[#303030]
+                                                "
+                                            ></span>
+
+                                            <span
+                                                class="
+                                                    h-3
+                                                    w-3
+                                                    animate-pulse
+                                                    rounded-full
+                                                    bg-[#303030]
+                                                "
+                                            ></span>
+                                        </div>
+                                    `
+                                )
+                                .join("")
+                        }
+                    </div>
+
+
+                    <!-- Status de hoje -->
+
+                    <div
+                        id="dashboard-streak-status"
+                        class="
+                            mt-4
+                            flex
+                            items-center
+                            gap-2
+                            rounded-lg
+                            border
+                            border-[#2A2A2A]
+                            bg-black/10
+                            px-3
+                            py-2.5
+                        "
+                    >
+
                         <span
-                            class="text-3xl"
+                            id="dashboard-streak-status-icon"
+                            class="
+                                flex
+                                items-center
+                                justify-center
+                                text-gray-500
+                            "
                             aria-hidden="true"
                         >
-                            📊
+                            ${icon(
+                                "clock",
+                                "h-4 w-4"
+                            )}
                         </span>
+
+                        <p
+                            id="dashboard-streak-status-text"
+                            class="
+                                text-xs
+                                leading-relaxed
+                                text-gray-400
+                            "
+                        >
+                            Verificando atividade de hoje...
+                        </p>
+
                     </div>
+
                 </article>
 
             </section>
@@ -507,12 +713,20 @@ function getDashboardPageTemplate() {
                             </div>
 
                             <span
-                                class="text-2xl
-                                       group-hover:scale-110
-                                       transition"
+                                class="
+                                    flex
+                                    items-center
+                                    justify-center
+                                    text-purple-400
+                                    group-hover:scale-110
+                                    transition
+                                "
                                 aria-hidden="true"
                             >
-                                📋
+                                ${icon(
+                                    "tasks",
+                                    "h-6 w-6"
+                                )}
                             </span>
                         </div>
                     </button>
@@ -544,12 +758,20 @@ function getDashboardPageTemplate() {
                             </div>
 
                             <span
-                                class="text-2xl
-                                       group-hover:scale-110
-                                       transition"
+                                class="
+                                    flex
+                                    items-center
+                                    justify-center
+                                    text-purple-400
+                                    group-hover:scale-110
+                                    transition
+                                "
                                 aria-hidden="true"
                             >
-                                🎁
+                                ${icon(
+                                    "gift",
+                                    "h-6 w-6"
+                                )}
                             </span>
                         </div>
                     </button>
@@ -583,12 +805,20 @@ function getDashboardPageTemplate() {
                             </div>
 
                             <span
-                                class="text-2xl
-                                       group-hover:scale-110
-                                       transition"
+                                class="
+                                    flex
+                                    items-center
+                                    justify-center
+                                    text-purple-400
+                                    group-hover:scale-110
+                                    transition
+                                "
                                 aria-hidden="true"
                             >
-                                👤
+                                ${icon(
+                                    "user",
+                                    "h-6 w-6"
+                                )}
                             </span>
                         </div>
                     </button>
@@ -841,28 +1071,32 @@ function renderDashboard(data) {
             : "Pronto para evoluir"
     );
 
-
     // Economia
     setText(
         "points-display",
         formatNumber(data.total_points)
     );
 
-    setText(
-        "budget-display",
-        formatCurrency(data.budget)
-    );
-
 
     // Sequência
-    const streak =
-        Number(data.streak_count || 0);
+    renderDashboardStreak(
+        data.streak
+    );
+
+    const currentStreak =
+        Number(
+            data.streak?.current_streak || 0
+        );
 
     setText(
         "streak-display",
-        `${streak} ${streak === 1 ? "dia" : "dias"}`
+        `${currentStreak} ${
+            currentStreak === 1
+                ? "dia"
+                : "dias"
+        }`
     );
-
+    
 
     // Estatísticas
     setText(
@@ -987,6 +1221,338 @@ async function loadDashboard() {
         );
 
     }
+
+}
+
+
+function getDashboardStreakElements() {
+
+    return {
+        current:
+            document.getElementById(
+                "dashboard-streak-current"
+            ),
+
+        unit:
+            document.getElementById(
+                "dashboard-streak-unit"
+            ),
+
+        longest:
+            document.getElementById(
+                "dashboard-streak-longest"
+            ),
+
+        days:
+            document.getElementById(
+                "dashboard-streak-days"
+            ),
+
+        status:
+            document.getElementById(
+                "dashboard-streak-status"
+            ),
+
+        statusIcon:
+            document.getElementById(
+                "dashboard-streak-status-icon"
+            ),
+
+        statusText:
+            document.getElementById(
+                "dashboard-streak-status-text"
+            )
+    };
+
+}
+
+
+function formatStreakDayLabel(
+    dateValue
+) {
+
+    if (!dateValue) {
+        return "—";
+    }
+
+    const date =
+        new Date(
+            `${dateValue}T12:00:00`
+        );
+
+    if (Number.isNaN(date.getTime())) {
+        return "—";
+    }
+
+    return new Intl.DateTimeFormat(
+        "pt-BR",
+        {
+            weekday:
+                "short"
+        }
+    )
+        .format(date)
+        .replace(".", "")
+        .slice(0, 3);
+}
+
+
+function formatStreakDateTitle(
+    dateValue
+) {
+
+    if (!dateValue) {
+        return "";
+    }
+
+    const date =
+        new Date(
+            `${dateValue}T12:00:00`
+        );
+
+    if (Number.isNaN(date.getTime())) {
+        return "";
+    }
+
+    return new Intl.DateTimeFormat(
+        "pt-BR",
+        {
+            weekday:
+                "long",
+
+            day:
+                "2-digit",
+
+            month:
+                "2-digit",
+
+            year:
+                "numeric"
+        }
+    ).format(date);
+}
+
+
+function renderDashboardStreak(
+    streak
+) {
+
+    const elements =
+        getDashboardStreakElements();
+
+    if (
+        !elements.current ||
+        !elements.longest ||
+        !elements.days ||
+        !elements.status ||
+        !elements.statusIcon ||
+        !elements.statusText
+    ) {
+        return;
+    }
+
+    const currentStreak =
+        Number(
+            streak?.current_streak || 0
+        );
+
+    const longestStreak =
+        Number(
+            streak?.longest_streak || 0
+        );
+
+    const qualifiedToday =
+        streak?.qualified_today === true;
+
+    const recentDays =
+        Array.isArray(
+            streak?.recent_days
+        )
+            ? streak.recent_days
+            : [];
+
+    elements.current.textContent =
+        String(currentStreak);
+
+    elements.unit.textContent =
+        currentStreak === 1
+            ? "dia"
+            : "dias";
+
+    elements.longest.textContent =
+        `${longestStreak} ${
+            longestStreak === 1
+                ? "dia"
+                : "dias"
+        }`;
+
+    elements.days.innerHTML =
+        recentDays
+            .map(
+                (day) => {
+
+                    const qualified =
+                        day.qualified === true;
+
+                    const isToday =
+                        day.activity_date ===
+                        new Date()
+                            .toLocaleDateString(
+                                "en-CA"
+                            );
+
+                    const indicatorClasses =
+                        qualified
+                            ? `
+                                border-green-400/40
+                                bg-green-500
+                            `
+                            : `
+                                border-[#3A3A3A]
+                                bg-[#2A2A2A]
+                            `;
+
+                    return `
+                        <div
+                            class="
+                                flex
+                                min-w-0
+                                flex-col
+                                items-center
+                                gap-1.5
+                            "
+                            title="${formatStreakDateTitle(
+                                day.activity_date
+                            )}"
+                        >
+
+                            <span
+                                class="
+                                    text-[10px]
+                                    font-medium
+                                    uppercase
+                                    ${
+                                        isToday
+                                            ? "text-purple-300"
+                                            : "text-gray-500"
+                                    }
+                                "
+                            >
+                                ${formatStreakDayLabel(
+                                    day.activity_date
+                                )}
+                            </span>
+
+                            <span
+                                class="
+                                    h-3
+                                    w-3
+                                    rounded-full
+                                    border
+                                    ${indicatorClasses}
+                                    ${
+                                        isToday
+                                            ? "ring-2 ring-purple-500/40 ring-offset-2 ring-offset-[#1E1E1E]"
+                                            : ""
+                                    }
+                                "
+                                aria-label="${
+                                    qualified
+                                        ? "Dia contabilizado"
+                                        : "Dia sem atividade válida"
+                                }"
+                            ></span>
+
+                        </div>
+                    `;
+
+                }
+            )
+            .join("");
+
+    elements.status.classList.remove(
+        "border-green-500/20",
+        "bg-green-500/10",
+        "border-orange-500/20",
+        "bg-orange-500/10",
+        "border-red-500/20",
+        "bg-red-500/10"
+    );
+
+    elements.statusIcon.classList.remove(
+        "text-green-400",
+        "text-orange-400",
+        "text-red-400",
+        "text-gray-500"
+    );
+
+    if (qualifiedToday) {
+
+        elements.status.classList.add(
+            "border-green-500/20",
+            "bg-green-500/10"
+        );
+
+        elements.statusIcon.classList.add(
+            "text-green-400"
+        );
+
+        elements.statusIcon.innerHTML =
+            icon(
+                "checkCircle",
+                "h-4 w-4"
+            );
+
+        elements.statusText.textContent =
+            "Hoje já foi contabilizado na sua sequência.";
+
+        return;
+    }
+
+    if (
+        currentStreak > 0
+    ) {
+
+        elements.status.classList.add(
+            "border-orange-500/20",
+            "bg-orange-500/10"
+        );
+
+        elements.statusIcon.classList.add(
+            "text-orange-400"
+        );
+
+        elements.statusIcon.innerHTML =
+            icon(
+                "clock",
+                "h-4 w-4"
+            );
+
+        elements.statusText.textContent =
+            "Conclua uma tarefa dentro do prazo hoje para manter a sequência.";
+
+        return;
+    }
+
+    elements.status.classList.add(
+        "border-red-500/20",
+        "bg-red-500/10"
+    );
+
+    elements.statusIcon.classList.add(
+        "text-red-400"
+    );
+
+    elements.statusIcon.innerHTML =
+        icon(
+            "fire",
+            "h-4 w-4"
+        );
+
+    elements.statusText.textContent =
+        longestStreak > 0
+            ? "Sua sequência foi interrompida. Conclua uma tarefa válida para começar novamente."
+            : "Conclua uma tarefa dentro do prazo para iniciar sua primeira sequência.";
 
 }
 

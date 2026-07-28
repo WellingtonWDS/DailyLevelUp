@@ -39,6 +39,10 @@ import {
     updateAchievementBadgesFromList
 } from "../services/achievement-badges.service.js";
 
+import {
+    icon
+} from "../ui/icons.ui.js"
+
 
 /**
  * Cache local das conquistas.
@@ -93,10 +97,24 @@ function getAchievementsPageTemplate() {
                        p-6 text-center"
             >
                 <div
-                    class="mb-3 text-4xl"
+                    class="
+                        mx-auto
+                        mb-4
+                        flex
+                        h-14
+                        w-14
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-yellow-500/10
+                        text-yellow-400
+                    "
                     aria-hidden="true"
                 >
-                    ⚠️
+                    ${icon(
+                        "alertTriangle",
+                        "h-7 w-7"
+                    )}
                 </div>
 
                 <h2 class="text-lg font-semibold">
@@ -286,10 +304,24 @@ function getAchievementsPageTemplate() {
                 class="hidden py-16 text-center"
             >
                 <div
-                    class="mb-3 text-5xl"
+                    class="
+                        mx-auto
+                        mb-4
+                        flex
+                        h-14
+                        w-14
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-yellow-500/10
+                        text-yellow-400
+                    "
                     aria-hidden="true"
                 >
-                    🏅
+                    ${icon(
+                        "award",
+                        "h-7 w-7"
+                    )}
                 </div>
 
                 <h2 class="font-semibold">
@@ -503,7 +535,7 @@ async function handleClaimAchievement(
                 `Deseja resgatar a recompensa da conquista "${achievement.title}"?`,
             confirmText: "Resgatar",
             cancelText: "Cancelar",
-            icon: "🎁",
+            icon: "gift",
             variant: "primary"
         });
 

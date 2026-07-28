@@ -95,6 +95,86 @@ export async function createTask(taskData) {
 
 }
 
+
+/**
+ * Atualiza uma tarefa avulsa pendente.
+ */
+export async function updateTask(
+    taskId,
+    taskData
+) {
+
+    const normalizedTaskId =
+        Number(taskId);
+
+    if (
+        !Number.isInteger(normalizedTaskId) ||
+        normalizedTaskId <= 0
+    ) {
+
+        return {
+            success: false,
+            status: 400,
+            data: {
+                message:
+                    "O identificador da tarefa é inválido."
+            }
+        };
+
+    }
+
+    const response = await API.api(
+        "/rpc/update_task",
+        {
+            method: "POST",
+
+            body: JSON.stringify({
+                p_task_id:
+                    normalizedTaskId,
+
+                p_title:
+                    taskData.title,
+
+                p_description:
+                    taskData.description || null,
+
+                p_weight_id:
+                    Number(taskData.weightId),
+
+                p_due_date:
+                    taskData.dueDate
+            })
+        }
+    );
+
+    if (!response.success) {
+        return response;
+    }
+
+    if (
+        !Array.isArray(response.data) ||
+        response.data.length === 0
+    ) {
+
+        return {
+            success: false,
+            status: 500,
+            data: {
+                message:
+                    "A API não retornou a tarefa atualizada."
+            }
+        };
+
+    }
+
+    return {
+        success: true,
+        status: response.status,
+        data: response.data[0]
+    };
+
+}
+
 /**
  * Conclui uma tarefa pendente.
  */

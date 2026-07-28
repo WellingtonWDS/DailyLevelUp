@@ -5,6 +5,10 @@
  * ============================================================
  */
 
+import {
+    icon as renderIcon
+} from "./icons.ui.js";
+
 let modalElements = null;
 let pendingResolver = null;
 
@@ -48,7 +52,7 @@ function ensureConfirmModal() {
                         class="mb-3 text-4xl"
                         aria-hidden="true"
                     >
-                        ❓
+                        ${renderIcon("info", "h-4 w-4")}
                     </div>
 
                     <h2
@@ -234,7 +238,7 @@ export function confirmAction({
     message = "Tem certeza de que deseja continuar?",
     confirmText = "Confirmar",
     cancelText = "Cancelar",
-    icon = "❓",
+    icon = "info",
     variant = "primary"
 } = {}) {
 
@@ -243,7 +247,37 @@ export function confirmAction({
 
     elements.title.textContent = title;
     elements.message.textContent = message;
-    elements.icon.textContent = icon;
+
+    elements.icon.classList.remove(
+        "text-purple-400",
+        "text-green-400",
+        "text-red-400"
+    );
+
+    if (variant === "success") {
+
+        elements.icon.classList.add(
+            "text-green-400"
+        );
+
+    } else if (variant === "danger") {
+
+        elements.icon.classList.add(
+            "text-red-400"
+        );
+
+    } else {
+
+        elements.icon.classList.add(
+            "text-purple-400"
+        );
+
+    }
+    elements.icon.innerHTML =
+        renderIcon(
+            renderIcon,
+            "h-7 w-7"
+        );
 
     elements.confirmButton.textContent =
         confirmText;

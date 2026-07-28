@@ -8,6 +8,10 @@ import {
     hideFab
 } from "./ui/fab.ui.js";
 
+import {
+    icon
+} from "./ui/icons.ui.js"
+
 const routes = new Map();
 
 let contentElement = null;
@@ -125,7 +129,26 @@ function showRouteError(message) {
                        bg-[#1E1E1E]
                        p-6 text-center"
             >
-                <p class="mb-3 text-4xl">⚠️</p>
+                <div
+                    class="
+                        mx-auto
+                        mb-4
+                        flex
+                        h-14
+                        w-14
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-yellow-500/10
+                        text-yellow-400
+                    "
+                    aria-hidden="true"
+                >
+                    ${icon(
+                        "alertTriangle",
+                        "h-7 w-7"
+                    )}
+                </div>
 
                 <h2 class="mb-2 text-lg font-semibold">
                     Não foi possível abrir esta página

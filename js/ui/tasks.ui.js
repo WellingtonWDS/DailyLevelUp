@@ -8,6 +8,11 @@
 /**
  * Cores visuais por peso da tarefa.
  */
+
+import{
+    icon
+} from "../ui/icons.ui.js"
+
 const WEIGHT_STYLES = {
     SIMPLE: {
         bar: "bg-green-500",
@@ -166,7 +171,11 @@ export function getTasksElements() {
         newTaskButtons: [
             getElement("new-task-btn"),
             getElement("new-task-btn-mobile")
-        ].filter(Boolean)
+        ].filter(Boolean),
+
+        emptyIcon: getElement("tasks-empty-icon"),
+        emptyTitle: getElement("tasks-empty-title"),
+        emptyDescription: getElement("tasks-empty-description")
     };
 
     const required = [
@@ -542,27 +551,287 @@ function createTaskCard(task) {
 }
 
 /**
+ * ============================================================
+ * ESTADO VAZIO DAS TAREFAS
+ * ============================================================
+ */
+
+const EMPTY_STATE_ICONS = {
+
+    noTasks: `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-7 w-7"
+        >
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+    `,
+
+    pending: `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-7 w-7"
+        >
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M8 12l2.5 2.5L16 9"></path>
+        </svg>
+    `,
+
+    completed: `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-7 w-7"
+        >
+            <path d="M9 3h6"></path>
+            <path d="M10 7h4"></path>
+            <rect
+                x="5"
+                y="5"
+                width="14"
+                height="16"
+                rx="2"
+            ></rect>
+            <path d="M9 13h6"></path>
+            <path d="M9 17h4"></path>
+        </svg>
+    `,
+
+    failed: `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-7 w-7"
+        >
+            <path d="M12 3l9 16H3L12 3z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+        </svg>
+    `,
+
+    filtered: `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-7 w-7"
+        >
+            <path d="M4 5h16"></path>
+            <path d="M7 12h10"></path>
+            <path d="M10 19h4"></path>
+        </svg>
+    `
+
+};
+
+
+function updateTasksEmptyMessage(
+    elements,
+    allTasks
+) {
+
+    const hasAnyTasks =
+        Array.isArray(allTasks) &&
+        allTasks.length > 0;
+
+    const selectedStatus =
+        getSelectedTaskStatus(
+            elements
+        );
+
+    let icon =
+        EMPTY_STATE_ICONS.filtered;
+
+    let title =
+        "Nenhuma tarefa encontrada";
+
+    let description =
+        "Tente selecionar outro filtro.";
+
+    /*
+     * O usuário ainda não cadastrou nenhuma tarefa.
+     */
+    if (!hasAnyTasks) {
+
+        icon =
+            EMPTY_STATE_ICONS.noTasks;
+
+        title =
+            "Nenhuma tarefa cadastrada";
+
+        description =
+            "Crie sua primeira tarefa para começar sua jornada.";
+
+    /*
+     * Existem tarefas, mas nenhuma está pendente.
+     */
+    } else if (
+        selectedStatus === "PENDING"
+    ) {
+
+        icon =
+            EMPTY_STATE_ICONS.pending;
+
+        title =
+            "Nenhuma tarefa pendente";
+
+        description =
+            "Você concluiu tudo o que estava pendente. Quer adicionar uma nova tarefa?";
+
+    /*
+     * Existem tarefas, mas nenhuma foi concluída.
+     */
+    } else if (
+        selectedStatus === "COMPLETED"
+    ) {
+
+        icon =
+            EMPTY_STATE_ICONS.completed;
+
+        title =
+            "Nenhuma tarefa concluída";
+
+        description =
+            "As tarefas concluídas aparecerão aqui.";
+
+    /*
+     * Existem tarefas, mas nenhuma falhou.
+     */
+    } else if (
+        selectedStatus === "FAILED"
+    ) {
+
+        icon =
+            EMPTY_STATE_ICONS.failed;
+
+        title =
+            "Nenhuma tarefa falhada";
+
+        description =
+            "Nenhuma tarefa foi registrada como falhada.";
+
+    /*
+     * Filtro “Todas”, mas sem resultado.
+     * É um cenário defensivo.
+     */
+    } else if (
+        selectedStatus === "ALL"
+    ) {
+
+        icon =
+            EMPTY_STATE_ICONS.noTasks;
+
+        title =
+            "Nenhuma tarefa encontrada";
+
+        description =
+            "Não existem tarefas disponíveis para exibição.";
+
+    }
+
+    if (elements.emptyIcon) {
+        elements.emptyIcon.innerHTML =
+            icon;
+    }
+
+    if (elements.emptyTitle) {
+        elements.emptyTitle.textContent =
+            title;
+    }
+
+    if (elements.emptyDescription) {
+        elements.emptyDescription.textContent =
+            description;
+    }
+
+}
+
+/**
  * Renderiza a lista completa de tarefas.
  */
-export function renderTasks(elements, tasks) {
+export function renderTasks(
+    elements,
+    tasks,
+    allTasks = tasks
+) {
 
-    showTasksContent(elements);
-    updateTasksSummary(elements, tasks);
+    showTasksContent(
+        elements
+    );
 
-    if (!Array.isArray(tasks) || tasks.length === 0) {
+    /*
+     * Os indicadores devem considerar todas as tarefas,
+     * não somente o resultado do filtro.
+     */
+    updateTasksSummary(
+        elements,
+        allTasks
+    );
+
+    const filteredTasks =
+        Array.isArray(tasks)
+            ? tasks
+            : [];
+
+    const completeTaskList =
+        Array.isArray(allTasks)
+            ? allTasks
+            : [];
+
+    if (filteredTasks.length === 0) {
 
         elements.list.innerHTML = "";
-        setTasksEmptyState(elements, true);
+
+        updateTasksEmptyMessage(
+            elements,
+            completeTaskList
+        );
+
+        setTasksEmptyState(
+            elements,
+            true
+        );
 
         return;
 
     }
 
-    setTasksEmptyState(elements, false);
+    setTasksEmptyState(
+        elements,
+        false
+    );
 
-    elements.list.innerHTML = tasks
-        .map(createTaskCard)
-        .join("");
+    elements.list.innerHTML =
+        filteredTasks
+            .map(createTaskCard)
+            .join("");
 
 }
 
@@ -774,7 +1043,10 @@ export function getNewTaskModalTemplate() {
                                hover:text-white"
                         aria-label="Fechar modal"
                     >
-                        ✕
+                        ${icon(
+                            "close",
+                            "h-4 w-4"
+                        )}
                     </button>
 
                 </div>
@@ -796,6 +1068,10 @@ export function getNewTaskModalTemplate() {
                     class="space-y-4"
                     novalidate
                 >
+                    <input
+                        type="hidden"
+                        id="new-task-id"
+                    >
 
                     <!-- Título -->
                     <div>
@@ -1105,7 +1381,12 @@ export function getNewTaskModalElements() {
             getElement("new-task-due-date"),
 
         submitButton:
-            getElement("new-task-submit-btn")
+            getElement("new-task-submit-btn"),
+        taskId:
+            getElement("new-task-id"),
+
+        modalTitle:
+            getElement("new-task-modal-title")
     };
 
     const required = [
@@ -1188,22 +1469,111 @@ export function resetNewTaskForm(elements) {
 
 }
 
+function formatDateTimeLocalInput(
+    value
+) {
+
+    if (!value) {
+        return "";
+    }
+
+    /*
+     * O PostgREST devolve:
+     * 2026-07-30T18:30:00
+     *
+     * O input datetime-local espera:
+     * 2026-07-30T18:30
+     */
+    return String(value)
+        .slice(0, 16);
+
+}
 
 /**
  * Abre o modal.
  */
-export function openNewTaskModal(elements) {
+export function openNewTaskModal(
+    elements,
+    task = null
+) {
 
-    resetNewTaskForm(elements);
+    resetNewTaskForm(
+        elements
+    );
 
-    elements.modal.classList.remove("hidden");
-    elements.modal.classList.add("flex");
+    if (task) {
 
-    document.body.classList.add("overflow-hidden");
+        /*
+         * Modo edição.
+         */
+        elements.taskId.value =
+            task.task_id;
 
-    requestAnimationFrame(() => {
-        elements.title.focus();
-    });
+        elements.modalTitle.textContent =
+            "Editar tarefa";
+
+        elements.title.value =
+            task.title || "";
+
+        elements.description.value =
+            task.description || "";
+
+        elements.dueDate.value =
+            formatDateTimeLocalInput(
+                task.due_date
+            );
+
+        const weightInput =
+            elements.form.querySelector(
+                `input[name="new-task-weight"][value="${task.weight_id}"]`
+            );
+
+        if (weightInput) {
+            weightInput.checked = true;
+        }
+
+        if (elements.titleCounter) {
+
+            elements.titleCounter.textContent =
+                `${elements.title.value.length}/100`;
+
+        }
+
+        elements.submitButton.innerHTML =
+            "<span>Salvar alterações</span>";
+
+    } else {
+
+        /*
+         * Modo criação.
+         */
+        elements.taskId.value = "";
+
+        elements.modalTitle.textContent =
+            "Nova tarefa";
+
+        elements.submitButton.innerHTML =
+            "<span>Criar tarefa</span>";
+
+    }
+
+    elements.modal.classList.remove(
+        "hidden"
+    );
+
+    elements.modal.classList.add(
+        "flex"
+    );
+
+    document.body.classList.add(
+        "overflow-hidden"
+    );
+
+    requestAnimationFrame(
+        () => {
+            elements.title.focus();
+        }
+    );
 
 }
 
@@ -1263,6 +1633,13 @@ export function getNewTaskFormData(elements) {
         );
 
     return {
+        taskId:
+            elements.taskId.value
+                ? Number(
+                    elements.taskId.value
+                )
+                : null,
+
         title:
             elements.title.value.trim(),
 
@@ -1362,9 +1739,30 @@ export function setNewTaskSubmitting(
 
     }
 
-    elements.submitButton.innerHTML = `
-        <span>Criar tarefa</span>
-    `;
+    const isEditing =
+        Boolean(
+            elements.taskId?.value
+        );
+
+    elements.submitButton.innerHTML =
+        isSubmitting
+            ? `
+                <div
+                    class="h-4 w-4 animate-spin
+                        rounded-full
+                        border-2 border-white/20
+                        border-t-white"
+                ></div>
+
+                <span>
+                    ${isEditing ? "Salvando..." : "Criando..."}
+                </span>
+            `
+            : `
+                <span>
+                    ${isEditing ? "Salvar alterações" : "Criar tarefa"}
+                </span>
+            `;
 
 }
 

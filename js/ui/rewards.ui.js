@@ -5,6 +5,11 @@
  * ============================================================
  */
 
+import{
+    icon
+} from "../ui/icons.ui.js"
+
+
 function getElement(id) {
     return document.getElementById(id);
 }
@@ -388,7 +393,10 @@ function createRewardCard(reward) {
                        transition hover:bg-[#363636]"
                 aria-label="Editar recompensa"
             >
-                ✏️
+                ${icon(
+                    "edit",
+                    "h-4 w-4"
+                )}
             </button>
         `;
 
@@ -408,7 +416,10 @@ function createRewardCard(reward) {
                        transition hover:bg-red-500/20"
                 aria-label="Excluir recompensa"
             >
-                🗑️
+                ${icon(
+                    "trash",
+                    "h-4 w-4"
+                )}
             </button>
         `;
 
@@ -421,14 +432,21 @@ function createRewardCard(reward) {
                 type="button"
                 data-action="hide-reward"
                 data-reward-id="${reward.reward_id}"
-                class="rounded-lg
-                       bg-[#2A2A2A]
-                       px-3 py-2.5
-                       text-sm text-gray-400
-                       transition hover:bg-[#363636]"
+                class="
+                    rounded-lg
+                    bg-[#2A2A2A]
+                    px-3
+                    py-2.5
+                    text-gray-400
+                    transition
+                    hover:bg-[#363636]
+                "
                 aria-label="Ocultar recompensa"
             >
-                👁️‍🗨️
+                ${icon(
+                    "eyeOff",
+                    "h-4 w-4"
+                )}
             </button>
         `;
 
@@ -452,15 +470,23 @@ function createRewardCard(reward) {
                 <div class="flex min-w-0 gap-3">
 
                     <div
-                        class="flex h-12 w-12
-                               flex-shrink-0
-                               items-center justify-center
-                               rounded-xl
-                               bg-purple-500/10
-                               text-2xl"
+                        class="
+                            flex
+                            h-12
+                            w-12
+                            flex-shrink-0
+                            items-center
+                            justify-center
+                            rounded-xl
+                            bg-purple-500/10
+                            text-purple-400
+                        "
                         aria-hidden="true"
                     >
-                        🎁
+                        ${icon(
+                            "gift",
+                            "h-6 w-6"
+                        )}
                     </div>
 
                     <div class="min-w-0">
@@ -502,14 +528,29 @@ function createRewardCard(reward) {
             >
 
                 <span
-                    class="rounded-full
-                           border border-yellow-500/20
-                           bg-yellow-500/10
-                           px-2 py-1
-                           text-xs font-medium
-                           text-yellow-300"
+                    class="
+                        inline-flex
+                        items-center
+                        gap-1.5
+                        rounded-full
+                        border
+                        border-yellow-500/20
+                        bg-yellow-500/10
+                        px-2
+                        py-1
+                        text-xs
+                        font-medium
+                        text-yellow-300
+                    "
                 >
-                    💰 ${formatNumber(reward.points_cost)} pontos
+                    ${icon(
+                        "points",
+                        "h-3.5 w-3.5"
+                    )}
+
+                    <span>
+                        ${formatNumber(reward.points_cost)} pontos
+                    </span>
                 </span>
 
                 <span
@@ -658,7 +699,10 @@ export function getRewardModalTemplate() {
                                rounded-full bg-[#2A2A2A]
                                text-gray-400"
                     >
-                        ✕
+                        ${icon(
+                            "close",
+                            "h-4 w-4"
+                        )}
                     </button>
 
                 </div>
@@ -1279,7 +1323,10 @@ export function getHiddenRewardsModalTemplate() {
                                hover:text-white"
                         aria-label="Fechar modal"
                     >
-                        ✕
+                        ${icon(
+                            "close",
+                            "h-4 w-4"
+                        )}
                     </button>
 
                 </div>
@@ -1340,9 +1387,26 @@ export function getHiddenRewardsModalTemplate() {
                     id="hidden-rewards-empty"
                     class="hidden py-12 text-center"
                 >
-                    <p class="mb-3 text-4xl">
-                        👁️
-                    </p>
+                    <div
+                    class="
+                        mx-auto
+                        mb-4
+                        flex
+                        h-14
+                        w-14
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-blue-500/10
+                        text-blue-400
+                    "
+                    aria-hidden="true"
+                >
+                    ${icon(
+                        "eye",
+                        "h-7 w-7"
+                    )}
+                </div>
 
                     <h3 class="font-semibold">
                         Nenhuma recompensa oculta
@@ -1480,14 +1544,23 @@ function createHiddenRewardItem(reward) {
                 <div class="flex items-center gap-3">
 
                     <div
-                        class="flex h-10 w-10
-                               flex-shrink-0
-                               items-center justify-center
-                               rounded-lg
-                               bg-purple-500/10"
+                        class="
+                            flex
+                            h-12
+                            w-12
+                            flex-shrink-0
+                            items-center
+                            justify-center
+                            rounded-xl
+                            bg-purple-500/10
+                            text-purple-400
+                        "
                         aria-hidden="true"
                     >
-                        🎁
+                        ${icon(
+                            "gift",
+                            "h-6 w-6"
+                        )}
                     </div>
 
                     <div class="min-w-0">

@@ -42,6 +42,10 @@ import {
     showWarningToast
 } from "../ui/toast.ui.js";
 
+import {
+    icon
+} from "../ui/icons.ui.js";
+
 
 let recurrentTasksCache = [];
 
@@ -98,9 +102,26 @@ export function getRecurrentTasksPageTemplate() {
                     text-center
                 "
             >
-                <p class="mb-3 text-4xl">
-                    ⚠️
-                </p>
+                <div
+                    class="
+                        mx-auto
+                        mb-4
+                        flex
+                        h-14
+                        w-14
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-yellow-500/10
+                        text-yellow-400
+                    "
+                    aria-hidden="true"
+                >
+                    ${icon(
+                        "alertTriangle",
+                        "h-7 w-7"
+                    )}
+                </div>
 
                 <h2 class="text-lg font-semibold">
                     Não foi possível carregar as tarefas recorrentes
@@ -323,9 +344,26 @@ export function getRecurrentTasksPageTemplate() {
                 id="recurrent-tasks-empty"
                 class="hidden py-16 text-center"
             >
-                <p class="mb-3 text-5xl">
-                    🔁
-                </p>
+                <div
+                    class="
+                        mx-auto
+                        mb-4
+                        flex
+                        h-14
+                        w-14
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-purple-500/10
+                        text-purple-400
+                    "
+                    aria-hidden="true"
+                >
+                    ${icon(
+                        "repeat",
+                        "h-7 w-7"
+                    )}
+                </div>
 
                 <h2 class="font-semibold">
                     Nenhuma tarefa recorrente encontrada
@@ -647,8 +685,8 @@ async function handleToggleRecurrentTask(
 
             icon:
                 nextActiveState
-                    ? "▶️"
-                    : "⏸️",
+                    ? "play"
+                    : "pause",
 
             variant:
                 "primary"
@@ -742,7 +780,7 @@ async function handleDeleteRecurrentTask(
                 "Cancelar",
 
             icon:
-                "🗑️",
+                "trash",
 
             variant:
                 "danger"
@@ -768,54 +806,26 @@ async function handleDeleteRecurrentTask(
 
     }
 
-    if (
-        response.data.deletion_type ===
-        "DEACTIVATED"
-    ) {
-
-        recurrentTasksCache =
-            recurrentTasksCache.map(
-                (task) => {
-
-                    if (
-                        Number(
-                            task.recurrent_task_id
-                        ) !==
-                        Number(recurrentTaskId)
-                    ) {
-                        return task;
-                    }
-
-                    return {
-                        ...task,
-                        is_active: false,
-                        next_occurrence_date: null,
-                        next_due_date: null
-                    };
-
-                }
-            );
-
-    } else {
-
-        recurrentTasksCache =
-            recurrentTasksCache.filter(
-                (task) =>
-                    Number(
-                        task.recurrent_task_id
-                    ) !==
-                    Number(recurrentTaskId)
-            );
-
-    }
+    /*
+    * Tanto a exclusão física quanto o arquivamento
+    * removem a recorrência da listagem visível.
+    */
+    recurrentTasksCache =
+        recurrentTasksCache.filter(
+            (task) =>
+                Number(
+                    task.recurrent_task_id
+                ) !==
+                Number(recurrentTaskId)
+        );
 
     renderFilteredRecurrentTasks();
 
     showSuccessToast(
         response.data.deletion_type ===
-        "DEACTIVATED"
-            ? "A recorrência foi desativada para preservar o histórico."
-            : "A tarefa recorrente foi excluída.",
+        "ARCHIVED"
+            ? "A recorrência foi arquivada e suas tarefas anteriores foram preservadas."
+            : "A tarefa recorrente foi excluída definitivamente.",
         "Recorrência removida"
     );
 

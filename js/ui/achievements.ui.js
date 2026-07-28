@@ -4,6 +4,9 @@
  * Achievements UI
  * ============================================================
  */
+import{
+    icon as renderIcon
+} from "../ui/icons.ui.js"
 
 const RARITY_STYLES = {
     COMMON: {
@@ -508,24 +511,29 @@ function createAchievementCard(achievement) {
                 <div class="flex min-w-0 gap-3">
 
                     <div
-                        class="flex h-12 w-12
-                               flex-shrink-0
-                               items-center justify-center
-                               overflow-hidden rounded-xl
-                               bg-black/15 text-2xl"
-                    >
+                        class="
+                            flex
+                            h-12
+                            w-12
+                            flex-shrink-0
+                            items-center
+                            justify-center
+                            overflow-hidden
+                            rounded-xl
+                            bg-black/15
+                            text-yellow-400
+                        "
                         ${
                             icon
-                                ? `
-                                    <span
-                                        title="${icon}"
-                                        aria-hidden="true"
-                                    >
-                                        🏅
-                                    </span>
-                                `
-                                : "🏅"
+                                ? `title="${escapeHtml(icon)}"`
+                                : ""
                         }
+                        aria-hidden="true"
+                    >
+                        ${renderIcon(
+                            "award",
+                            "h-6 w-6"
+                        )}
                     </div>
 
                     <div class="min-w-0">

@@ -14,6 +14,7 @@ import {
 import {
     getTasks,
     createTask,
+    updateTask,
     completeTask,
     deleteTask
 } from "../services/tasks.service.js";
@@ -63,6 +64,10 @@ import {
     openActionSheet
 } from "../ui/action-sheet.ui.js";
 
+import {
+    icon
+} from "../ui/icons.ui.js"
+
 /**
  * Cache local das tarefas carregadas.
  *
@@ -84,7 +89,9 @@ let newTaskModalElements = null;
 function renderFilteredTasks(elements) {
 
     const selectedStatus =
-        getSelectedTaskStatus(elements);
+        getSelectedTaskStatus(
+            elements
+        );
 
     const filteredTasks =
         filterTasksByStatus(
@@ -94,7 +101,8 @@ function renderFilteredTasks(elements) {
 
     renderTasks(
         elements,
-        filteredTasks
+        filteredTasks,
+        tasksCache
     );
 
 }
@@ -123,6 +131,7 @@ async function loadTasks(elements) {
         }
 
         tasksCache = response.data;
+        
 
         renderFilteredTasks(elements);
 
@@ -174,7 +183,7 @@ async function handleCompleteTask(taskId) {
                 `Deseja concluir a tarefa "${task.title}"?`,
             confirmText: "Concluir",
             cancelText: "Cancelar",
-            icon: "✅",
+            icon: "check",
             variant: "success"
         });
 
@@ -300,24 +309,52 @@ async function handleCompleteTask(taskId) {
  */
 function handleEditTask(taskId) {
 
-    const task = findTaskById(taskId);
+    const task =
+        findTaskById(taskId);
 
     if (!task) {
-        console.error(
-            "Tarefa não encontrada no cache:",
-            taskId
+
+        showErrorToast(
+            "A tarefa não foi encontrada."
         );
 
         return;
+
     }
 
-    console.log(
-        "Editar tarefa:",
-        task
-    );
+    if (task.is_recurrent === true) {
 
-    alert(
-        `A edição da tarefa "${task.title}" será implementada posteriormente.`
+        showWarningToast(
+            "Tarefas geradas por uma recorrência não podem ser editadas individualmente."
+        );
+
+        return;
+
+    }
+
+    if (task.status !== "PENDING") {
+
+        showWarningToast(
+            "Somente tarefas pendentes podem ser editadas."
+        );
+
+        return;
+
+    }
+
+    if (!newTaskModalElements) {
+
+        showErrorToast(
+            "O formulário de tarefa não foi inicializado."
+        );
+
+        return;
+
+    }
+
+    openNewTaskModal(
+        newTaskModalElements,
+        task
     );
 
 }
@@ -348,7 +385,7 @@ async function handleDeleteTask(taskId) {
                 `Deseja excluir permanentemente a tarefa "${task.title}"? Esta ação não poderá ser desfeita.`,
             confirmText: "Excluir",
             cancelText: "Cancelar",
-            icon: "🗑️",
+            icon: "trash",
             variant: "danger"
         });
 
@@ -432,11 +469,13 @@ function handleNewTask() {
 async function handleCreateTask(formData) {
 
     if (!newTaskModalElements) {
+
         showErrorToast(
-            "O formulário de nova tarefa não foi inicializado."
+            "O formulário de tarefa não foi inicializado."
         );
 
         return;
+
     }
 
     setNewTaskSubmitting(
@@ -446,39 +485,68 @@ async function handleCreateTask(formData) {
 
     try {
 
-        const response = await createTask(
-            formData
-        );
+        const isEditing =
+            Boolean(formData.taskId);
+
+        const response =
+            isEditing
+                ? await updateTask(
+                    formData.taskId,
+                    formData
+                )
+                : await createTask(
+                    formData
+                );
 
         if (!response.success) {
 
             showNewTaskFormError(
                 newTaskModalElements,
                 response.data?.message ||
-                "Não foi possível criar a tarefa."
+                (
+                    isEditing
+                        ? "Não foi possível atualizar a tarefa."
+                        : "Não foi possível criar a tarefa."
+                )
             );
 
             return;
+
         }
 
-        const createdTask = response.data;
+        const savedTask =
+            response.data;
 
-        /*
-         * Acrescenta a tarefa retornada pela RPC
-         * ao cache local.
-         */
-        tasksCache = [
-            createdTask,
-            ...tasksCache
-        ];
+        if (isEditing) {
+
+            /*
+             * Substitui a tarefa atualizada no cache.
+             */
+            tasksCache =
+                tasksCache.map(
+                    (task) =>
+                        Number(task.task_id) ===
+                        Number(savedTask.task_id)
+                            ? savedTask
+                            : task
+                );
+
+        } else {
+
+            /*
+             * Acrescenta a nova tarefa ao cache.
+             */
+            tasksCache = [
+                savedTask,
+                ...tasksCache
+            ];
+
+        }
 
         closeNewTaskModal(
             newTaskModalElements
         );
 
-        /*
-         * Atualiza cards, filtros e indicadores.
-         */
         const elements =
             getTasksElements();
 
@@ -487,18 +555,20 @@ async function handleCreateTask(formData) {
         );
 
         showSuccessToast(
-            `A tarefa "${createdTask.title}" foi criada com sucesso.`,
-            "Tarefa criada"
+            isEditing
+                ? `A tarefa "${savedTask.title}" foi atualizada com sucesso.`
+                : `A tarefa "${savedTask.title}" foi criada com sucesso.`,
+            isEditing
+                ? "Tarefa atualizada"
+                : "Tarefa criada"
         );
 
-        /*
-         * Caso a data informada esteja no passado,
-         * informa que a tarefa já foi criada como atrasada.
-         */
-        if (createdTask.is_overdue) {
+        if (savedTask.is_overdue) {
 
             showWarningToast(
-                "O prazo informado já passou. A tarefa foi adicionada como atrasada.",
+                isEditing
+                    ? "O novo prazo já passou. A tarefa está atrasada."
+                    : "O prazo informado já passou. A tarefa foi adicionada como atrasada.",
                 "Prazo anterior"
             );
 
@@ -507,17 +577,17 @@ async function handleCreateTask(formData) {
     } catch (error) {
 
         console.error(
-            "Erro inesperado ao criar tarefa:",
+            "Erro inesperado ao salvar tarefa:",
             error
         );
 
         showNewTaskFormError(
             newTaskModalElements,
-            "Ocorreu um erro inesperado ao criar a tarefa."
+            "Ocorreu um erro inesperado ao salvar a tarefa."
         );
 
         showErrorToast(
-            "Não foi possível criar a tarefa."
+            "Não foi possível salvar a tarefa."
         );
 
     } finally {
@@ -683,9 +753,26 @@ function getTasksPageTemplate() {
                     "
                 >
 
-                    <p class="mb-3 text-4xl">
-                        ⚠️
-                    </p>
+                    <div
+                        class="
+                            mx-auto
+                            mb-4
+                            flex
+                            h-14
+                            w-14
+                            items-center
+                            justify-center
+                            rounded-2xl
+                            bg-yellow-500/10
+                            text-yellow-400
+                        "
+                        aria-hidden="true"
+                    >
+                        ${icon(
+                            "alertTriangle",
+                            "h-7 w-7"
+                        )}
+                    </div>
 
                     <h2 class="mb-2 text-lg font-semibold">
                         Não foi possível carregar as tarefas
@@ -828,7 +915,7 @@ function getTasksPageTemplate() {
                             Todas
                         </option>
 
-                        <option value="PENDING">
+                        <option value="PENDING" selected>
                             Pendentes
                         </option>
 
@@ -861,15 +948,40 @@ function getTasksPageTemplate() {
                     class="hidden py-16 text-center"
                 >
 
-                    <p class="mb-3 text-4xl">
-                        ✅
-                    </p>
+                    <div
+                        id="tasks-empty-icon"
+                        class="
+                            mx-auto
+                            mb-4
+                            flex
+                            h-14
+                            w-14
+                            items-center
+                            justify-center
+                            rounded-2xl
+                            bg-purple-500/10
+                            text-purple-400
+                        "
+                        aria-hidden="true"
+                    ></div>
 
-                    <h2 class="font-semibold">
+                    <h2
+                        id="tasks-empty-title"
+                        class="font-semibold"
+                    >
                         Nenhuma tarefa encontrada
                     </h2>
 
-                    <p class="mt-1 text-sm text-gray-500">
+                    <p
+                        id="tasks-empty-description"
+                        class="
+                            mx-auto
+                            mt-1
+                            max-w-md
+                            text-sm
+                            text-gray-500
+                        "
+                    >
                         Crie uma tarefa para começar sua jornada.
                     </p>
 
@@ -1091,9 +1203,26 @@ async function openRecurrentTasksView() {
             >
                 <div class="text-center">
 
-                    <p class="mb-3 text-4xl">
-                        ⚠️
-                    </p>
+                    <div
+                        class="
+                            mx-auto
+                            mb-4
+                            flex
+                            h-14
+                            w-14
+                            items-center
+                            justify-center
+                            rounded-2xl
+                            bg-yellow-500/10
+                            text-yellow-400
+                        "
+                        aria-hidden="true"
+                    >
+                        ${icon(
+                            "alertTriangle",
+                            "h-7 w-7"
+                        )}
+                    </div>
 
                     <h2 class="font-semibold">
                         Não foi possível carregar as recorrências
@@ -1229,6 +1358,9 @@ export async function initTasksPage(
                     type="button"
                     id="new-recurrent-task-btn"
                     class="
+                        inline-flex
+                        items-center
+                        gap-2
                         rounded-lg
                         bg-[#2A2A2A]
                         px-4
@@ -1240,7 +1372,14 @@ export async function initTasksPage(
                         hover:bg-[#363636]
                     "
                 >
-                    🔁 Nova recorrente
+                    ${icon(
+                        "repeat",
+                        "h-4 w-4"
+                    )}
+
+                    <span>
+                        Nova recorrente
+                    </span>
                 </button>
 
                 <button
@@ -1347,7 +1486,7 @@ export async function initTasksPage(
     showFab({
 
         icon:
-            "+",
+            "plus",
 
         color:
             "purple",
@@ -1368,7 +1507,7 @@ export async function initTasksPage(
 
                     {
                         icon:
-                            "➕",
+                            "plus",
 
                         label:
                             "Nova tarefa",
@@ -1386,7 +1525,7 @@ export async function initTasksPage(
 
                     {
                         icon:
-                            "🔁",
+                            "repeat",
 
                         label:
                             "Nova tarefa recorrente",

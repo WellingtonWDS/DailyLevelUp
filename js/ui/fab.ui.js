@@ -5,6 +5,10 @@
  * ============================================================
  */
 
+import {
+    icon as renderIcon
+} from "./icons.ui.js";
+
 let fabElement = null;
 let currentContainer = null;
 
@@ -92,7 +96,7 @@ function getFab() {
  */
 export function showFab({
 
-    icon="+",
+    icon="plus",
 
     color="purple",
 
@@ -141,7 +145,11 @@ export function showFab({
 
     }
 
-    fab.textContent = icon;
+    fab.innerHTML =
+        renderIcon(
+            icon,
+            "h-6 w-6"
+        );
 
     applyFabColor(
         fab,
@@ -193,7 +201,7 @@ export function hideFab() {
 
     fab.onclick = null;
 
-    fab.textContent = "+";
+    fab.innerHTML = "➕"
 
     fab.setAttribute(
         "aria-label",

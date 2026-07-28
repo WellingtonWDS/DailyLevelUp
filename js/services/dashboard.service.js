@@ -7,6 +7,11 @@
 
 import * as API from "../api.js";
 
+import {
+    getStreakSummary,
+    getEmptyStreakSummary
+} from "./streak.service.js";
+
 /**
  * Busca os dados consolidados do dashboard do usuário autenticado.
  *
@@ -15,32 +20,31 @@ import * as API from "../api.js";
  */
 export async function getDashboard() {
 
-    const response = await API.api(
-        "/rpc/dashboard",
-        {
-            method: "POST",
-            body: JSON.stringify({})
-        }
-    );
+    /*
+     * O Dashboard e o streak são independentes.
+     * As duas consultas são executadas simultaneamente.
+     */
+    const [
+        dashboardResponse,
+        streakResponse
+    ] = await Promise.all([
+        API.api(
+            "/rpc/dashboard",
+            {
+                method: "POST",
+                body: JSON.stringify({})
+            }
+        ),
 
-    if (!response.success) {
-        return response;
+        getStreakSummary(7)
+    ]);
+
+    if (!dashboardResponse.success) {
+        return dashboardResponse;
     }
 
-    /*
-     * Funções com RETURNS TABLE normalmente são devolvidas
-     * pelo PostgREST como um array.
-     *
-     * Exemplo:
-     * [
-     *   {
-     *     user_id: 7,
-     *     username: "well",
-     *     current_level: 1
-     *   }
-     * ]
-     */
-    const result = response.data;
+    const result =
+        dashboardResponse.data;
 
     if (!Array.isArray(result)) {
 
@@ -68,10 +72,31 @@ export async function getDashboard() {
 
     }
 
+    /*
+     * Uma falha isolada no streak não impede
+     * o restante do Dashboard de carregar.
+     */
+    const streak =
+        streakResponse.success
+            ? streakResponse.data
+            : getEmptyStreakSummary();
+
+    if (!streakResponse.success) {
+
+        console.error(
+            "Não foi possível carregar o streak:",
+            streakResponse.data?.message
+        );
+
+    }
+
     return {
         success: true,
-        status: response.status,
-        data: result[0]
+        status: dashboardResponse.status,
+        data: {
+            ...result[0],
+            streak
+        }
     };
 
 }

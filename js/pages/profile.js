@@ -13,6 +13,10 @@ import {
     refreshAchievementBadges
 } from "../services/achievement-badges.service.js";
 
+import {
+    icon
+} from "../ui/icons.ui.js"
+
 
 /**
  * Aba ativa enquanto a rota Perfil estiver aberta.
@@ -40,14 +44,29 @@ function getProfilePageTemplate() {
                 <button
                     type="button"
                     data-profile-tab="overview"
-                    class="profile-tab
-                           flex-shrink-0
-                           rounded-lg px-4 py-2
-                           text-sm font-medium
-                           transition"
+                    class="
+                        profile-tab
+                        inline-flex
+                        flex-shrink-0
+                        items-center
+                        gap-2
+                        rounded-lg
+                        px-4
+                        py-2
+                        text-sm
+                        font-medium
+                        transition
+                    "
                     role="tab"
                 >
-                    👤 Visão geral
+                    ${icon(
+                        "user",
+                        "h-4 w-4"
+                    )}
+
+                    <span>
+                        Visão geral
+                    </span>
                 </button>
 
                 <button
@@ -62,8 +81,21 @@ function getProfilePageTemplate() {
             >
                 <span class="flex items-center gap-2">
 
-                    <span>
-                        🏅 Conquistas
+                    <span
+                        class="
+                            inline-flex
+                            items-center
+                            gap-2
+                        "
+                    >
+                        ${icon(
+                            "award",
+                            "h-4 w-4"
+                        )}
+
+                        <span>
+                            Conquistas
+                        </span>
                     </span>
 
                     <span
@@ -108,15 +140,24 @@ function getProfileOverviewTemplate() {
                 >
 
                     <div
-                        class="flex h-20 w-20
-                               items-center justify-center
-                               rounded-full
-                               border border-purple-500/30
-                               bg-purple-500/10
-                               text-4xl"
+                        class="
+                            flex
+                            h-20
+                            w-20
+                            items-center
+                            justify-center
+                            rounded-full
+                            border
+                            border-purple-500/30
+                            bg-purple-500/10
+                            text-purple-400
+                        "
                         aria-hidden="true"
                     >
-                        👤
+                        ${icon(
+                            "user",
+                            "h-10 w-10"
+                        )}
                     </div>
 
                     <div>

@@ -61,6 +61,10 @@ import {
     showFab
 } from "../ui/fab.ui.js";
 
+import {
+    icon
+} from "../ui/icons.ui.js";
+
 
 let rewardsCache = [];
 let rewardModalElements = null;
@@ -158,7 +162,7 @@ async function handleRestoreReward(
                 `Deseja restaurar "${hiddenReward.title}" ao seu catálogo?`,
             confirmText: "Restaurar",
             cancelText: "Cancelar",
-            icon: "👁️",
+            icon: "eye",
             variant: "primary"
         });
 
@@ -272,9 +276,26 @@ function getRewardsPageTemplate() {
                        bg-[#1E1E1E]
                        p-6 text-center"
             >
-                <p class="mb-3 text-4xl">
-                    ⚠️
-                </p>
+                <div
+                    class="
+                        mx-auto
+                        mb-4
+                        flex
+                        h-14
+                        w-14
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-yellow-500/10
+                        text-yellow-400
+                    "
+                    aria-hidden="true"
+                >
+                    ${icon(
+                        "alertTriangle",
+                        "h-7 w-7"
+                    )}
+                </div>
 
                 <h2 class="text-lg font-semibold">
                     Não foi possível carregar as recompensas
@@ -441,9 +462,22 @@ function getRewardsPageTemplate() {
                 id="rewards-empty"
                 class="hidden py-16 text-center"
             >
-                <p class="mb-3 text-5xl">
-                    🎁
-                </p>
+                <span
+                    class="
+                        flex
+                        items-center
+                        justify-center
+                        text-purple-400
+                        group-hover:scale-110
+                        transition
+                    "
+                    aria-hidden="true"
+                >
+                    ${icon(
+                        "gift",
+                        "h-6 w-6"
+                    )}
+                </span>
 
                 <h2 class="font-semibold">
                     Nenhuma recompensa encontrada
@@ -671,7 +705,7 @@ async function handleRedeemReward(rewardId) {
             message:
                 `Deseja gastar ${reward.points_cost} pontos para resgatar "${reward.title}"?`,
             confirmText: "Resgatar",
-            icon: "🎁",
+            icon: "gift",
             variant: "primary"
         });
 
@@ -800,7 +834,7 @@ async function handleDeleteReward(rewardId) {
             message:
                 `Deseja excluir a recompensa "${reward.title}"?`,
             confirmText: "Excluir",
-            icon: "🗑️",
+            icon: "trash",
             variant: "danger"
         });
 
@@ -857,7 +891,7 @@ async function handleHideReward(rewardId) {
             message:
                 `Deseja remover "${reward.title}" do seu catálogo?`,
             confirmText: "Ocultar",
-            icon: "👁️‍🗨️",
+            icon: "eye",
             variant: "primary"
         });
 
@@ -1055,7 +1089,7 @@ export async function initRewardsPage(
      */
     showFab({
 
-        icon: "+",
+        icon: "plus",
 
         color:"purple",
 
@@ -1073,7 +1107,7 @@ export async function initRewardsPage(
 
                     {
 
-                        icon: "➕",
+                        icon: "plus",
 
                         label: "Nova recompensa",
 
@@ -1089,7 +1123,7 @@ export async function initRewardsPage(
 
                     {
 
-                        icon: "👁️",
+                        icon: "eye",
 
                         label: "Recompensas ocultas",
 

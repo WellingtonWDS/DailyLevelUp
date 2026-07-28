@@ -5,51 +5,78 @@
  * ============================================================
  */
 
+import {
+    icon as renderIcon
+} from "./icons.ui.js";
+
 const TOAST_TYPES = {
+
     success: {
-        icon: "✅",
+        icon: "checkCircle",
         title: "Sucesso",
         container:
-            "border-green-500/30 bg-green-500/10",
+            "border-green-500/30 bg-[#1E1E1E]/95",
         titleColor:
+            "text-green-400",
+        iconColor:
             "text-green-400"
     },
 
     error: {
-        icon: "⚠️",
+        icon: "close",
         title: "Erro",
         container:
-            "border-red-500/30 bg-red-500/10",
+            "border-red-500/30 bg-[#1E1E1E]/95",
         titleColor:
+            "text-red-400",
+        iconColor:
             "text-red-400"
     },
 
     warning: {
-        icon: "🔔",
+        icon: "alertTriangle",
         title: "Atenção",
         container:
-            "border-orange-500/30 bg-orange-500/10",
+            "border-yellow-500/30 bg-[#1E1E1E]/95",
         titleColor:
-            "text-orange-400"
+            "text-yellow-400",
+        iconColor:
+            "text-yellow-400"
     },
 
     info: {
-        icon: "ℹ️",
+        icon: "info",
         title: "Informação",
         container:
-            "border-blue-500/30 bg-blue-500/10",
+            "border-blue-500/30 bg-[#1E1E1E]/95",
         titleColor:
+            "text-blue-400",
+        iconColor:
             "text-blue-400"
     },
 
     levelup: {
-        icon: "🏆",
-        title: "Level Up!",
+        icon: "trophy",
+        title: "Novo nível",
         container:
-            "border-purple-500/40 bg-purple-500/10",
+            "border-purple-500/30 bg-[#1E1E1E]/95",
         titleColor:
-            "text-purple-300"
+            "text-purple-400",
+        iconColor:
+            "text-purple-400"
+    },
+
+    achievement: {
+        icon: "star",
+        title: "Conquista desbloqueada",
+        container:
+            "border-yellow-500/30 bg-[#1E1E1E]/95",
+        titleColor:
+            "text-yellow-300",
+        iconColor:
+            "text-yellow-300"
     }
+
 };
 
 let toastContainer = null;
@@ -198,21 +225,33 @@ export function showToast({
         <div class="flex items-start gap-3">
 
             <div
-                class="flex h-9 w-9
-                       flex-shrink-0
-                       items-center justify-center
-                       rounded-full bg-black/15
-                       text-lg"
+                class="
+                    flex
+                    h-9
+                    w-9
+                    flex-shrink-0
+                    items-center
+                    justify-center
+                    rounded-full
+                    bg-black/15
+                    ${config.iconColor || config.titleColor}
+                "
                 aria-hidden="true"
             >
-                ${config.icon}
+                ${renderIcon(
+                    config.icon,
+                    "h-5 w-5"
+                )}
             </div>
 
             <div class="min-w-0 flex-1">
 
                 <p
-                    class="text-sm font-semibold
-                           ${config.titleColor}"
+                    class="
+                        text-sm
+                        font-semibold
+                        ${config.titleColor}
+                    "
                 >
                     ${escapeHtml(resolvedTitle)}
                 </p>
@@ -221,9 +260,12 @@ export function showToast({
                     message
                         ? `
                             <p
-                                class="mt-1 text-sm
-                                       leading-relaxed
-                                       text-gray-300"
+                                class="
+                                    mt-1
+                                    text-sm
+                                    leading-relaxed
+                                    text-gray-300
+                                "
                             >
                                 ${escapeHtml(message)}
                             </p>
@@ -236,47 +278,68 @@ export function showToast({
             <button
                 type="button"
                 data-toast-close
-                class="flex h-7 w-7
-                       flex-shrink-0
-                       items-center justify-center
-                       rounded-full
-                       text-gray-500
-                       transition
-                       hover:bg-white/5
-                       hover:text-white"
+                class="
+                    flex
+                    h-7
+                    w-7
+                    flex-shrink-0
+                    items-center
+                    justify-center
+                    rounded-full
+                    text-gray-500
+                    transition
+                    hover:bg-white/5
+                    hover:text-white
+                "
                 aria-label="Fechar notificação"
             >
-                ✕
+                ${renderIcon(
+                    "close",
+                    "h-4 w-4"
+                )}
             </button>
 
         </div>
     `;
 
-    container.appendChild(toast);
+    container.appendChild(
+        toast
+    );
 
-    requestAnimationFrame(() => {
+    requestAnimationFrame(
+        () => {
 
-        toast.classList.remove(
-            "opacity-0",
-            "translate-x-4"
-        );
+            toast.classList.remove(
+                "opacity-0",
+                "translate-x-4"
+            );
 
-    });
+        }
+    );
 
     toast
-        .querySelector("[data-toast-close]")
+        .querySelector(
+            "[data-toast-close]"
+        )
         ?.addEventListener(
             "click",
             () => {
-                removeToast(toast);
+                removeToast(
+                    toast
+                );
             }
         );
 
     if (!persistent) {
 
-        window.setTimeout(() => {
-            removeToast(toast);
-        }, duration);
+        window.setTimeout(
+            () => {
+                removeToast(
+                    toast
+                );
+            },
+            duration
+        );
 
     }
 
@@ -424,7 +487,7 @@ export function showAchievementUnlockedToast(
     ].filter(Boolean);
 
     return showToast({
-        type: "levelup",
+        type: "achievement",
         title:
             `Conquista desbloqueada: ${achievement.title}`,
         message:

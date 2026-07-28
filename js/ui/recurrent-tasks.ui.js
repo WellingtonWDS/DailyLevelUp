@@ -12,6 +12,10 @@
  * ============================================================
  */
 
+import {
+    icon
+} from "../ui/icons.ui.js";
+
 function getElement(id) {
 
     return document.getElementById(id);
@@ -198,26 +202,31 @@ const MONTHS = [
 ];
 
 
-function getFrequencyIcon(frequency) {
+function getFrequencyIcon(
+    frequency
+) {
 
     const icons = {
         DAILY:
-            "📅",
+            "calendar",
 
         WEEKLY:
-            "🗓️",
+            "calendarDays",
 
         BIWEEKLY:
-            "🔁",
+            "repeat",
 
         MONTHLY:
-            "📆",
+            "calendarDays",
 
         YEARLY:
-            "🎉"
+            "star"
     };
 
-    return icons[frequency] || "🔁";
+    return icon(
+        icons[frequency] || "repeat",
+        "h-6 w-6"
+    );
 
 }
 
@@ -636,9 +645,12 @@ function createRecurrentTaskCard(
             : "Reativar";
 
     const toggleIcon =
-        isActive
-            ? "⏸️"
-            : "▶️";
+        icon(
+            isActive
+                ? "pause"
+                : "play",
+            "h-4 w-4"
+        );
 
     const frequencyIcon =
         getFrequencyIcon(
@@ -810,9 +822,20 @@ function createRecurrentTaskCard(
                         text-gray-400
                     "
                 >
-                    ⏰ ${formatTime(
-                        recurrentTask.scheduled_time
-                    )}
+                    <span
+                        class="
+                            inline-flex
+                            items-center
+                            gap-1.5
+                        "
+                    >
+                        ${icon("clock", "h-3.5 w-3.5")}
+                        <span>
+                            ${formatTime(
+                                recurrentTask.scheduled_time
+                            )}
+                        </span>
+                    </span>
                 </span>
 
                 <span
@@ -960,7 +983,17 @@ function createRecurrentTaskCard(
                         hover:bg-[#363636]
                     "
                 >
-                    ✏️ Editar
+                    <span
+                        class="
+                            flex
+                            items-center
+                            justify-center
+                            gap-2
+                        "
+                    >
+                        ${icon("edit", "h-4 w-4")}
+                        <span>Editar</span>
+                    </span>
                 </button>
 
                 <button
@@ -979,7 +1012,17 @@ function createRecurrentTaskCard(
                         hover:bg-purple-500/20
                     "
                 >
-                    ${toggleIcon} ${toggleLabel}
+                    <span
+                        class="
+                            flex
+                            items-center
+                            justify-center
+                            gap-2
+                        "
+                    >
+                        ${toggleIcon}
+                        <span>${toggleLabel}</span>
+                    </span>
                 </button>
 
                 <button
@@ -997,7 +1040,17 @@ function createRecurrentTaskCard(
                         hover:bg-red-500/20
                     "
                 >
-                    🗑️ Excluir
+                    <span
+                        class="
+                            flex
+                            items-center
+                            justify-center
+                            gap-2
+                        "
+                    >
+                        ${toggleIcon}
+                        <span>${toggleLabel}</span>
+                    </span>
                 </button>
 
             </div>
@@ -1204,7 +1257,10 @@ export function getRecurrentTaskModalTemplate() {
                         "
                         aria-label="Fechar modal"
                     >
-                        ✕
+                        ${icon(
+                            "close",
+                            "h-4 w-4"
+                        )}
                     </button>
 
                 </div>
