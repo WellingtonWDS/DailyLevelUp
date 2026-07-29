@@ -99,7 +99,7 @@
         <a
           href="./dashboard.html"
           class="nav-active-bg flex items-center gap-3 px-3 py-2.5
-                 rounded-lg transition"
+                 text-gray-400 rounded-lg transition"
           aria-current="page"
           data-page="dashboard"
         >
@@ -394,9 +394,10 @@
 
       <a
         href="./dashboard.html"
-        class="nav-active flex flex-col items-center
-               gap-0.5 px-3"
-        aria-current="page"
+        data-page="dashboard"
+        class="flex flex-col items-center
+               gap-0.5 px-3
+               text-gray-500"
       >
         <span
             class="flex items-center justify-center"
@@ -422,8 +423,9 @@
 
       <a
         href="#tasks"
+        data-page="tasks"
         class="flex flex-col items-center gap-0.5
-               text-gray-500 px-3"
+           text-gray-500 px-3"
       >
         <span
             class="flex items-center justify-center"
@@ -458,8 +460,9 @@
 
       <a
         href="#teams"
+        data-page="teams"
         class="flex flex-col items-center gap-0.5
-               text-gray-500 px-3"
+           text-gray-500 px-3"
       >
         <span
             class="flex items-center justify-center"
@@ -486,8 +489,9 @@
 
       <a
         href="#rewards"
+        data-page="rewards"
         class="flex flex-col items-center gap-0.5
-               text-gray-500 px-3"
+           text-gray-500 px-3"
       >
         <span
           class="flex items-center justify-center"
@@ -521,8 +525,9 @@
 
       <a
         href="#profile"
+        data-page="profile"
         class="flex flex-col items-center gap-0.5
-               text-gray-500 px-3"
+           text-gray-500 px-3"
       >
         <span
             class="flex items-center justify-center"
@@ -577,15 +582,21 @@
           right-5
           z-40
 
+          inline-flex
           h-14
           w-14
+          items-center
+          justify-center
 
           rounded-full
+          border-0
+          p-0
 
           bg-purple-600
 
           text-3xl
           text-white
+          leading-none
 
           shadow-xl
 
@@ -595,12 +606,9 @@
 
           md:hidden
       "
-
       aria-label="Ações"
   >
-
       +
-
   </button>
 
   <!-- Carrega o controlador modular do Dashboard -->

@@ -434,6 +434,77 @@ export function clearToasts() {
 
 }
 
+
+export function showStreakToast(
+    streak
+) {
+
+    if (!streak) {
+        return null;
+    }
+
+    const registeredNewDay =
+        streak.registered_new_day === true;
+
+    const streakIncreased =
+        streak.streak_increased === true;
+
+    if (
+        !registeredNewDay ||
+        !streakIncreased
+    ) {
+        return null;
+    }
+
+    const currentStreak =
+        Number(
+            streak.current_streak || 0
+        );
+
+    const previousStreak =
+        Number(
+            streak.previous_streak || 0
+        );
+
+    const longestStreak =
+        Number(
+            streak.longest_streak || 0
+        );
+
+    const isNewRecord =
+        currentStreak > 1 &&
+        currentStreak === longestStreak &&
+        currentStreak > previousStreak;
+
+    const dayLabel =
+        currentStreak === 1
+            ? "dia consecutivo"
+            : "dias consecutivos";
+
+    if (isNewRecord) {
+
+        return showToast({
+            type: "levelup",
+            title: "🔥 Novo recorde de sequência!",
+            message:
+                `Você alcançou ${currentStreak} ${dayLabel}.`,
+            duration: 8000
+        });
+
+    }
+
+    return showToast({
+        type: "success",
+        title: "🔥 Dia contabilizado!",
+        message:
+            `Sua sequência agora é de ` +
+            `${currentStreak} ${dayLabel}.`,
+        duration: 6500
+    });
+
+}
+
+
 /**
  * Exibe uma notificação especial de conquista desbloqueada.
  */

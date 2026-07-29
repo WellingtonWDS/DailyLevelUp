@@ -62,6 +62,9 @@ function updateNavigation(activeRoute) {
             const isDesktop =
                 element.closest("aside") !== null;
 
+            const isMobile =
+                !isDesktop;
+
             element.classList.toggle(
                 "nav-active-bg",
                 isActive && isDesktop
@@ -69,7 +72,12 @@ function updateNavigation(activeRoute) {
 
             element.classList.toggle(
                 "nav-active",
-                isActive && !isDesktop
+                isActive && isMobile
+            );
+
+            element.classList.toggle(
+                "text-gray-500",
+                !isActive && isMobile
             );
 
             element.classList.toggle(
@@ -78,14 +86,18 @@ function updateNavigation(activeRoute) {
             );
 
             if (isActive) {
+
                 element.setAttribute(
                     "aria-current",
                     "page"
                 );
+
             } else {
+
                 element.removeAttribute(
                     "aria-current"
                 );
+
             }
 
         });

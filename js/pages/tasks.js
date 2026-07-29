@@ -48,7 +48,8 @@ import {
     showErrorToast,
     showWarningToast,
     showLevelUpToast,
-    showAchievementUnlockedToast
+    showAchievementUnlockedToast,
+    showStreakToast
 } from "../ui/toast.ui.js";
 
 import {
@@ -239,6 +240,10 @@ async function handleCompleteTask(taskId) {
             `${completion.xp_awarded} XP e ` +
             `${completion.points_awarded} pontos.`,
             "Tarefa concluída"
+        );
+
+        showStreakToast(
+            completion.streak
         );
 
         if (completion.leveled_up) {

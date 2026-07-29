@@ -148,7 +148,14 @@ export function showFab({
     fab.innerHTML =
         renderIcon(
             icon,
-            "h-6 w-6"
+            [
+                "flex",
+                "h-6",
+                "w-6",
+                "items-center",
+                "justify-center",
+                "leading-none"
+            ].join(" ")
         );
 
     applyFabColor(
@@ -201,7 +208,18 @@ export function hideFab() {
 
     fab.onclick = null;
 
-    fab.innerHTML = "➕"
+    fab.innerHTML =
+        renderIcon(
+            "plus",
+            [
+                "flex",
+                "h-6",
+                "w-6",
+                "items-center",
+                "justify-center",
+                "leading-none"
+            ].join(" ")
+        );
 
     fab.setAttribute(
         "aria-label",
