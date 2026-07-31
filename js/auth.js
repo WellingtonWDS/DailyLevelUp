@@ -100,6 +100,16 @@ export function isAuthenticated() {
  */
 export function logout() {
 
+    // const confirmed = window.confirm(
+    //     "Deseja realmente sair da sua conta?"
+    // );
+
+    // if (!confirmed) {
+    //     return;
+    // }
+
+    console.log("Tesntando fazer logout via auth.js")
+
     clearSession();
 
     window.location.href = CONFIG.ROUTES.LOGIN;

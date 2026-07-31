@@ -60,9 +60,30 @@ function normalizeDate(
 /**
  * Normaliza um item do histórico diário.
  */
+/**
+ * Normaliza um item do histórico diário.
+ */
 function normalizeRecentDay(
     day
 ) {
+
+    const qualified =
+        day?.qualified === true;
+
+    const protectedDay =
+        day?.protected === true;
+
+    if (
+        qualified &&
+        protectedDay
+    ) {
+
+        console.warn(
+            "Dia marcado simultaneamente como qualificado e protegido.",
+            day
+        );
+
+    }
 
     return {
         activity_date:
@@ -70,8 +91,13 @@ function normalizeRecentDay(
                 day?.activity_date
             ),
 
-        qualified:
-            day?.qualified === true,
+        qualified,
+
+        protected:
+            protectedDay,
+
+        covered:
+            day?.covered === true,
 
         source_task_id:
             Number.isInteger(
@@ -86,6 +112,24 @@ function normalizeRecentDay(
             day?.first_qualified_at
                 ? String(
                     day.first_qualified_at
+                )
+                : null,
+
+        protected_at:
+            day?.protected_at
+                ? String(
+                    day.protected_at
+                )
+                : null,
+
+        shield_transaction_id:
+            Number.isInteger(
+                Number(
+                    day?.shield_transaction_id
+                )
+            )
+                ? Number(
+                    day.shield_transaction_id
                 )
                 : null
     };
@@ -143,6 +187,30 @@ function normalizeStreakSummary(
                     summary.days_since_last_activity
                 ),
 
+                available_shields:
+                    normalizeNonNegativeInteger(
+                        summary?.available_shields
+                    ),
+
+                max_shields:
+                    Math.max(
+                        normalizeNonNegativeInteger(
+                            summary?.max_shields,
+                            3
+                        ),
+                        1
+                    ),
+
+                total_shields_received:
+                    normalizeNonNegativeInteger(
+                        summary?.total_shields_received
+                    ),
+
+                total_shields_used:
+                    normalizeNonNegativeInteger(
+                        summary?.total_shields_used
+                    ),      
+
         recent_days:
             recentDays
     };
@@ -170,6 +238,18 @@ export function getEmptyStreakSummary() {
 
         days_since_last_activity:
             null,
+
+        available_shields:
+            0,
+
+        max_shields:
+            3,
+
+        total_shields_received:
+            0,
+
+        total_shields_used:
+            0,
 
         recent_days:
             []

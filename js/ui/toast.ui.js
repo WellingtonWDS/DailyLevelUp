@@ -545,9 +545,24 @@ export function showAchievementUnlockedToast(
         );
     }
 
+    const streakShields =
+        Number(
+            achievement.reward_streak_shields
+        ) || 0;
+
+    if (streakShields > 0) {
+
+        rewardParts.push(
+            streakShields === 1
+                ? "🛡️ 1 Escudo de Sequência"
+                : `🛡️ ${streakShields} Escudos de Sequência`
+        );
+
+    }
+
     const rewardsText =
         rewardParts.length > 0
-            ? `Recompensa disponível: ${rewardParts.join(" e ")}.`
+            ? `Recompensas disponíveis: ${rewardParts.join(", ")}.`
             : "";
 
     const messageParts = [

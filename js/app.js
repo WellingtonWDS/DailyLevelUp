@@ -9,7 +9,6 @@ import { CONFIG } from "./config.js";
 
 import {
     requireAuth,
-    logout
 } from "./auth.js";
 
 import {
@@ -36,6 +35,10 @@ import {
 import {
     initRewardsPage
 } from "./pages/rewards.js";
+
+import {
+    setupLogout
+} from "./ui/logout.ui.js";
 
 /**
  * Renderiza uma página ainda não implementada.
@@ -177,26 +180,6 @@ function registerApplicationRoutes() {
             }
         }
     );
-
-}
-
-/**
- * Configura os botões de logout.
- */
-function setupLogout() {
-
-    document
-        .querySelectorAll(
-            "[data-action='logout']"
-        )
-        .forEach((button) => {
-
-            button.addEventListener(
-                "click",
-                logout
-            );
-
-        });
 
 }
 

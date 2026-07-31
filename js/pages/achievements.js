@@ -490,6 +490,78 @@ async function loadAchievements(elements) {
 
 }
 
+/**
+ * Monta o texto das recompensas efetivamente recebidas.
+ */
+function buildClaimRewardsMessage(
+    claim
+) {
+
+    const rewardParts = [];
+
+    const xpAwarded =
+        Number(
+            claim?.xp_awarded
+        ) || 0;
+
+    const pointsAwarded =
+        Number(
+            claim?.points_awarded
+        ) || 0;
+
+    const shieldsAwarded =
+        Number(
+            claim?.streak_shields_awarded
+        ) || 0;
+
+    const availableShields =
+        Number(
+            claim?.available_streak_shields
+        ) || 0;
+
+    if (xpAwarded > 0) {
+
+        rewardParts.push(
+            `${xpAwarded} XP`
+        );
+
+    }
+
+    if (pointsAwarded > 0) {
+
+        rewardParts.push(
+            `${pointsAwarded} pontos`
+        );
+
+    }
+
+    if (shieldsAwarded > 0) {
+
+        rewardParts.push(
+            shieldsAwarded === 1
+                ? "🛡️ 1 Escudo de Sequência"
+                : `🛡️ ${shieldsAwarded} Escudos de Sequência`
+        );
+
+    }
+
+    let message =
+        rewardParts.length > 0
+            ? `Você recebeu ${rewardParts.join(", ")}.`
+            : "A recompensa foi resgatada.";
+
+    if (shieldsAwarded > 0) {
+
+        message +=
+            ` Saldo de escudos: ` +
+            `${availableShields}/3.`;
+
+    }
+
+    return message;
+
+}
+
 
 /**
  * ============================================================
@@ -664,10 +736,28 @@ async function handleClaimAchievement(
 
 
         showSuccessToast(
-            `Você recebeu ${claim.xp_awarded} XP e ` +
-            `${claim.points_awarded} pontos.`,
+            buildClaimRewardsMessage(
+                claim
+            ),
             "Recompensa resgatada"
         );
+
+        const discardedShields =
+            Number(
+                claim.streak_shields_discarded
+            ) || 0;
+
+        if (discardedShields > 0) {
+
+            showWarningToast(
+                discardedShields === 1
+                    ? "Você já possui o limite de 3 escudos. O escudo excedente não pôde ser armazenado."
+                    : `Você já possui o limite de 3 escudos. ` +
+                      `${discardedShields} escudos excedentes não puderam ser armazenados.`,
+                "Limite de escudos atingido"
+            );
+
+        }
 
 
         if (

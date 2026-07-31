@@ -4,7 +4,7 @@
  * Achievements UI
  * ============================================================
  */
-import{
+import {
     icon as renderIcon
 } from "../ui/icons.ui.js"
 
@@ -431,6 +431,119 @@ function createAchievementState(achievement) {
     };
 }
 
+/**
+ * Monta os badges das recompensas da conquista.
+ */
+function createAchievementRewards(
+    achievement
+) {
+
+    const rewards = [];
+
+    const xpReward =
+        Number(
+            achievement.xp_reward
+        ) || 0;
+
+    const pointsReward =
+        Number(
+            achievement.points_reward
+        ) || 0;
+
+    const streakShields =
+        Number(
+            achievement.reward_streak_shields
+        ) || 0;
+
+
+    if (xpReward > 0) {
+
+        rewards.push(`
+            <span
+                class="
+                    inline-flex
+                    items-center
+                    rounded-full
+                    border
+                    border-purple-500/20
+                    bg-purple-500/10
+                    px-2
+                    py-1
+                    text-[11px]
+                    text-purple-300
+                "
+            >
+                +${formatNumber(xpReward)} XP
+            </span>
+        `);
+
+    }
+
+
+    if (pointsReward > 0) {
+
+        rewards.push(`
+            <span
+                class="
+                    inline-flex
+                    items-center
+                    rounded-full
+                    border
+                    border-yellow-500/20
+                    bg-yellow-500/10
+                    px-2
+                    py-1
+                    text-[11px]
+                    text-yellow-300
+                "
+            >
+                +${formatNumber(pointsReward)} pontos
+            </span>
+        `);
+
+    }
+
+
+    if (streakShields > 0) {
+
+        const shieldLabel =
+            streakShields === 1
+                ? "Escudo"
+                : "Escudos";
+
+        rewards.push(`
+            <span
+                class="
+                    inline-flex
+                    items-center
+                    gap-1
+                    rounded-full
+                    border
+                    border-blue-500/20
+                    bg-blue-500/10
+                    px-2
+                    py-1
+                    text-[11px]
+                    text-blue-300
+                "
+                title="Escudo de Sequência"
+            >
+                <span aria-hidden="true">
+                    🛡️
+                </span>
+
+                +${formatNumber(streakShields)}
+                ${shieldLabel}
+            </span>
+        `);
+
+    }
+
+
+    return rewards.join("");
+
+}
+
 function createAchievementCard(achievement) {
     const rarity =
         getRarityStyle(achievement.rarity);
@@ -574,35 +687,24 @@ function createAchievementCard(achievement) {
             >
 
                 <span
-                    class="inline-flex items-center
-                           rounded-full border px-2 py-1
-                           text-[11px] font-medium
-                           ${state.classes}"
+                    class="
+                        inline-flex
+                        items-center
+                        rounded-full
+                        border
+                        px-2
+                        py-1
+                        text-[11px]
+                        font-medium
+                        ${state.classes}
+                    "
                 >
                     ${state.label}
                 </span>
 
-                <span
-                    class="inline-flex items-center
-                           rounded-full
-                           border border-purple-500/20
-                           bg-purple-500/10
-                           px-2 py-1
-                           text-[11px] text-purple-300"
-                >
-                    +${formatNumber(achievement.xp_reward)} XP
-                </span>
-
-                <span
-                    class="inline-flex items-center
-                           rounded-full
-                           border border-yellow-500/20
-                           bg-yellow-500/10
-                           px-2 py-1
-                           text-[11px] text-yellow-300"
-                >
-                    +${formatNumber(achievement.points_reward)} pontos
-                </span>
+                ${createAchievementRewards(
+                    achievement
+                )}
 
             </div>
 
