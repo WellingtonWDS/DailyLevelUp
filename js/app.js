@@ -37,8 +37,16 @@ import {
 } from "./pages/rewards.js";
 
 import {
+    initHelpPage
+} from "./pages/help.js";
+
+import {
     setupLogout
 } from "./ui/logout.ui.js";
+
+import {
+    initializeOnboarding
+} from "./onboarding/onboarding.controller.js";
 
 /**
  * Renderiza uma página ainda não implementada.
@@ -181,6 +189,26 @@ function registerApplicationRoutes() {
         }
     );
 
+    registerRoute(
+        "help",
+        {
+            title:
+                "Ajuda",
+
+            subtitle:
+                "Consulte o Manual da Guilda",
+
+            render:
+                async (container) => {
+
+                    initHelpPage(
+                        container
+                    );
+
+                }
+        }
+    );
+
 }
 
 /**
@@ -197,13 +225,24 @@ async function initApplication() {
 
     registerApplicationRoutes();
 
-    startRouter();
+    /*
+     * Aguarda a primeira rota terminar completamente
+     * antes de iniciar recursos globais dependentes
+     * do conteúdo renderizado.
+     */
+    await startRouter();
 
     /*
      * Carrega o indicador global de recompensas
      * pendentes após iniciar a aplicação.
      */
     await refreshAchievementBadges();
+
+    /*
+     * O Guia Inicial só é consultado depois que
+     * a primeira rota terminou sua renderização.
+     */
+    await initializeOnboarding();
 
 }
 

@@ -10,7 +10,8 @@
 
   <title>Daily Level Up - Dashboard</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/css/tailwind.css">
+  <link rel="stylesheet" href="./assets/css/styles.css">
 
   <style>
     body {
@@ -102,6 +103,7 @@
                  text-gray-400 rounded-lg transition"
           aria-current="page"
           data-page="dashboard"
+          data-onboarding-target="nav-dashboard-desktop"
         >
           <span
               class="flex items-center justify-center"
@@ -130,6 +132,7 @@
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
                  text-gray-400 hover:bg-[#2A2A2A] transition"
           data-page="tasks"
+          data-onboarding-target="nav-tasks-desktop"
         >
           <span
               class="flex items-center justify-center"
@@ -196,6 +199,7 @@
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
                  text-gray-400 hover:bg-[#2A2A2A] transition"
           data-page="rewards"
+          data-onboarding-target="nav-rewards-desktop"
         >
           <span
               class="flex items-center justify-center"
@@ -232,6 +236,7 @@
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
                  text-gray-400 hover:bg-[#2A2A2A] transition"
           data-page="profile"
+          data-onboarding-target="nav-profile-desktop"
         >
           <span
               class="flex items-center justify-center"
@@ -275,6 +280,70 @@
         </a>
 
       </nav>
+
+      <div
+        class="
+            border-t
+            border-[#2A2A2A]
+            pt-3
+        "
+      >
+        <a
+            href="#help"
+            data-page="help"
+            class="
+                flex
+                items-center
+                gap-3
+                rounded-lg
+                px-3
+                py-2.5
+                text-sm
+                text-gray-500
+                transition
+                hover:bg-[#2A2A2A]
+                hover:text-purple-300
+            "
+        >
+            <span
+                class="
+                    flex
+                    items-center
+                    justify-center
+                "
+                aria-hidden="true"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-5 w-5"
+                >
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                    ></circle>
+
+                    <path
+                        d="M9.8 9a2.4 2.4 0 0 1 4.6 1c0 1.8-2.4 2-2.4 3.6"
+                    ></path>
+
+                    <path
+                        d="M12 17h.01"
+                    ></path>
+                </svg>
+            </span>
+
+            <span>
+                Ajuda
+            </span>
+        </a>
+    </div>
 
       <button
         type="button"
@@ -366,6 +435,7 @@
       <a
         href="./dashboard.html"
         data-page="dashboard"
+        data-onboarding-target="nav-dashboard-mobile"
         class="flex flex-col items-center
                gap-0.5 px-3
                text-gray-500"
@@ -395,6 +465,7 @@
       <a
         href="#tasks"
         data-page="tasks"
+        data-onboarding-target="nav-tasks-mobile"
         class="flex flex-col items-center gap-0.5
            text-gray-500 px-3"
       >
@@ -432,6 +503,7 @@
       <a
         href="#teams"
         data-page="teams"
+        data-onboarding-target="nav-teams-mobile"
         class="flex flex-col items-center gap-0.5
            text-gray-500 px-3"
       >
@@ -461,6 +533,7 @@
       <a
         href="#rewards"
         data-page="rewards"
+        data-onboarding-target="nav-rewards-mobile"
         class="flex flex-col items-center gap-0.5
            text-gray-500 px-3"
       >
@@ -497,6 +570,7 @@
       <a
         href="#profile"
         data-page="profile"
+        data-onboarding-target="nav-profile-mobile"
         class="flex flex-col items-center gap-0.5
            text-gray-500 px-3"
       >

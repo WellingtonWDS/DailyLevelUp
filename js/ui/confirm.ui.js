@@ -26,7 +26,7 @@ function ensureConfirmModal() {
     wrapper.innerHTML = `
         <div
             id="confirm-modal"
-            class="hidden fixed inset-0 z-[90]
+            class="hidden fixed inset-0 z-[130]
                    bg-black/70 px-4
                    items-center justify-center"
             role="dialog"
@@ -275,7 +275,7 @@ export function confirmAction({
     }
     elements.icon.innerHTML =
         renderIcon(
-            renderIcon,
+            icon,
             "h-7 w-7"
         );
 

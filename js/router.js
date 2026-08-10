@@ -14,6 +14,12 @@ import {
 
 const routes = new Map();
 
+/**
+ * Evento emitido quando uma rota termina de renderizar.
+ */
+export const ROUTE_RENDERED_EVENT =
+    "dlu:route-rendered";
+
 let contentElement = null;
 let titleElement = null;
 let subtitleElement = null;
@@ -176,18 +182,47 @@ function showRouteError(message) {
 }
 
 /**
+ * Informa à aplicação que uma rota terminou
+ * sua tentativa de renderização.
+ */
+function dispatchRouteRendered({
+    routeName,
+    success,
+    error = null
+}) {
+
+    window.dispatchEvent(
+        new CustomEvent(
+            ROUTE_RENDERED_EVENT,
+            {
+                detail: {
+                    routeName,
+                    success,
+                    error
+                }
+            }
+        )
+    );
+
+}
+
+/**
  * Renderiza uma rota.
  */
-export async function renderRoute(routeName) {
+export async function renderRoute(
+    routeName
+) {
 
     const route =
         routes.get(routeName) ||
         routes.get("dashboard");
 
     if (!route) {
+
         throw new Error(
             "A rota padrão dashboard não foi registrada."
         );
+
     }
 
     const resolvedRouteName =
@@ -195,7 +230,9 @@ export async function renderRoute(routeName) {
             ? routeName
             : "dashboard";
 
-    updateNavigation(resolvedRouteName);
+    updateNavigation(
+        resolvedRouteName
+    );
 
     titleElement.textContent =
         route.title || "";
@@ -209,16 +246,41 @@ export async function renderRoute(routeName) {
      * Esconde o FAB ao trocar de rota.
      * Cada página decide se deseja mostrá-lo novamente.
      */
-
     hideFab();
 
-    if (typeof route.render !== "function") {
+    if (
+        typeof route.render !==
+        "function"
+    ) {
+
+        const error =
+            new Error(
+                "A rota não possui uma função de renderização."
+            );
 
         showRouteError(
-            "A rota não possui uma função de renderização."
+            error.message
         );
 
-        return;
+        dispatchRouteRendered({
+            routeName:
+                resolvedRouteName,
+
+            success:
+                false,
+
+            error
+        });
+
+        return {
+            success:
+                false,
+
+            routeName:
+                resolvedRouteName,
+
+            error
+        };
 
     }
 
@@ -238,7 +300,8 @@ export async function renderRoute(routeName) {
 
         /*
          * Remove o espaçamento reservado para o FAB.
-         * As páginas que utilizam o botão o adicionam novamente.
+         * As páginas que utilizam o botão adicionam
+         * novamente quando necessário.
          */
         contentElement.classList.remove(
             "pb-24"
@@ -248,6 +311,25 @@ export async function renderRoute(routeName) {
             contentElement,
             headerActionElement
         );
+
+        dispatchRouteRendered({
+            routeName:
+                resolvedRouteName,
+
+            success:
+                true
+        });
+
+        return {
+            success:
+                true,
+
+            routeName:
+                resolvedRouteName,
+
+            error:
+                null
+        };
 
     } catch (error) {
 
@@ -260,28 +342,69 @@ export async function renderRoute(routeName) {
             "Ocorreu um erro inesperado ao carregar o conteúdo."
         );
 
+        dispatchRouteRendered({
+            routeName:
+                resolvedRouteName,
+
+            success:
+                false,
+
+            error
+        });
+
+        return {
+            success:
+                false,
+
+            routeName:
+                resolvedRouteName,
+
+            error
+        };
+
     }
 
 }
 
 /**
  * Navega para outra rota.
+ *
+ * Se a rota já estiver aberta, força sua
+ * renderização e aguarda a conclusão.
  */
-export function navigateTo(routeName) {
+export async function navigateTo(
+    routeName
+) {
 
     const targetRoute =
         routes.has(routeName)
             ? routeName
             : "dashboard";
 
-    if (getCurrentRoute() === targetRoute) {
+    if (
+        getCurrentRoute() ===
+        targetRoute
+    ) {
 
-        renderRoute(targetRoute);
-        return;
+        return await renderRoute(
+            targetRoute
+        );
 
     }
 
-    window.location.hash = targetRoute;
+    window.location.hash =
+        targetRoute;
+
+    return {
+        success:
+            true,
+
+        routeName:
+            targetRoute,
+
+        navigationPending:
+            true
+    };
 
 }
 
@@ -314,7 +437,7 @@ function setupNavigationLinks() {
 /**
  * Inicia o router.
  */
-export function startRouter({
+export async function startRouter({
     contentId = "page-content",
     titleId = "page-title",
     subtitleId = "page-subtitle",
@@ -365,14 +488,16 @@ export function startRouter({
 
     window.addEventListener(
         "hashchange",
-        () => {
-            renderRoute(
+        async () => {
+
+            await renderRoute(
                 getCurrentRoute()
             );
+
         }
     );
 
-    renderRoute(
+    return await renderRoute(
         getCurrentRoute()
     );
 

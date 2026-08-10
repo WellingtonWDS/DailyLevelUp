@@ -282,6 +282,21 @@ const ICON_PATHS = {
         <path d="M10.5 14h3"></path>
         <path d="M12 12.5v3"></path>
     `,
+    helpCircle: `
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M9.8 9a2.4 2.4 0 0 1 4.6 1c0 1.8-2.4 2-2.4 3.6"></path>
+        <path d="M12 17h.01"></path>
+    `,
+
+    bookOpen: `
+        <path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H11v17H6.5A3.5 3.5 0 0 0 3 22Z"></path>
+        <path d="M21 5.5A3.5 3.5 0 0 0 17.5 2H13v17h4.5A3.5 3.5 0 0 1 21 22Z"></path>
+    `,
+
+    rotateCcw: `
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+    `,
 
 };
 

@@ -57,17 +57,39 @@ export async function login(email, password) {
 }
 
 /**
- * Cria um novo usuário
+ * Cria um novo usuário.
  */
-export async function register(user) {
+export async function register(
+    user
+) {
 
-    return await API.post(
+    const response =
+        await API.post(
+            "/auth/register",
+            user
+        );
 
-        "/auth/register",
+    if (!response.success) {
+        return response;
+    }
 
-        user
+    if (
+        !response.data ||
+        response.data.success !== true
+    ) {
 
-    );
+        return {
+            success: false,
+            status: 500,
+            data: {
+                message:
+                    "A API retornou uma resposta inválida ao criar a conta."
+            }
+        };
+
+    }
+
+    return response;
 
 }
 

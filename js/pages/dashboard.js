@@ -118,7 +118,9 @@ function getDashboardPageTemplate() {
         >
 
             <!-- Saudação -->
-            <section>
+            <section
+                data-onboarding-target="dashboard-welcome"
+            >
                 <p class="text-gray-400 text-sm">
                     Bem-vindo de volta,
                 </p>
@@ -150,6 +152,7 @@ function getDashboardPageTemplate() {
 
             <!-- Progressão -->
             <section
+                data-onboarding-target="dashboard-progression"
                 class="bg-gradient-to-br
                        from-[#2A1A3A]
                        to-[#1E1E1E]
@@ -324,6 +327,7 @@ function getDashboardPageTemplate() {
             >
 
                 <article
+                    data-onboarding-target="dashboard-points"
                     class="bg-[#1E1E1E]
                            rounded-xl p-4
                            border border-[#2A2A2A]"
@@ -365,6 +369,7 @@ function getDashboardPageTemplate() {
 
                 <article
                     id="dashboard-streak-card"
+                    data-onboarding-target="dashboard-streak"
                     class="
                         rounded-xl
                         border
@@ -579,7 +584,9 @@ function getDashboardPageTemplate() {
 
 
             <!-- Resumo de atividade -->
-            <section>
+            <section
+                data-onboarding-target="dashboard-activity-summary"
+            >
 
                 <div class="mb-3">
                     <h2 class="text-base font-semibold">
@@ -674,7 +681,9 @@ function getDashboardPageTemplate() {
 
 
             <!-- Acesso rápido -->
-            <section>
+            <section
+                data-onboarding-target="dashboard-quick-access"
+            >
 
                 <h2 class="text-base font-semibold mb-3">
                     Acesso rápido
