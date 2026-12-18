@@ -1,0 +1,348 @@
+{
+  "name": "Auth - Register",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "auth/register",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f241b84b-c526-4c47-9ac5-1bf5e75368de",
+      "name": "Webhook",
+      "webhookId": "55269aed-2864-4fdc-8539-3cb723d2a76b"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nunca lança erro: entrada inválida vira resposta 400 com mensagem.\nconst body = $json.body ?? {};\nconst username = String(body.username ?? \"\").trim();\nconst email = String(body.email ?? \"\").trim().toLowerCase();\nconst password = String(body.password ?? \"\");\n\nlet message = null;\nif (!username) message = \"O nome de usuário é obrigatório.\";\nelse if (username.length < 3 || username.length > 30) message = \"O nome de usuário deve ter entre 3 e 30 caracteres.\";\nelse if (!email) message = \"O e-mail é obrigatório.\";\nelse if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) message = \"Informe um e-mail válido.\";\nelse if (password.length < 8) message = \"A senha deve ter pelo menos 8 caracteres.\";\nelse if (password.length > 72) message = \"A senha deve ter no máximo 72 caracteres.\";\n\nreturn [{ json: { valid: !message, message, username, email, password } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "b998159e-2df8-42d3-8f7f-bf5853b03055",
+      "name": "Validar entrada"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "236eb05b-208e-4e84-be3a-cf3b329e31af",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        0
+      ],
+      "id": "988be75f-abe1-450a-bb30-48d853ae00bf",
+      "name": "Entrada válida?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    EXISTS (SELECT 1 FROM users WHERE LOWER(BTRIM(username)) = LOWER($1)) AS username_exists,\n    EXISTS (SELECT 1 FROM users WHERE LOWER(BTRIM(email)) = $2) AS email_exists;",
+        "options": {
+          "queryReplacement": "={{ [$json.username, $json.email] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        0
+      ],
+      "id": "648f755d-d49d-4f17-bc84-6cf158da96f2",
+      "name": "Verificar duplicidade"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { username_exists: usernameExists, email_exists: emailExists } = $json;\n\nlet message = null;\nif (usernameExists && emailExists) message = \"O nome de usuário e o e-mail já estão em uso.\";\nelse if (usernameExists) message = \"Este nome de usuário já está em uso.\";\nelse if (emailExists) message = \"Este e-mail já está cadastrado.\";\n\nreturn [{ json: { available: !message, message } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "id": "524b8202-fbc8-482d-bc45-e2ecc5dd3697",
+      "name": "Montar resultado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8d9eabbf-86f5-400b-a1da-a5c4795e456d",
+              "leftValue": "={{ $json.available }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "78a1250d-fc6f-481d-8163-4f957fba94ce",
+      "name": "Disponível?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const bcrypt = require(\"bcrypt\");\nconst input = $(\"Validar entrada\").first().json;\n\nreturn [{\n    json: {\n        username: input.username,\n        email: input.email,\n        password_hash: await bcrypt.hash(input.password, 12)\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "id": "64b3cdbf-02d0-4057-999f-89569e960858",
+      "name": "Gerar hash da senha"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO users (username, email, password_hash)\nVALUES ($1, $2, $3)\nRETURNING user_id, username, email, created_at;",
+        "options": {
+          "queryReplacement": "={{ [$json.username, $json.email, $json.password_hash] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1680,
+        0
+      ],
+      "id": "f348afca-7784-4809-a2c0-60fb4b1c3dff",
+      "name": "Criar usuário",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  success: true,\n  message: \"Conta criada com sucesso. Faça login para continuar.\",\n  user: { user_id: $json.user_id, username: $json.username, email: $json.email }\n} }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1920,
+        0
+      ],
+      "id": "120ae915-088f-4de9-872b-c3542395f7e5",
+      "name": "Responder criado"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: false, message: $json.message } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2160,
+        0
+      ],
+      "id": "c45e02ec-c5d7-42f6-80e3-1e0e2807ee79",
+      "name": "Entrada inválida"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: false, message: $json.message } }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "7e970e82-852f-4a9d-9d1a-87e928732a5f",
+      "name": "Já cadastrado"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": false, \"message\": \"Não foi possível criar a conta. O e-mail ou o nome de usuário pode já estar em uso.\" }",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2640,
+        0
+      ],
+      "id": "64657da2-c756-4c4c-afb9-69a6bdb80951",
+      "name": "Erro ao criar"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar entrada": {
+      "main": [
+        [
+          {
+            "node": "Entrada válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada válida?": {
+      "main": [
+        [
+          {
+            "node": "Verificar duplicidade",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Entrada inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar duplicidade": {
+      "main": [
+        [
+          {
+            "node": "Montar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar resultado": {
+      "main": [
+        [
+          {
+            "node": "Disponível?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disponível?": {
+      "main": [
+        [
+          {
+            "node": "Gerar hash da senha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Já cadastrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar hash da senha": {
+      "main": [
+        [
+          {
+            "node": "Criar usuário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar usuário": {
+      "main": [
+        [
+          {
+            "node": "Responder criado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Erro ao criar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

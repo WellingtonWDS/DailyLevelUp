@@ -1,9 +1,0 @@
-/*
-
-formatCoins()
-formatXP()
-formatDate()
-validateEmail()
-
-
-*/

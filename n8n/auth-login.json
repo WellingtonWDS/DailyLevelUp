@@ -1,0 +1,352 @@
+{
+  "name": "Auth - Login",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "auth/login",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c5c7ed9c-22ed-4d60-ae62-da25d88afe48",
+      "name": "Webhook",
+      "webhookId": "657fec70-0fa5-4353-8aad-f743de3cf8d6"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nunca lança erro: entrada inválida vira resposta 400 com mensagem.\nconst body = $json.body ?? {};\nconst email = String(body.email ?? \"\").trim().toLowerCase();\nconst password = String(body.password ?? \"\");\n\nlet message = null;\nif (!email) message = \"O e-mail é obrigatório.\";\nelse if (!password) message = \"A senha é obrigatória.\";\nelse if (password.length > 72) message = \"E-mail ou senha incorretos.\";\n\nreturn [{ json: { valid: !message, message, email, password } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "ea228ccb-0c80-4bcb-a85c-c67e27930ea9",
+      "name": "Validar entrada"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e5fe677c-4553-41e1-9b16-723e9e109589",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        0
+      ],
+      "id": "76484999-3615-4366-bca9-dbba02134645",
+      "name": "Entrada válida?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT user_id, username, email, password_hash, current_level, current_xp, current_title_id\nFROM users\nWHERE email = $1\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [$json.email] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        0
+      ],
+      "id": "7ffe5453-a0e6-4133-8f1c-055c7eccd490",
+      "name": "Buscar usuário",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const bcrypt = require(\"bcrypt\");\n\n// Hash de uma senha aleatória: quando o e-mail não existe, o bcrypt roda do mesmo jeito,\n// e o tempo de resposta não revela quais e-mails estão cadastrados.\nconst DUMMY_HASH = \"$2a$12$zWC9K.emCjnBIp6B14o37ujwWMrtwnMfd1dZi6Tmp1klOp.eLS9OW\";\n\nconst user = $json;\nconst password = $(\"Validar entrada\").first().json.password;\nconst ok = await bcrypt.compare(password, user.password_hash || DUMMY_HASH);\n\nreturn [{\n    json: {\n        authenticated: Boolean(user.user_id) && ok,\n        message: \"E-mail ou senha incorretos.\",\n        user_id: user.user_id,\n        username: user.username,\n        email: user.email,\n        current_level: Number(user.current_level ?? 1),\n        current_xp: Number(user.current_xp ?? 0)\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "id": "438a9662-ae77-4212-99a6-4d6d436ee2e4",
+      "name": "Conferir senha"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e5baf676-b01e-42b7-97bd-4c9a9be80b61",
+              "leftValue": "={{ $json.authenticated }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "26702b8a-3dfb-4674-99b1-d09766d90ed5",
+      "name": "Senha confere?"
+    },
+    {
+      "parameters": {
+        "useJson": true,
+        "claimsJson": "={{ {\n  sub: String($json.user_id),\n  role: \"dlu_authenticated\",\n  username: $json.username,\n  email: $json.email,\n  iat: Math.floor(Date.now() / 1000),\n  exp: Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        0
+      ],
+      "id": "b63c5f2e-746a-478f-9662-07a3e1d55e52",
+      "name": "Gerar JWT",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE users\nSET last_login_at = NOW(), updated_at = NOW()\nWHERE user_id = $1;",
+        "options": {
+          "queryReplacement": "={{ [$(\"Conferir senha\").first().json.user_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1680,
+        0
+      ],
+      "id": "de7f6fe7-05ab-40ec-8e99-3ade18851be8",
+      "name": "Registrar acesso",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  success: true,\n  message: \"Login realizado com sucesso.\",\n  token: $(\"Gerar JWT\").first().json.token,\n  user: {\n    user_id: $(\"Conferir senha\").first().json.user_id,\n    username: $(\"Conferir senha\").first().json.username,\n    email: $(\"Conferir senha\").first().json.email,\n    current_level: $(\"Conferir senha\").first().json.current_level,\n    current_xp: $(\"Conferir senha\").first().json.current_xp\n  }\n} }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1920,
+        0
+      ],
+      "id": "0acb4de8-0e4f-4426-890a-83a4c560a618",
+      "name": "Responder token"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: false, message: $json.message } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2160,
+        0
+      ],
+      "id": "1aa5a8bf-f851-4030-9b4f-b8cb595caa5d",
+      "name": "Entrada inválida"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: false, message: $json.message } }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "8e15a7e9-24c0-44aa-b607-66e1f05bfd14",
+      "name": "Credenciais inválidas"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": false, \"message\": \"Ocorreu um erro interno ao gerar a sessão do usuário.\" }",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2640,
+        0
+      ],
+      "id": "b78d24fa-c4bd-4169-87d4-42ef7745b240",
+      "name": "Erro ao gerar sessão"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar entrada": {
+      "main": [
+        [
+          {
+            "node": "Entrada válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada válida?": {
+      "main": [
+        [
+          {
+            "node": "Buscar usuário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Entrada inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar usuário": {
+      "main": [
+        [
+          {
+            "node": "Conferir senha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir senha": {
+      "main": [
+        [
+          {
+            "node": "Senha confere?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Senha confere?": {
+      "main": [
+        [
+          {
+            "node": "Gerar JWT",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Credenciais inválidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar JWT": {
+      "main": [
+        [
+          {
+            "node": "Registrar acesso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Erro ao gerar sessão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar acesso": {
+      "main": [
+        [
+          {
+            "node": "Responder token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
