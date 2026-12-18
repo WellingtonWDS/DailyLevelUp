@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Daily Level Up — prova do personagem (pixel art 64×64)</title>
+<style>
+  body { margin: 0; padding: 32px; background: #121212; color: #e8e8e8; font: 15px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 32px 0 12px; color: #f5c451; }
+  p { margin: 0 0 8px; color: #a8a8a8; max-width: 760px; }
+  canvas { image-rendering: pixelated; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; }
+  .card { background: #1e1e1e; border: 1px solid #2a2a2a; border-radius: 14px; padding: 14px; text-align: center; }
+  .card span { display: block; margin-top: 8px; font-size: 13px; color: #a8a8a8; }
+  .hero { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<h1>Prova do personagem — pixel art 64×64</h1>
+<p>Cada personagem é montado no navegador a partir de camadas (corpo, roupa, cabelo, acessórios) e de paletas trocáveis. Nenhuma imagem pronta: tudo sai do código abaixo.</p>
+
+<h2>Aventureiro com moldura de patente, parado (respiração e piscada)</h2>
+<div class="hero">
+  <div class="card"><canvas id="hero"></canvas><span>Patente Aventureiro · ampliado 6×</span></div>
+  <div class="card"><canvas id="hero1x"></canvas><span>Tamanho real</span></div>
+</div>
+
+<h2>Roupa de Aprendiz (dia 1) × 3 tons de pele</h2>
+<div class="row" id="aprendiz"></div>
+
+<h2>Roupa de Aventureiro × 3 tons de pele</h2>
+<div class="row" id="aventureiro"></div>
+
+<h2>Equipamento no encaixe da cabeça: o elmo esconde o cabelo; a cor vem só da paleta</h2>
+<div class="row" id="elmos"></div>
+
+<h2>Antes × hoje</h2>
+<div class="row" id="antes-hoje"></div>
+
+<script>
+// ------------------------------------------------------------------ paletas (escuro, base, claro)
+const RAMPS = {
+  pele:   [["#b9805d", "#e8b893", "#fbd9bf"], ["#8f5a3c", "#c08259", "#dca27a"], ["#4f3020", "#74482f", "#97633f"]],
+  cabelo: ["#2e1b10", "#4e2f1c", "#714629"],
+  tunica: ["#5e4b2c", "#8c7449", "#b39767"],
+  calca:  ["#2b3445", "#414e66", "#5c6c8c"],
+  bota:   ["#2f1d12", "#4f321d", "#6e4829"],
+  cinto:  ["#24160d", "#3f2716", "#5e3c22"],
+  couro:  ["#552a17", "#854526", "#ad673b"],
+  camisa: ["#27445c", "#3a6584", "#5788ab"],
+  metal:  ["#4f5963", "#86939f", "#c4cdd6"],
+  capa:   ["#4d1220", "#7e2033", "#ab3449"],
+  ouro:   ["#8a5a12", "#d39a2a", "#f7d36a"],
+  preto:  ["#0f0f14", "#25252e", "#474753"],
+};
+const OUTLINE = "#160f1c";
+const EYE_WHITE = "#f2f2f2", IRIS = "#2f4f86", PUPIL = "#0d0d14", MOUTH = "#6e2f2f", BLUSH = "rgba(232,110,110,0.35)";
+
+// ------------------------------------------------------------------ desenho em grade
+const S = 64;
+const newGrid = () => Array.from({ length: S }, () => Array(S).fill(null));
+
+/** Uma "peça" é uma máscara de pixels com uma paleta; o sombreamento vem da forma. */
+function part(ramp, opts = {}) {
+  const mask = newGrid();
+  const p = {
+    ramp, mask, shadow: opts.shadow ?? 2, dy: opts.dy ?? 0,
+    rect(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y); return p; },
+    ellipse(cx, cy, rx, ry) {
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
+        for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++)
+          if (((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2 <= 1) set(x, y);
+      return p;
+    },
+    poly(points) { // polígono preenchido (regra par-ímpar no centro do pixel)
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        let inside = false;
+        for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+          const [xi, yi] = points[i], [xj, yj] = points[j];
+          if ((yi > y + 0.5) !== (yj > y + 0.5) && x + 0.5 < (xj - xi) * (y + 0.5 - yi) / (yj - yi) + xi) inside = !inside;
+        }
+        if (inside) set(x, y);
+      }
+      return p;
+    },
+    erase(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (mask[y]?.[x] !== undefined) mask[y][x] = null; return p; },
+  };
+  function set(x, y) { if (x >= 0 && y >= 0 && x < S && y < S) mask[y][x] = true; }
+  return p;
+}
+
+/** Luz de cima à esquerda: borda direita/baixo escurece, borda esquerda/cima clareia. */
+function shade(p) {
+  const out = newGrid(), m = p.mask, has = (x, y) => m[y]?.[x] === true;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!has(x, y)) continue;
+    let tone = 1;
+    let dark = !has(x, y + 1);
+    for (let k = 1; k <= p.shadow; k++) if (!has(x + k, y)) dark = true;
+    if (dark) tone = 0;
+    else if (!has(x - 1, y) || !has(x, y - 1)) tone = 2;
+    out[y][x] = p.ramp[tone];
+  }
+  return out;
+}
+
+/** Junta as camadas na ordem, aplica o deslocamento da respiração e contorna a silhueta. */
+function compose(layers, details, under = []) {
+  const img = newGrid();
+  for (const p of layers) {
+    const px = shade(p);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const ty = y + p.dy;
+      if (px[y][x] && ty >= 0 && ty < S) img[ty][x] = px[y][x];
+    }
+  }
+  for (const [x, y, c] of details) if (y >= 0 && y < S) img[y][x] = c;
+  const out = img.map((r) => r.slice());
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (img[y][x]) continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => img[y + dy]?.[x + dx])) out[y][x] = OUTLINE;
+  }
+  for (const [x, y, c] of under) if (!out[y][x]) out[y][x] = c;
+  return out;
+}
+
+// ------------------------------------------------------------------ personagem
+/**
+ * cfg: { pele: 0|1|2, roupa: "aprendiz"|"aventureiro", respira: 0|1, pisca: bool, elmo: paleta|null }
+ * O elmo ocupa o encaixe da cabeça e oculta a camada do cabelo.
+ */
+function personagem(cfg) {
+  const pele = RAMPS.pele[cfg.pele];
+  const b = cfg.respira; // a parte de cima desce 1 px ao expirar
+  const L = [], D = [];
+  const av = cfg.roupa === "aventureiro";
+
+  // capa (atrás de tudo)
+  if (av) L.push(part(RAMPS.capa, { dy: b, shadow: 3 }).poly([[22, 33], [42, 33], [46, 58], [18, 58]]));
+
+  // pernas e botas
+  L.push(part(RAMPS.calca, { shadow: 1 }).rect(26, 48, 30, 55).rect(34, 48, 38, 55));
+  if (av) L.push(part(RAMPS.bota, { shadow: 1 }).rect(25, 52, 30, 59).rect(24, 58, 24, 59).rect(34, 52, 39, 59).rect(40, 58, 40, 59));
+  else L.push(part(RAMPS.bota, { shadow: 1 }).rect(25, 56, 30, 59).rect(24, 58, 24, 59).rect(34, 56, 39, 59).rect(40, 58, 40, 59));
+
+  // tronco
+  if (av) {
+    L.push(part(RAMPS.camisa, { dy: b }).rect(23, 33, 41, 47).erase(23, 33, 23, 34).erase(41, 33, 41, 34));
+    L.push(part(RAMPS.couro, { dy: b, shadow: 2 }).rect(24, 35, 40, 48).erase(32, 35, 32, 41));
+  } else {
+    L.push(part(RAMPS.tunica, { dy: b, shadow: 3 }).rect(23, 33, 41, 47).erase(23, 33, 23, 34).erase(41, 33, 41, 34).rect(22, 46, 42, 49));
+  }
+  L.push(part(RAMPS.cinto, { dy: b, shadow: 0 }).rect(23, 45, 41, 46));
+
+  // braços (manga) e mãos
+  const manga = av ? RAMPS.camisa : RAMPS.tunica;
+  L.push(part(manga, { dy: b, shadow: 1 }).rect(19, 34, 22, 43).rect(42, 34, 45, 43));
+  if (av) L.push(part(RAMPS.couro, { dy: b, shadow: 1 }).rect(19, 40, 22, 43).rect(42, 40, 45, 43));
+  L.push(part(pele, { dy: b, shadow: 1 }).ellipse(20.5, 45.5, 2, 2).ellipse(43.5, 45.5, 2, 2));
+
+  // ombreiras
+  if (av) L.push(part(RAMPS.metal, { dy: b, shadow: 1 }).ellipse(21, 34, 3, 2.5).ellipse(43, 34, 3, 2.5));
+
+  // pescoço e cabeça
+  L.push(part(pele, { dy: b, shadow: 1 }).rect(30, 30, 34, 33));
+  L.push(part(pele, { dy: b, shadow: 3 }).ellipse(32, 21, 11, 11).rect(20, 20, 20, 23).rect(44, 20, 44, 23)); // orelhas
+
+  // cabelo: calota, franja e mechas laterais (oculto pelo elmo)
+  if (!cfg.elmo) L.push(part(RAMPS.cabelo, { dy: b, shadow: 2 })
+    .ellipse(32, 17, 12.5, 9).erase(0, 18, 63, 63)
+    .poly([[20, 15], [24, 15], [23, 27], [20, 24]])
+    .poly([[40, 15], [45, 15], [44, 24], [41, 27]])
+    .poly([[23, 16], [27, 16], [25, 21]])
+    .poly([[26, 16], [33, 16], [30, 22]])
+    .poly([[32, 16], [38, 16], [36, 20]])
+    .poly([[37, 16], [41, 16], [41, 21]]));
+
+  // encaixe da cabeça: elmo aberto com protetores de bochecha e nasal
+  if (cfg.elmo) {
+    L.push(part(cfg.elmo, { dy: b, shadow: 2 })
+      .ellipse(32, 17, 13, 9.5).erase(0, 20, 63, 63)
+      .rect(19, 17, 23, 27).rect(41, 17, 45, 27)
+      .rect(31, 18, 33, 24));
+    L.push(part(cfg.elmo, { dy: b, shadow: 1 }).rect(20, 17, 44, 19)); // aro da testa
+  }
+
+  // rosto
+  const ey = 22 + b;
+  if (cfg.pisca) {
+    for (const x of [26, 27, 28, 36, 37, 38]) D.push([x, ey + 1, OUTLINE]);
+  } else {
+    for (const [ox] of [[26], [36]]) {
+      for (let y = ey; y <= ey + 2; y++) for (let x = ox; x <= ox + 2; x++) D.push([x, y, EYE_WHITE]);
+      D.push([ox + 1, ey, IRIS], [ox + 1, ey + 1, PUPIL], [ox + 2, ey + 1, IRIS], [ox + 1, ey + 2, IRIS], [ox + 2, ey + 2, IRIS]);
+      D.push([ox + 2, ey, EYE_WHITE]);
+      for (let x = ox; x <= ox + 2; x++) D.push([x, ey - 1, OUTLINE]); // pálpebra
+    }
+  }
+  if (!cfg.elmo) for (const x of [25, 26, 27, 37, 38, 39]) D.push([x, ey - 3, RAMPS.cabelo[0]]); // sobrancelhas
+  D.push([32, ey + 3, pele[0]], [31, ey + 6, MOUTH], [32, ey + 6, MOUTH], [33, ey + 6, MOUTH], [30, ey + 5, MOUTH], [34, ey + 5, MOUTH]);
+  D.push([26, ey + 4, BLUSH], [27, ey + 4, BLUSH], [37, ey + 4, BLUSH], [38, ey + 4, BLUSH]);
+  // brilho do cabelo
+  if (!cfg.elmo) for (const [x, y] of [[27, 10], [28, 10], [29, 10], [30, 10], [25, 11], [26, 11], [27, 11], [34, 10], [35, 10]]) D.push([x, y + b, "#8f5f3b"]);
+  else {
+    for (const x of [23, 27, 37, 41]) D.push([x, 18 + b, cfg.elmo[2]]); // rebites do aro
+    for (const [x, y] of [[26, 11], [27, 10], [28, 10], [25, 12]]) D.push([x, y + b, cfg.elmo[2]]); // reflexo
+  }
+
+  // fivela do cinto e detalhes da roupa
+  D.push([31, 45 + b, RAMPS.ouro[2]], [32, 45 + b, RAMPS.ouro[1]], [33, 45 + b, RAMPS.ouro[1]], [31, 46 + b, RAMPS.ouro[1]], [32, 46 + b, RAMPS.ouro[0]], [33, 46 + b, RAMPS.ouro[0]]);
+  if (av) for (const y of [37, 40, 43]) D.push([29, y + b, RAMPS.metal[2]], [35, y + b, RAMPS.metal[2]]); // rebites
+  else for (let y = 34; y <= 40; y++) if (y % 2) D.push([32, y + b, RAMPS.tunica[0]]); // cordão da túnica
+
+  if (av) D.push([31, 33 + b, RAMPS.ouro[2]], [32, 33 + b, RAMPS.ouro[1]], [33, 33 + b, RAMPS.ouro[0]]); // broche da capa
+
+  // sombra no chão, por baixo de tudo
+  const U = [];
+  for (let x = 18; x <= 46; x++) for (const y of [60, 61]) if (((x - 32) / 14.5) ** 2 + ((y - 60.5) / 1.6) ** 2 <= 1) U.push([x, y, "rgba(0,0,0,0.35)"]);
+  return compose(L, D, U);
+}
+
+// ------------------------------------------------------------------ moldura de patente (Aventureiro)
+function moldura(size) {
+  const g = Array.from({ length: size }, () => Array(size).fill(null));
+  const [md, mb, ml] = RAMPS.metal, [od, ob, ol] = RAMPS.ouro;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const d = Math.min(x, y, size - 1 - x, size - 1 - y);
+    if (d === 0) g[y][x] = OUTLINE;
+    else if (d === 1) g[y][x] = ml;
+    else if (d === 2) g[y][x] = mb;
+    else if (d === 3) g[y][x] = md;
+    else if (d === 4) g[y][x] = OUTLINE;
+    else g[y][x] = y > size * 0.8 ? ((x + y) % 2 ? "#262e44" : "#1f2638") : "#1b2132"; // fundo e piso pontilhado
+  }
+  // cantos em losango dourado
+  for (const [cx, cy] of [[2, 2], [size - 3, 2], [2, size - 3], [size - 3, size - 3]])
+    for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+      const d = Math.abs(x) + Math.abs(y), px = cx + x, py = cy + y;
+      if (px < 0 || py < 0 || px >= size || py >= size) continue;
+      if (d === 3) g[py][px] = OUTLINE; else if (d === 2) g[py][px] = od; else if (d === 1) g[py][px] = ob; else if (d === 0) g[py][px] = ol;
+    }
+  // emblema no topo: escudo dourado com estrela
+  const ex = size >> 1;
+  for (let y = 0; y <= 8; y++) for (let x = -5; x <= 5; x++) {
+    const w = y < 5 ? 5 : 5 - (y - 4);
+    if (Math.abs(x) > w) continue;
+    g[y][ex + x] = Math.abs(x) === w || y === 0 || y === 8 ? OUTLINE : x > 1 ? od : x < -1 ? ol : ob;
+  }
+  g[3][ex] = ol; g[4][ex - 1] = ol; g[4][ex] = "#fff6cf"; g[4][ex + 1] = ol; g[5][ex] = ol;
+  return g;
+}
+
+// ------------------------------------------------------------------ pintura
+function paint(canvas, grid, scale, under) {
+  const h = grid.length, w = grid[0].length;
+  canvas.width = w * scale; canvas.height = h * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const layer of [under, grid]) {
+    if (!layer) continue;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const c = layer[y][x];
+      if (!c) continue;
+      ctx.fillStyle = c; ctx.fillRect(x * scale, y * scale, scale, scale);
+    }
+  }
+}
+
+function framed(charGrid) { // personagem centralizado dentro da moldura de 80 px
+  const F = 80, frame = moldura(F), off = 8;
+  const top = frame.map((r) => r.slice());
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (charGrid[y][x]) top[y + off - 2][x + off] = charGrid[y][x];
+  // reaplica a borda por cima, para o personagem não invadir a moldura
+  for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) if (Math.min(x, y, F - 1 - x, F - 1 - y) <= 4 || (y <= 8 && Math.abs(x - 40) <= 5)) top[y][x] = frame[y][x];
+  return top;
+}
+
+function card(parent, grid, scale, label) {
+  const div = document.createElement("div"); div.className = "card";
+  const c = document.createElement("canvas"); paint(c, grid, scale);
+  div.append(c); const s = document.createElement("span"); s.textContent = label; div.append(s);
+  parent.append(div);
+}
+
+const TONS = ["Pele clara", "Pele média", "Pele escura"];
+for (const [id, roupa] of [["aprendiz", "aprendiz"], ["aventureiro", "aventureiro"]])
+  TONS.forEach((t, i) => card(document.getElementById(id), personagem({ pele: i, roupa, respira: 0 }), 4, t));
+
+for (const [nome, elmo] of [["Sem elmo", null], ["Elmo preto", RAMPS.preto], ["Elmo de ferro", RAMPS.metal], ["Elmo dourado", RAMPS.ouro]])
+  card(document.getElementById("elmos"), personagem({ pele: 2, roupa: "aventureiro", respira: 0, elmo }), 4, nome);
+
+card(document.getElementById("antes-hoje"), personagem({ pele: 1, roupa: "aprendiz", respira: 0 }), 5, "Dia 1 · Aprendiz");
+card(document.getElementById("antes-hoje"), framed(personagem({ pele: 1, roupa: "aventureiro", respira: 0 })), 5, "Hoje · Aventureiro");
+
+// animação: respira a cada 600 ms e pisca a cada ~3 s
+const hero = document.getElementById("hero"), hero1x = document.getElementById("hero1x");
+let t = 0;
+function tick() {
+  const respira = Math.floor(t / 600) % 2, pisca = t % 3200 > 3050;
+  const g = framed(personagem({ pele: 1, roupa: "aventureiro", respira, pisca }));
+  paint(hero, g, 6); paint(hero1x, g, 1);
+}
+setInterval(() => { t += 50; tick(); }, 50); tick();
+</script>
+</body>
+</html>

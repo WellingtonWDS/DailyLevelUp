@@ -73,27 +73,83 @@ O visual do personagem muda em **marcos**, não a cada ponto, para que cada muda
 | Sequência de 7, 30, 100, 365 dias | chama ao redor do personagem, mais forte a cada marco |
 | Conquistas raras | itens cosméticos exclusivos |
 
-**Estilo da arte: ilustração vetorial** (decidido em dez/2026), em **camadas de SVG** montadas
-no navegador. Não exige artista para cada combinação, carrega rápido, fica nítido em qualquer
-tela e cada peça nova é um arquivo.
+**Estilo da arte: pixel art 64×64** (decidido em dez/2026), montado no navegador a partir de
+camadas e paletas, sem imagem pronta. A prova está em
+[`prototipos/personagem-pixel.html`](prototipos/personagem-pixel.html) (abrir no navegador):
+2 roupas, 3 tons de pele, moldura de patente, animação parado e um elmo no encaixe da
+cabeça (esconde o cabelo; preto, ferro e dourado são o mesmo desenho com paletas diferentes).
 
-Regras para as peças combinarem entre si:
+### Como o boneco é montado
 
-- **Uma prancheta só** para todas as camadas (ex.: `viewBox="0 0 512 512"`), com o personagem
-  sempre na mesma pose e posição; cada peça ocupa só a sua área e o resto fica transparente.
-- **Ordem fixa das camadas**, de trás para frente: efeito de fundo (aura, chama da sequência) →
-  capa → corpo → roupa → cabelo → acessório de cabeça → item na mão → efeito da frente.
-- **Cores por variável**: pele, cabelo e roupa usam `currentColor` ou classes (`.cor-pele`,
-  `.cor-cabelo`, `.cor-roupa`). Uma peça desenhada uma vez serve para todas as cores, o que
-  multiplica as combinações sem multiplicar arquivos.
-- **Traço e sombra padronizados**: mesma espessura de contorno e uma única direção de luz em
-  todas as peças, definidas num guia de estilo antes de encomendar o pacote.
-- **Arquivos leves**: SVG otimizado (SVGO), sem imagens embutidas nem fontes; alvo de até 15 KB
-  por peça.
-- **Duas versões de enquadramento**: corpo inteiro (perfil e "antes × hoje") e busto (topo do
-  app e listas), recortando a mesma montagem pelo `viewBox`.
+- **Uma grade só** de 64×64 para todas as peças, com o personagem sempre na mesma pose e posição.
+  Cada peça ocupa só a sua área; o resto é transparente.
+- **Um corpo base só.** Cada formato de corpo novo obriga a redesenhar todos os equipamentos
+  para ele; com um corpo, cada item é desenhado uma vez. A variação vem de pele, cabelo,
+  rosto e roupa.
+- **Paleta de 3 tons por material** (escuro, base, claro), luz vinda de cima à esquerda e
+  contorno escuro de 1 pixel aplicado na silhueta já montada. Assim, peças desenhadas em épocas
+  diferentes continuam com a mesma cara.
+- **Cor por paleta, não por desenho**: a mesma peça com outra paleta vira outra variante
+  (pele clara, média e escura; elmo de ferro, preto ou dourado).
+- **Respiração**: as peças do tronco para cima descem 1 pixel na animação parado; pernas e
+  botas ficam fixas. Todo item declara a qual das duas partes pertence.
+- **Dois enquadramentos** da mesma montagem: corpo inteiro (perfil, "antes × hoje") e busto
+  (topo do app, listas, times).
 
-A arte das peças é a maior dependência externa do projeto (ver "Decisões em aberto").
+### Equipamentos aparecem no boneco
+
+Todo item equipável **aparece no personagem**, em todas as telas onde ele é exibido. Equipar um
+elmo preto mostra o elmo preto no topo do app, no perfil, no "antes × hoje" e, mais tarde, para
+o time. Para isso, o boneco é dividido em **encaixes** (slots), cada um com o seu lugar fixo na
+ordem das camadas:
+
+| Ordem (de trás para frente) | Camada | Encaixe de equipamento |
+|---|---|---|
+| 1 | aura de trás | **Aura** (parte de trás) |
+| 2 | capa de trás | **Capa** (parte de trás) |
+| 3 | pernas | **Pernas** (calça, grevas) |
+| 4 | pés | **Botas** |
+| 5 | tronco base (camisa, túnica) | roupa do visual |
+| 6 | tronco | **Peitoral / armadura** |
+| 7 | cintura | **Cinto** |
+| 8 | braços | **Braçadeiras** |
+| 9 | mãos | **Luvas** |
+| 10 | ombros | **Ombreiras** |
+| 11 | pescoço e cabeça | pele, rosto |
+| 12 | cabelo | visual |
+| 13 | cabeça | **Elmo / chapéu / capuz** |
+| 14 | capa da frente (gola, broche) | **Capa** (parte da frente) |
+| 15 | mão principal | **Arma ou ferramenta** |
+| 16 | mão secundária | **Escudo, livro, tocha** |
+| 17 | aura da frente | **Aura** (partículas na frente) |
+
+Regras de cada item:
+
+- **Peças em duas partes**: capa e aura têm uma parte atrás do corpo e outra na frente. O item
+  traz as duas, e cada uma vai para a sua camada.
+- **O que o item esconde**: o elmo fechado esconde o cabelo inteiro; o capuz esconde o topo do
+  cabelo e deixa a franja; a armadura pesada esconde a roupa do tronco. O item declara as
+  camadas que oculta (por inteiro ou só numa área), e o boneco não as desenha.
+- **Uma peça por encaixe.** Itens que ocupam dois encaixes (armadura completa) declaram ambos.
+- **Variantes por paleta**: "elmo preto", "elmo de ferro" e "elmo dourado" são o mesmo desenho
+  com paletas diferentes. Raridades mais altas podem somar um efeito (brilho, partícula).
+- **Visual × equipado** (decisão para a 1.4): a pessoa pode querer usar o elmo pelo bônus e
+  mostrar outro pelo visual. O modelo de dados já guarda os dois separados.
+
+Cadastro de cada item (no banco):
+
+| Campo | Exemplo |
+|---|---|
+| encaixe | `cabeca` |
+| desenho | `elmo-cavaleiro` (a peça em pixels, guardada no código do front) |
+| paleta | `preto` |
+| oculta | `["cabelo"]` |
+| parte | `superior` (respira) ou `inferior` |
+| raridade | comum, rara, épica, lendária |
+| como obter | loja, conquista, baú, marco de atributo |
+
+O **retrato do dia 1** e os **retratos do mês** guardam também os itens equipados naquele
+momento, para o "antes × hoje" mostrar o personagem exatamente como ele era.
 
 ## 4. Pontos de habilidade e árvore
 
@@ -195,7 +251,8 @@ Exemplos: "conclua 3 tarefas", "conclua uma tarefa de Espírito", "cumpra a meta
 
 | Decisão | Recomendação |
 |---|---|
-| Quem desenha as peças | ilustrador vetorial com o guia de estilo acima; pacote inicial com cerca de 60 peças (5 corpos, 10 roupas, 15 acessórios, efeitos de patente e sequência). Para começar antes, dá para usar arte vetorial licenciada que siga as mesmas regras e trocar depois |
+| Quem desenha as peças | o próprio time, em código, seguindo a prova; pacote inicial com cerca de 60 peças (cortes de cabelo, rostos, roupas e um conjunto de equipamentos por encaixe). Arte profissional pode substituir depois sem mudar o sistema de camadas |
+| Equipamentos dão bônus ou só visual? | começar só visual (1.4); bônus, se vierem, pequenos e na mesma escala da árvore |
 | Expedição dá XP? | não: só ouro e materiais, para o personagem crescer só com hábitos reais |
 | Modo desafio (perde vida) | deixar para depois da versão com personagem, e opcional |
 | Nomes dos atributos | os 5 acima; trocar o nome é barato, trocar a quantidade depois é caro |

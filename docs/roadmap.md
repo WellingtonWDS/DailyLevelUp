@@ -81,11 +81,14 @@ O coração da proposta: a pessoa passa a ter um personagem que reflete os hábi
 - **Radar de atributos** com o dia 1 sobreposto, no Perfil › Visão geral.
 - **Patentes** pelo nível geral (Aprendiz → Aventureiro → Veterano → Mestre → Lenda), aproveitando
   os títulos que já existem.
-- **Personagem em ilustração vetorial**, em camadas de SVG, no topo do app (busto) e no perfil
-  (corpo inteiro), com as primeiras peças de visual.
+- **Personagem em pixel art 64×64**, montado em camadas no navegador, no topo do app (busto) e
+  no perfil (corpo inteiro), com as primeiras peças de visual.
+- **Sistema de encaixes pronto desde já** (cabeça, ombros, peitoral, braços, mãos, cintura,
+  pernas, pés, capa, mãos principal e secundária, aura), mesmo sem itens: a 1.4 só cadastra
+  equipamentos, sem refazer o boneco.
 
-Depende de: banco versionado, guia de estilo da ilustração e o pacote inicial de peças
-(regras em [`personagem.md`](personagem.md), seção 3).
+Depende de: banco versionado e o pacote inicial de peças (regras e prova em
+[`personagem.md`](personagem.md), seção 3).
 
 ## Versão 1.2 — Laço diário ⏳
 
@@ -119,7 +122,11 @@ O que faz a pessoa abrir o app amanhã.
 
 - **Loja do jogo** (ouro): peças de visual, escudo extra, recuperação de sequência, refazer
   a árvore, temas do app.
-- **Equipamentos cosméticos** liberados por patente, nível de atributo e conquistas raras.
+- **Equipamentos** (elmo, ombreiras, peitoral, braçadeiras, luvas, cinto, pernas, botas, capa,
+  arma, escudo, aura) que **aparecem no personagem** em todas as telas; liberados por loja,
+  patente, nível de atributo, baú e conquistas raras. Variantes de cor por paleta.
+- **Inventário e tela de equipar**, com prévia do personagem antes de confirmar e separação
+  entre item equipado e item mostrado.
 - **Conquistas**: catálogo maior, categorias por atributo, conquistas secretas e recompensas
   ligadas aos marcos (PH, peças exclusivas, títulos).
 - **Recompensas da vida real** (já existem) ligadas à progressão: recompensas que só aparecem
