@@ -325,6 +325,7 @@ function getRewardsPageTemplate() {
         >
 
             <div
+                data-onboarding-target="rewards-summary"
                 class="grid grid-cols-2
                        gap-3 lg:grid-cols-4"
             >

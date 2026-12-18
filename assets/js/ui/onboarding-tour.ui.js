@@ -526,6 +526,28 @@ function findVisibleTarget(
 
 
 /**
+ * Espera um alvo ficar visível (dados da tela carregando), até `timeout` ms.
+ */
+async function waitForVisibleTarget(
+    targetName,
+    timeout = 5000
+) {
+
+    const deadline = Date.now() + timeout;
+
+    let target = findVisibleTarget(targetName);
+
+    while (!target && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        target = findVisibleTarget(targetName);
+    }
+
+    return target;
+
+}
+
+
+/**
  * Posiciona o painel no mobile.
  */
 function positionPanelOnMobile() {
@@ -757,8 +779,9 @@ export async function showOnboardingStep({
         onSkip
     };
 
+    // A tela pode ainda estar carregando dados: espera o alvo aparecer.
     const targetElement =
-        findVisibleTarget(
+        await waitForVisibleTarget(
             target
         );
 

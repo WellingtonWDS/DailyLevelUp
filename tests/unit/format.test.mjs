@@ -27,3 +27,10 @@ test("clampPercentage fica entre 0 e 100", () => {
     assert.equal(clampPercentage("42.5"), 42.5);
     assert.equal(clampPercentage(undefined), 0);
 });
+
+test("formatPercent usa vírgula e no máximo 1 casa", async () => {
+    const { formatPercent } = await import("../../assets/js/shared/format.js");
+    assert.equal(formatPercent(42.456), "42,5%");
+    assert.equal(formatPercent(0), "0%");
+    assert.equal(formatPercent("x"), "0%");
+});

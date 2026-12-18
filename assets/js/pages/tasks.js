@@ -660,6 +660,7 @@ function getTasksPageTemplate() {
             class="mb-5 flex border-b border-[#2A2A2A]"
             role="tablist"
             aria-label="Tipos de tarefas"
+            data-onboarding-target="tasks-tabs"
         >
 
             <button
@@ -686,6 +687,7 @@ function getTasksPageTemplate() {
             <button
                 type="button"
                 id="recurrent-tasks-tab"
+                data-onboarding-target="tasks-recurrent-tab"
                 data-tasks-tab="recurrent"
                 class="
                     border-b-2

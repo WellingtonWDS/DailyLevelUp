@@ -15,5 +15,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - name: CSS gerado está em dia
         run: npm run css && git diff --exit-code assets/css/tailwind.css

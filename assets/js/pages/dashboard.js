@@ -19,7 +19,7 @@ import{
 
 
 import { getElement } from "../shared/dom.js";
-import { formatNumber, clampPercentage } from "../shared/format.js";
+import { formatNumber, clampPercentage, formatPercent } from "../shared/format.js";
 
 /**
  * ============================================================
@@ -1010,7 +1010,7 @@ function renderDashboard(data) {
 
     setText(
         "xp-percent-display",
-        `${xpPercent.toFixed(2)}%`
+        formatPercent(xpPercent)
     );
 
 

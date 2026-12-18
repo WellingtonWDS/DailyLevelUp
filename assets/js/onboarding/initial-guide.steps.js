@@ -6,7 +6,7 @@
  */
 
 /**
- * Etapas da primeira versão do Guia Inicial.
+ * Etapas do Guia Inicial (versão 2: passa por todas as telas).
  *
  * target corresponde ao atributo:
  * data-onboarding-target="..."
@@ -123,30 +123,61 @@ export const INITIAL_GUIDE_STEPS =
         }),
 
         Object.freeze({
-            step:
-                6,
-
-            route:
-                "dashboard",
-
-            target:
-                "dashboard-quick-access",
-
-            title:
-                "Sua jornada começou",
-
+            step: 6,
+            route: "tasks",
+            target: "tasks-tabs",
+            title: "Suas tarefas",
             description:
-                "Use os acessos rápidos para abrir suas tarefas, consultar " +
-                "recompensas e acompanhar sua evolução no Perfil. Você " +
-                "poderá rever este guia futuramente no Manual da Guilda.",
-
-            placement:
-                "top",
-
-            isFinal:
-                true
+                "Cadastre aqui o que você quer cumprir. O peso da tarefa " +
+                "define quanto XP e quantos pontos ela rende. Use o botão " +
+                "Nova tarefa (no celular, o botão + no canto da tela).",
+            placement: "bottom"
+        }),
+        Object.freeze({
+            step: 7,
+            route: "tasks",
+            target: "tasks-recurrent-tab",
+            title: "Tarefas recorrentes",
+            description:
+                "Hábitos que se repetem, como treinar ou estudar, viram " +
+                "tarefas recorrentes: diárias, semanais, mensais ou anuais. " +
+                "Elas aparecem sozinhas no dia certo e podem ser pausadas.",
+            placement: "bottom"
+        }),
+        Object.freeze({
+            step: 8,
+            route: "rewards",
+            target: "rewards-summary",
+            title: "Recompensas",
+            description:
+                "Troque seus pontos por recompensas da vida real que você " +
+                "mesmo define, como um café especial ou um episódio da sua " +
+                "série. Algumas exigem um nível mínimo.",
+            placement: "bottom"
+        }),
+        Object.freeze({
+            step: 9,
+            route: "profile",
+            target: "profile-tabs",
+            title: "Perfil e conquistas",
+            description:
+                "No Perfil você acompanha sua evolução, a sequência e o " +
+                "calendário de consistência. Conquistas desbloqueadas " +
+                "precisam ser resgatadas na aba Conquistas.",
+            placement: "bottom"
+        }),
+        Object.freeze({
+            step: 10,
+            route: "dashboard",
+            target: "dashboard-quick-access",
+            title: "Sua jornada começou",
+            description:
+                "Use os acessos rápidos para voltar às tarefas, recompensas " +
+                "e perfil. Você pode rever este guia quando quiser no " +
+                "Manual da Guilda, em Ajuda.",
+            placement: "top",
+            isFinal: true
         })
-
     ]);
 
 

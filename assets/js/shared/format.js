@@ -55,3 +55,12 @@ export function formatDateTime(value, emptyText = "—") {
 export function clampPercentage(value) {
     return Math.min(Math.max(Number(value) || 0, 0), 100);
 }
+
+const PERCENT_FORMAT = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+
+/**
+ * Percentual no padrão brasileiro: 42,5%.
+ */
+export function formatPercent(value) {
+    return `${PERCENT_FORMAT.format(Number(value) || 0)}%`;
+}

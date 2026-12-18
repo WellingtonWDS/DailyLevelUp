@@ -9,7 +9,7 @@ import {
 } from "../ui/icons.ui.js"
 
 import { getElement } from "../shared/dom.js";
-import { escapeHtml, formatNumber, formatDateTime, clampPercentage } from "../shared/format.js";
+import { escapeHtml, formatNumber, formatDateTime, clampPercentage, formatPercent } from "../shared/format.js";
 
 const RARITY_STYLES = {
     COMMON: {
@@ -331,7 +331,7 @@ function createProgressSection(achievement, rarity) {
                 </span>
 
                 <span class="text-xs text-gray-500">
-                    ${percent.toFixed(2)}%
+                    ${formatPercent(percent)}
                 </span>
             </div>
 

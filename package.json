@@ -7,12 +7,14 @@
     "css": "tailwindcss -c tailwind.config.js -i assets/css/input.css -o assets/css/tailwind.css --minify",
     "css:watch": "tailwindcss -c tailwind.config.js -i assets/css/input.css -o assets/css/tailwind.css --watch",
     "test": "node --test \"tests/unit/**/*.test.mjs\"",
-    "check": "npm test && npm run css"
+    "check": "npm test && npm run test:e2e && npm run css",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.test.mjs\""
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "playwright": "^1.63.0",
     "tailwindcss": "3.4.19"
   }
 }

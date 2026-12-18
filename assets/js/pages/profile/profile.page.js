@@ -66,6 +66,7 @@ function getProfilePageTemplate() {
                 "
                 role="tablist"
                 aria-label="Seções do perfil"
+                data-onboarding-target="profile-tabs"
                 aria-orientation="horizontal"
             >
 

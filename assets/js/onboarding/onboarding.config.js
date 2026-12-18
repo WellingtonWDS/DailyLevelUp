@@ -62,8 +62,8 @@ export const ONBOARDING_ACTIONS =
 /**
  * Configuração da versão atual do Guia Inicial.
  *
- * O total de etapas poderá ser ajustado quando
- * definirmos o conteúdo definitivo do tour.
+ * O total precisa bater com INITIAL_GUIDE_STEPS
+ * (conferido em tests/unit/onboarding.test.mjs).
  */
 export const INITIAL_GUIDE_CONFIG =
     Object.freeze({
@@ -72,10 +72,10 @@ export const INITIAL_GUIDE_CONFIG =
             ONBOARDING_TUTORIALS.INITIAL_GUIDE,
 
         version:
-            1,
+            2,
 
         totalSteps:
-            6,
+            10,
 
         initialStep:
             1,
