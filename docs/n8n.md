@@ -39,29 +39,40 @@ Se o segredo do JWT for diferente do PostgREST, o login funciona mas todas as te
 
 ## 2. Pré-requisitos no banco
 
-O fluxo de cadastro confere duplicidade antes de inserir, mas dois cadastros iguais ao mesmo
-tempo passam pela conferência. Quem barra o segundo é o **índice único** do banco; sem ele,
-entram duas contas com o mesmo e-mail:
+Rode a migração [`002_login_seguro.sql`](../database/migrations/002_login_seguro.sql) **antes**
+de importar os fluxos novos. Ela pode rodar mais de uma vez e não apaga nada:
 
-```sql
-CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users (LOWER(BTRIM(email)));
-CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users (LOWER(BTRIM(username)));
-```
-
-O limite de tentativas e a troca de senha guardam dados em duas tabelas novas. Rode a migração
-**antes** de importar os fluxos novos (pode rodar mais de uma vez, não apaga nada):
-
-```bash
-psql "$DATABASE_URL" -f database/migrations/002-login-seguro.sql
-```
-
-| Tabela | O que guarda |
+| O que cria | Para quê |
 |---|---|
 | `auth_login_attempts` | cada login com senha errada (e-mail, IP, horário); some sozinha depois de 1 dia |
 | `password_reset_codes` | hash do código, tentativas, validade e quando foi usado |
+| índices únicos em `LOWER(BTRIM(email))` e `LOWER(BTRIM(username))` | login, cadastro e troca de senha não diferenciam maiúsculas; o índice barra "Ana@x.com" e "ana@x.com" como duas contas, inclusive em dois cadastros ao mesmo tempo |
 
-A migração supõe `users.user_id` numérico (`INTEGER` ou `BIGINT`). Se for `UUID`, troque o tipo
-de `password_reset_codes.user_id` antes de rodar.
+Se o banco já tiver e-mails ou nomes repetidos ignorando maiúsculas, o índice daquele campo não é
+criado e aparece um aviso (`NOTICE`) com a consulta para encontrá-los; o resto é aplicado.
+
+Na VPS, três comandos (baixar do GitHub, copiar para o container do PostgreSQL e executar). Troque
+`NOME_DO_BANCO` pelo banco do Daily Level Up (a lista sai com
+`docker exec postgres_apps psql -U postgres -l`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/WellingtonWDS/DailyLevelUp/master/database/migrations/002_login_seguro.sql -o /tmp/002_login_seguro.sql
+```
+
+```bash
+docker cp /tmp/002_login_seguro.sql postgres_apps:/tmp/002_login_seguro.sql
+```
+
+```bash
+docker exec postgres_apps psql -U postgres -d NOME_DO_BANCO -v ON_ERROR_STOP=1 -f /tmp/002_login_seguro.sql
+```
+
+Nas próximas migrações, troque só o nome do arquivo. Aplique na ordem e uma vez cada.
+A `001_base.sql` é o retrato do banco atual: **não** rode na VPS.
+
+Se a credencial Postgres do n8n usa outro usuário que não o `postgres`, dê acesso a ele nas
+tabelas novas (`GRANT SELECT, INSERT, UPDATE, DELETE ON auth_login_attempts, password_reset_codes TO ...`
+e `GRANT USAGE ON SEQUENCE auth_login_attempts_id_seq, password_reset_codes_id_seq TO ...`).
 
 ## 3. Importar os fluxos
 
@@ -162,7 +173,8 @@ curl -s -X POST https://api.fintria.com.br/auth/login -H "Content-Type: applicat
 - **Pedidos de código**: o limite é por conta (3 por hora), não por IP. Se aparecer abuso,
   limite `/auth/forgot-password` no Caddy (`rate_limit`).
 - **Sessões abertas**: trocar a senha não derruba quem já está logado em outro aparelho; o
-  token continua valendo até vencer (30 dias).
+  token continua valendo até vencer (30 dias). A coluna `users.session_version` já existe e pode
+  servir para isso no futuro (o token levaria a versão e as funções do banco a confeririam).
 - **E-mail que falhou**: se o SMTP falhar, a tela mostra a mesma mensagem e o código não chega.
   O erro aparece nas execuções do fluxo **Auth - Forgot Password**.
 - **Senha do usuário nos logs**: as execuções do n8n guardam a entrada do webhook, com a senha.

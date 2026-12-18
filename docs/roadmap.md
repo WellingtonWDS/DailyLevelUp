@@ -61,11 +61,11 @@ Objetivo: uma aplicação estável, funcional e compreensível para quem acabou 
 | Sessão vencida volta ao login; token com validade de 30 dias | ✅ |
 | Login sem revelar quais e-mails têm conta | ✅ no fluxo; 🔜 importar |
 | Testes no GitHub Actions a cada push | ✅ |
-| **Banco versionado**: exportar o esquema (`pg_dump --schema-only`) para `database/migrations/001-base.sql` (o número 001 está reservado; a `002-login-seguro.sql` já existe); daqui em diante, uma migração numerada por entrega | ⏳ **pré-requisito da 1.1**: o personagem mexe muito no banco |
+| **Banco versionado**: estrutura atual em `database/migrations/001_base.sql`; daqui em diante, uma migração numerada por entrega, aplicada na VPS com os três comandos de `docs/n8n.md` | ✅ (falta exportar também as permissões, `GRANT`, que não vieram na exportação) |
 | Testes das funções do banco (PostgreSQL + PostgREST em Docker), começando por XP, sequência e escudo | ⏳ |
-| Limite de tentativas de login (por e-mail e IP) | ✅ no fluxo e na migração `002-login-seguro.sql`; 🔜 rodar a migração e importar |
+| Limite de tentativas de login (por e-mail e IP) | ✅ no fluxo e na migração `002_login_seguro.sql`; 🔜 rodar a migração e importar |
 | "Esqueci minha senha" (código por e-mail via n8n) | ✅ tela, fluxos e migração; 🔜 criar a credencial SMTP e importar (`docs/n8n.md`) |
-| Fuso horário salvo na conta ("hoje" e "meia-noite" da pessoa) | ⏳ pré-requisito da 1.2; depende das funções do banco (ver banco versionado) |
+| Fuso horário salvo na conta ("hoje" e "meia-noite" da pessoa) | ⏳ pré-requisito da 1.2. A coluna `users.timezone` já existe (padrão `America/Sao_Paulo`), mas as funções de sequência, tarefas recorrentes e dashboard usam `CURRENT_DATE`, o dia do servidor |
 
 ---
 
