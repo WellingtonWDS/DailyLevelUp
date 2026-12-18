@@ -81,9 +81,11 @@ O coração da proposta: a pessoa passa a ter um personagem que reflete os hábi
 - **Radar de atributos** com o dia 1 sobreposto, no Perfil › Visão geral.
 - **Patentes** pelo nível geral (Aprendiz → Aventureiro → Veterano → Mestre → Lenda), aproveitando
   os títulos que já existem.
-- **Personagem em camadas** (SVG) no topo do app e no perfil, com as primeiras peças de visual.
+- **Personagem em ilustração vetorial**, em camadas de SVG, no topo do app (busto) e no perfil
+  (corpo inteiro), com as primeiras peças de visual.
 
-Depende de: banco versionado, decisão do estilo de arte e o pacote inicial de peças.
+Depende de: banco versionado, guia de estilo da ilustração e o pacote inicial de peças
+(regras em [`personagem.md`](personagem.md), seção 3).
 
 ## Versão 1.2 — Laço diário ⏳
 

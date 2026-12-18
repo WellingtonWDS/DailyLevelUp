@@ -73,9 +73,27 @@ O visual do personagem muda em **marcos**, não a cada ponto, para que cada muda
 | Sequência de 7, 30, 100, 365 dias | chama ao redor do personagem, mais forte a cada marco |
 | Conquistas raras | itens cosméticos exclusivos |
 
-**Formato da arte**: personagem em **camadas de SVG** (corpo, roupa, acessório, efeito),
-montado no navegador. Não exige artista para cada combinação, carrega rápido e cada peça nova é
-um arquivo. A arte das peças é a maior dependência externa do projeto (ver "Decisões em aberto").
+**Estilo da arte: ilustração vetorial** (decidido em dez/2026), em **camadas de SVG** montadas
+no navegador. Não exige artista para cada combinação, carrega rápido, fica nítido em qualquer
+tela e cada peça nova é um arquivo.
+
+Regras para as peças combinarem entre si:
+
+- **Uma prancheta só** para todas as camadas (ex.: `viewBox="0 0 512 512"`), com o personagem
+  sempre na mesma pose e posição; cada peça ocupa só a sua área e o resto fica transparente.
+- **Ordem fixa das camadas**, de trás para frente: efeito de fundo (aura, chama da sequência) →
+  capa → corpo → roupa → cabelo → acessório de cabeça → item na mão → efeito da frente.
+- **Cores por variável**: pele, cabelo e roupa usam `currentColor` ou classes (`.cor-pele`,
+  `.cor-cabelo`, `.cor-roupa`). Uma peça desenhada uma vez serve para todas as cores, o que
+  multiplica as combinações sem multiplicar arquivos.
+- **Traço e sombra padronizados**: mesma espessura de contorno e uma única direção de luz em
+  todas as peças, definidas num guia de estilo antes de encomendar o pacote.
+- **Arquivos leves**: SVG otimizado (SVGO), sem imagens embutidas nem fontes; alvo de até 15 KB
+  por peça.
+- **Duas versões de enquadramento**: corpo inteiro (perfil e "antes × hoje") e busto (topo do
+  app e listas), recortando a mesma montagem pelo `viewBox`.
+
+A arte das peças é a maior dependência externa do projeto (ver "Decisões em aberto").
 
 ## 4. Pontos de habilidade e árvore
 
@@ -177,8 +195,7 @@ Exemplos: "conclua 3 tarefas", "conclua uma tarefa de Espírito", "cumpra a meta
 
 | Decisão | Recomendação |
 |---|---|
-| Estilo visual do personagem | pixel art em camadas: barata de produzir, combina com o tema de RPG e fica bem em telas pequenas |
-| Quem desenha as peças | um pacote inicial com cerca de 60 peças (5 corpos, 10 roupas, 15 acessórios, efeitos de patente e sequência); dá para começar com arte licenciada e trocar depois |
+| Quem desenha as peças | ilustrador vetorial com o guia de estilo acima; pacote inicial com cerca de 60 peças (5 corpos, 10 roupas, 15 acessórios, efeitos de patente e sequência). Para começar antes, dá para usar arte vetorial licenciada que siga as mesmas regras e trocar depois |
 | Expedição dá XP? | não: só ouro e materiais, para o personagem crescer só com hábitos reais |
 | Modo desafio (perde vida) | deixar para depois da versão com personagem, e opcional |
 | Nomes dos atributos | os 5 acima; trocar o nome é barato, trocar a quantidade depois é caro |
