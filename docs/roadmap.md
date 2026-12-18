@@ -63,8 +63,8 @@ Objetivo: uma aplicação estável, funcional e compreensível para quem acabou 
 | Testes no GitHub Actions a cada push | ✅ |
 | **Banco versionado**: estrutura atual em `database/migrations/001_base.sql`; daqui em diante, uma migração numerada por entrega, aplicada na VPS com os três comandos de `docs/n8n.md` | ✅ (falta exportar também as permissões, `GRANT`, que não vieram na exportação) |
 | Testes das funções do banco (PostgreSQL + PostgREST em Docker), começando por XP, sequência e escudo | ⏳ |
-| Limite de tentativas de login (por e-mail e IP) | ✅ no fluxo e na migração `002_login_seguro.sql`; 🔜 rodar a migração e importar |
-| "Esqueci minha senha" (código por e-mail via n8n) | ✅ tela, fluxos e migração; 🔜 criar a credencial SMTP e importar (`docs/n8n.md`) |
+| Limite de tentativas de login (por e-mail e IP) | ✅ no fluxo e na migração `002_login_seguro.sql` (aplicada em 18/12/2026); 🔜 importar os fluxos |
+| "Esqueci minha senha" (código por e-mail via n8n) | ✅ tela, fluxos e migração (aplicada); 🔜 criar a credencial SMTP e importar (`docs/n8n.md`) |
 | Fuso horário salvo na conta ("hoje" e "meia-noite" da pessoa) | ⏳ pré-requisito da 1.2. A coluna `users.timezone` já existe (padrão `America/Sao_Paulo`), mas as funções de sequência, tarefas recorrentes e dashboard usam `CURRENT_DATE`, o dia do servidor |
 
 ---

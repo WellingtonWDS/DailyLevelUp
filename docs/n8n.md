@@ -51,9 +51,8 @@ de importar os fluxos novos. Ela pode rodar mais de uma vez e não apaga nada:
 Se o banco já tiver e-mails ou nomes repetidos ignorando maiúsculas, o índice daquele campo não é
 criado e aparece um aviso (`NOTICE`) com a consulta para encontrá-los; o resto é aplicado.
 
-Na VPS, três comandos (baixar do GitHub, copiar para o container do PostgreSQL e executar). Troque
-`NOME_DO_BANCO` pelo banco do Daily Level Up (a lista sai com
-`docker exec postgres_apps psql -U postgres -l`):
+Na VPS, três comandos (baixar do GitHub, copiar para o container do PostgreSQL e executar). O
+banco do Daily Level Up é o `DLU`, no container `postgres_apps`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/WellingtonWDS/DailyLevelUp/master/database/migrations/002_login_seguro.sql -o /tmp/002_login_seguro.sql
@@ -64,7 +63,7 @@ docker cp /tmp/002_login_seguro.sql postgres_apps:/tmp/002_login_seguro.sql
 ```
 
 ```bash
-docker exec postgres_apps psql -U postgres -d NOME_DO_BANCO -v ON_ERROR_STOP=1 -f /tmp/002_login_seguro.sql
+docker exec postgres_apps psql -U postgres -d DLU -v ON_ERROR_STOP=1 -f /tmp/002_login_seguro.sql
 ```
 
 Nas próximas migrações, troque só o nome do arquivo. Aplique na ordem e uma vez cada.
