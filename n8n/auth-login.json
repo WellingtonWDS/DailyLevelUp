@@ -14,13 +14,13 @@
         0,
         0
       ],
-      "id": "c5c7ed9c-22ed-4d60-ae62-da25d88afe48",
+      "id": "ca68feb5-2d3e-4529-8218-10d575413662",
       "name": "Webhook",
-      "webhookId": "657fec70-0fa5-4353-8aad-f743de3cf8d6"
+      "webhookId": "9478a729-c008-4a7e-993c-d927431907e8"
     },
     {
       "parameters": {
-        "jsCode": "// Nunca lança erro: entrada inválida vira resposta 400 com mensagem.\nconst body = $json.body ?? {};\nconst email = String(body.email ?? \"\").trim().toLowerCase();\nconst password = String(body.password ?? \"\");\n\nlet message = null;\nif (!email) message = \"O e-mail é obrigatório.\";\nelse if (!password) message = \"A senha é obrigatória.\";\nelse if (password.length > 72) message = \"E-mail ou senha incorretos.\";\n\nreturn [{ json: { valid: !message, message, email, password } }];"
+        "jsCode": "// Nunca lança erro: entrada inválida vira resposta 400 com mensagem.\nconst body = $json.body ?? {};\nconst email = String(body.email ?? \"\").trim().toLowerCase();\nconst password = String(body.password ?? \"\");\n// O Caddy troca o X-Forwarded-For pelo IP real de quem chamou; o primeiro da lista é o cliente.\nconst ip = String($json.headers?.[\"x-forwarded-for\"] ?? \"\").split(\",\")[0].trim() || \"desconhecido\";\n\nlet message = null;\nif (!email) message = \"O e-mail é obrigatório.\";\nelse if (!password) message = \"A senha é obrigatória.\";\nelse if (password.length > 72) message = \"E-mail ou senha incorretos.\";\n\nreturn [{ json: { valid: !message, message, email, password, ip } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -28,7 +28,7 @@
         240,
         0
       ],
-      "id": "ea228ccb-0c80-4bcb-a85c-c67e27930ea9",
+      "id": "1ddeeee7-60d6-4c56-ba9d-562a316a4846",
       "name": "Validar entrada"
     },
     {
@@ -42,7 +42,7 @@
           },
           "conditions": [
             {
-              "id": "e5fe677c-4553-41e1-9b16-723e9e109589",
+              "id": "3b8f8e7f-3183-4f3d-8bc7-9b31c91aa43b",
               "leftValue": "={{ $json.valid }}",
               "rightValue": "",
               "operator": {
@@ -62,15 +62,15 @@
         480,
         0
       ],
-      "id": "76484999-3615-4366-bca9-dbba02134645",
+      "id": "4652c81f-c6ba-44ed-8ee6-03518c08c1b0",
       "name": "Entrada válida?"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT user_id, username, email, password_hash, current_level, current_xp, current_title_id\nFROM users\nWHERE email = $1\nLIMIT 1;",
+        "query": "SELECT\n    COUNT(*) FILTER (WHERE email = $1)::int AS by_email,\n    COUNT(*) FILTER (WHERE ip = $2)::int AS by_ip\nFROM auth_login_attempts\nWHERE created_at > NOW() - INTERVAL '15 minutes';",
         "options": {
-          "queryReplacement": "={{ [$json.email] }}"
+          "queryReplacement": "={{ [$json.email, $json.ip] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -79,7 +79,58 @@
         720,
         0
       ],
-      "id": "7ffe5453-a0e6-4133-8f1c-055c7eccd490",
+      "id": "5aba79f0-a717-4f66-af9d-6c8ebed89f19",
+      "name": "Contar tentativas"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "875feb59-9bb6-414c-a605-83a06c91920e",
+              "leftValue": "={{ $json.by_email < 5 && $json.by_ip < 20 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        0
+      ],
+      "id": "9fe727e2-a4b8-4a31-8025-a680d7b61bf6",
+      "name": "Dentro do limite?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT user_id, username, email, password_hash, current_level, current_xp, current_title_id\nFROM users\nWHERE email = $1\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [$(\"Validar entrada\").first().json.email] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "86ddee23-c98d-4160-8695-70ff5655be1e",
       "name": "Buscar usuário",
       "alwaysOutputData": true
     },
@@ -90,10 +141,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        960,
+        1440,
         0
       ],
-      "id": "438a9662-ae77-4212-99a6-4d6d436ee2e4",
+      "id": "65bdd069-b184-4fc1-a0ae-ee1f5774375c",
       "name": "Conferir senha"
     },
     {
@@ -107,7 +158,7 @@
           },
           "conditions": [
             {
-              "id": "e5baf676-b01e-42b7-97bd-4c9a9be80b61",
+              "id": "383d4833-933b-4926-b2b7-6ea1552e068c",
               "leftValue": "={{ $json.authenticated }}",
               "rightValue": "",
               "operator": {
@@ -124,10 +175,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1200,
+        1680,
         0
       ],
-      "id": "26702b8a-3dfb-4674-99b1-d09766d90ed5",
+      "id": "3d310301-262a-4d66-8724-23fc853dcdbf",
       "name": "Senha confere?"
     },
     {
@@ -139,29 +190,47 @@
       "type": "n8n-nodes-base.jwt",
       "typeVersion": 1,
       "position": [
-        1440,
+        1920,
         0
       ],
-      "id": "b63c5f2e-746a-478f-9662-07a3e1d55e52",
+      "id": "823d3d6c-319a-4db5-ba72-3aa0b91f54da",
       "name": "Gerar JWT",
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE users\nSET last_login_at = NOW(), updated_at = NOW()\nWHERE user_id = $1;",
+        "query": "WITH zera AS (\n    DELETE FROM auth_login_attempts WHERE email = $2\n)\nUPDATE users\nSET last_login_at = NOW(), updated_at = NOW()\nWHERE user_id = $1;",
         "options": {
-          "queryReplacement": "={{ [$(\"Conferir senha\").first().json.user_id] }}"
+          "queryReplacement": "={{ [$(\"Conferir senha\").first().json.user_id, $(\"Validar entrada\").first().json.email] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        1680,
+        2160,
         0
       ],
-      "id": "de7f6fe7-05ab-40ec-8e99-3ade18851be8",
+      "id": "de5f72de-f71a-485e-b678-7b24cd4cc52c",
       "name": "Registrar acesso",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH limpeza AS (\n    DELETE FROM auth_login_attempts WHERE created_at < NOW() - INTERVAL '1 day'\n)\nINSERT INTO auth_login_attempts (email, ip)\nVALUES ($1, $2);",
+        "options": {
+          "queryReplacement": "={{ [$(\"Validar entrada\").first().json.email, $(\"Validar entrada\").first().json.ip] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2400,
+        0
+      ],
+      "id": "9938201a-7284-4c4e-87bf-2a99751c9278",
+      "name": "Registrar falha",
       "alwaysOutputData": true
     },
     {
@@ -175,10 +244,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1920,
+        2640,
         0
       ],
-      "id": "0acb4de8-0e4f-4426-890a-83a4c560a618",
+      "id": "cae9a903-f5dd-4f20-beef-f4c05fd55a42",
       "name": "Responder token"
     },
     {
@@ -192,16 +261,16 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2160,
+        2880,
         0
       ],
-      "id": "1aa5a8bf-f851-4030-9b4f-b8cb595caa5d",
+      "id": "a45a929a-0c0f-4dfc-8757-c1f3ca756e78",
       "name": "Entrada inválida"
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { success: false, message: $json.message } }}",
+        "responseBody": "={{ { success: false, message: $(\"Conferir senha\").first().json.message } }}",
         "options": {
           "responseCode": 401
         }
@@ -209,11 +278,28 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2400,
+        3120,
         0
       ],
-      "id": "8e15a7e9-24c0-44aa-b607-66e1f05bfd14",
+      "id": "b4ccf08a-f2ba-40fc-8671-035fce922e6a",
       "name": "Credenciais inválidas"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": false, \"message\": \"Muitas tentativas de login. Aguarde 15 minutos ou troque a senha em \\\"Esqueci minha senha\\\".\" }",
+        "options": {
+          "responseCode": 429
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        3360,
+        0
+      ],
+      "id": "f6a1a234-2190-4497-80ae-37c6c95792bb",
+      "name": "Muitas tentativas"
     },
     {
       "parameters": {
@@ -226,10 +312,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2640,
+        3600,
         0
       ],
-      "id": "b78d24fa-c4bd-4169-87d4-42ef7745b240",
+      "id": "c191737b-f704-4963-ae9c-108087c8161f",
       "name": "Erro ao gerar sessão"
     }
   ],
@@ -260,7 +346,7 @@
       "main": [
         [
           {
-            "node": "Buscar usuário",
+            "node": "Contar tentativas",
             "type": "main",
             "index": 0
           }
@@ -268,6 +354,35 @@
         [
           {
             "node": "Entrada inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar tentativas": {
+      "main": [
+        [
+          {
+            "node": "Dentro do limite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dentro do limite?": {
+      "main": [
+        [
+          {
+            "node": "Buscar usuário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Muitas tentativas",
             "type": "main",
             "index": 0
           }
@@ -305,6 +420,17 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Registrar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar falha": {
+      "main": [
         [
           {
             "node": "Credenciais inválidas",

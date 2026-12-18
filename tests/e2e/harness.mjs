@@ -103,6 +103,12 @@ export async function openApp(server, state, { viewport = { width: 1280, height:
         const json = (status, data) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(data) });
 
         if (path === "/auth/login") return login ? json(...login(body)) : json(401, { success: false, message: "E-mail ou senha incorretos." });
+        if (path === "/auth/forgot-password") return json(200, { success: true, message: "Se o e-mail estiver cadastrado, você vai receber um código em alguns minutos." });
+        if (path === "/auth/reset-password") {
+            return body.code === "123456"
+                ? json(200, { success: true, message: "Senha alterada. Entre com a nova senha." })
+                : json(400, { success: false, message: "Código inválido ou vencido. Peça um novo código." });
+        }
 
         const name = path.replace("/rpc/", "");
         if (req.headers().authorization !== `Bearer ${VALID_TOKEN}`) return json(401, { message: "JWT expired" });

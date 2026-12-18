@@ -43,15 +43,15 @@ Objetivo: uma aplicação estável, funcional e compreensível para quem acabou 
 | Dashboard com indicadores de progresso | ✅ |
 | Navegação SPA | ✅ |
 | Perfil em abas (Visão geral, Conquistas, Progressão, Conta) | ✅ |
-| Logout com confirmação | ⏳ hoje sai direto; usar o `confirmAction` que já existe |
+| Logout com confirmação | ✅ |
 | Conquistas e aviso de desbloqueio | ✅ |
 | Sequência (streak) e escudos | ✅ |
 | Tutorial com progresso salvo | ✅ |
-| Guia inicial completo | 🔜 hoje tem 6 etapas (boas-vindas, nível, pontos, sequência, resumo, conclusão); faltam tarefas, recorrentes, recompensas, conquistas e perfil |
+| Guia inicial completo | ✅ 10 etapas: Dashboard, Tarefas, Recorrentes, Recompensas e Perfil (versão 2 do guia; quem estava no meio do guia antigo pode precisar refazê-lo em Ajuda) |
 | Manual da Guilda (Ajuda) | ✅ |
-| Revisão de UX, responsividade e consistência visual | ⏳ |
-| Estados de carregamento, vazio e erro em todas as telas | ⏳ |
-| Testes de regressão dos fluxos principais | 🔜 unitários ✅ (38); falta o teste no navegador (login, criar e concluir tarefa, resgatar recompensa) com Playwright |
+| Revisão de UX, responsividade e consistência visual | ✅ celular e desktop sem rolagem lateral, percentuais no padrão brasileiro, botão flutuante sem cobrir o último card |
+| Estados de carregamento, vazio e erro em todas as telas | ✅ conferidos por teste no navegador (API lenta, fora do ar e sem dados) |
+| Testes de regressão dos fluxos principais | ✅ 47 unitários e 12 no navegador (Playwright), no GitHub Actions |
 
 ### Base técnica
 
@@ -61,11 +61,11 @@ Objetivo: uma aplicação estável, funcional e compreensível para quem acabou 
 | Sessão vencida volta ao login; token com validade de 30 dias | ✅ |
 | Login sem revelar quais e-mails têm conta | ✅ no fluxo; 🔜 importar |
 | Testes no GitHub Actions a cada push | ✅ |
-| **Banco versionado**: exportar o esquema (`pg_dump --schema-only`) para `database/migrations/001-base.sql`; daqui em diante, uma migração numerada por entrega | ⏳ **pré-requisito da 1.1**: o personagem mexe muito no banco |
+| **Banco versionado**: exportar o esquema (`pg_dump --schema-only`) para `database/migrations/001-base.sql` (o número 001 está reservado; a `002-login-seguro.sql` já existe); daqui em diante, uma migração numerada por entrega | ⏳ **pré-requisito da 1.1**: o personagem mexe muito no banco |
 | Testes das funções do banco (PostgreSQL + PostgREST em Docker), começando por XP, sequência e escudo | ⏳ |
-| Limite de tentativas de login (por e-mail e IP) | ⏳ |
-| "Esqueci minha senha" (código por e-mail via n8n) | ⏳ |
-| Fuso horário salvo na conta ("hoje" e "meia-noite" da pessoa) | ⏳ pré-requisito da 1.2 |
+| Limite de tentativas de login (por e-mail e IP) | ✅ no fluxo e na migração `002-login-seguro.sql`; 🔜 rodar a migração e importar |
+| "Esqueci minha senha" (código por e-mail via n8n) | ✅ tela, fluxos e migração; 🔜 criar a credencial SMTP e importar (`docs/n8n.md`) |
+| Fuso horário salvo na conta ("hoje" e "meia-noite" da pessoa) | ⏳ pré-requisito da 1.2; depende das funções do banco (ver banco versionado) |
 
 ---
 

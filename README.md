@@ -8,7 +8,9 @@ Endereços: **api.fintria.com.br** (banco via PostgREST em `/rpc/*` e login/cada
 
 ## O que já funciona
 
-- **Entrar e criar conta** (fluxos do n8n, senha com bcrypt, sessão JWT de 30 dias).
+- **Entrar e criar conta** (fluxos do n8n, senha com bcrypt, sessão JWT de 30 dias), com
+  bloqueio depois de muitas senhas erradas e **esqueci minha senha** (código por e-mail).
+- **Sair** pede confirmação.
 - **Dashboard**: nível, XP até o próximo nível, pontos, sequência atual e resumo do dia.
 - **Tarefas avulsas**: criar, editar, concluir e excluir. Concluir devolve o XP e os pontos ganhos.
 - **Tarefas recorrentes**: diária, semanal (dias escolhidos), mensal, anual e personalizada; pausar, reativar e excluir.
@@ -16,7 +18,7 @@ Endereços: **api.fintria.com.br** (banco via PostgREST em `/rpc/*` e login/cada
 - **Conquistas**: progresso, resgate e selo de "há conquista para resgatar" no menu.
 - **Sequência e escudo**: dias qualificados, recorde, escudos disponíveis e calendário de consistência.
 - **Perfil**: visão geral, progressão, conquistas e conta.
-- **Guia inicial**: tour passo a passo no primeiro acesso (pode ser refeito em Ajuda).
+- **Guia inicial**: tour de 10 etapas no primeiro acesso, passando por todas as telas (pode ser refeito em Ajuda).
 - **Ajuda**: o "Manual da Guilda", com as regras do jogo.
 
 O que vem pela frente está em [`docs/roadmap.md`](docs/roadmap.md), e as regras do personagem em [`docs/personagem.md`](docs/personagem.md).
@@ -68,7 +70,8 @@ assets/
     pages/                 controla cada tela (eventos, estado, chamadas aos services)
     ui/                    monta o HTML de cada tela e componentes (toast, modal, ícones)
     onboarding/            guia inicial (passos, configuração e controle)
-n8n/                       fluxos de login e cadastro, prontos para importar
+n8n/                       fluxos de login, cadastro e troca de senha, prontos para importar
+database/migrations/       mudanças no banco, numeradas e na ordem de aplicar
 docs/                      roadmap e integração com o n8n
 tests/
   helpers/browser.mjs      localStorage, window e fetch simulados para rodar no Node
@@ -96,6 +99,8 @@ esgotado também viram resposta). A interface só olha `success` e mostra `data.
 |---|---|---|
 | `POST /auth/login` | n8n | e-mail e senha → `{ token, user }` |
 | `POST /auth/register` | n8n | nome de usuário, e-mail e senha → conta criada |
+| `POST /auth/forgot-password` | n8n | e-mail → código de 6 números por e-mail |
+| `POST /auth/reset-password` | n8n | e-mail, código e senha nova → senha trocada |
 | `POST /rpc/dashboard` | PostgREST | dados do painel |
 | `POST /rpc/streak_summary` · `consistency_calendar` | PostgREST | sequência, escudos e calendário |
 | `POST /rpc/tasks` · `create_task` · `update_task` · `complete_task` · `delete_task` | PostgREST | tarefas avulsas |
@@ -110,10 +115,18 @@ do banco identificam a pessoa pelo `sub`. Detalhes dos fluxos em [`docs/n8n.md`]
 ## Testes
 
 ```bash
-npm test
+npm test            # unitários
+npm run test:e2e    # no navegador (Chromium via Playwright), com a API simulada
+npm run check       # os dois e o CSS
 ```
 
-Cobrem o cliente HTTP (token, 401, rede fora, tempo esgotado), a sessão (JWT vencido, dados
-corrompidos), os services (validação de id, parâmetros enviados, formato da resposta), as
-funções de `shared/` e os fluxos do n8n (ligações, código que compila, validações executadas,
-nada sensível nos arquivos). Rodam também no GitHub Actions a cada push.
+Os **unitários** cobrem o cliente HTTP (token, 401, rede fora, tempo esgotado), a sessão (JWT
+vencido, dados corrompidos), os services (validação de id, parâmetros enviados, formato da
+resposta), as funções de `shared/`, as etapas do guia e os fluxos do n8n (ligações, código que
+compila, validações executadas, nada sensível nos arquivos).
+
+Os de **navegador** abrem o app de verdade com a API simulada: login, sessão vencida, esqueci
+minha senha, logout, criar e concluir tarefa, resgatar recompensa, o guia completo, celular e
+desktop sem rolagem lateral, e as telas com a API lenta, fora do ar e sem dados.
+
+Tudo roda no GitHub Actions a cada push.

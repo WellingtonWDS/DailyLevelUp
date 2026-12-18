@@ -52,3 +52,17 @@ export async function register(user) {
     return response;
 
 }
+
+/**
+ * Pede o código de troca de senha. A resposta é a mesma exista ou não a conta.
+ */
+export function requestPasswordReset(email) {
+    return post("/auth/forgot-password", { email });
+}
+
+/**
+ * Troca a senha com o código recebido por e-mail.
+ */
+export function resetPassword({ email, code, password }) {
+    return post("/auth/reset-password", { email, code, password });
+}

@@ -33,6 +33,39 @@ test("login: erro fica na tela; acerto abre o painel", async () => {
     } finally { await app.close(); }
 });
 
+test("esqueci minha senha: pede o código, erra, acerta e volta ao login", async () => {
+    const state = newState();
+    const app = await openApp(server, state, { token: null });
+    try {
+        const { page } = app;
+        await page.fill("#login-email", "Ana@Email.com");
+        await page.click("#show-forgot");
+        assert.equal(await page.inputValue("#forgot-email"), "Ana@Email.com");
+        await page.click("#forgot-btn");
+        await page.getByText("você vai receber um código").waitFor();
+
+        await page.fill("#reset-code", "12");
+        await page.click("#reset-btn");
+        await page.getByText("O código tem 6 números.").waitFor();
+
+        await page.fill("#reset-code", "999999");
+        await page.fill("#reset-password", "novasenha1");
+        await page.fill("#reset-password-confirm", "novasenha1");
+        await page.click("#reset-btn");
+        await page.getByText("Código inválido ou vencido").waitFor();
+
+        await page.fill("#reset-code", "123456");
+        await page.click("#reset-btn");
+        await page.getByText("Senha alterada").waitFor();
+        assert.ok(await page.isVisible("#login-form"));
+        assert.equal(await page.inputValue("#login-email"), "ana@email.com");
+
+        const reset = state.calls.filter((c) => c.path === "/auth/reset-password").at(-1);
+        assert.deepEqual(reset.body, { email: "ana@email.com", code: "123456", password: "novasenha1" });
+        assert.deepEqual(app.errors, []);
+    } finally { await app.close(); }
+});
+
 test("sessão vencida abre o login", async () => {
     const app = await openApp(server, newState(), { token: EXPIRED_TOKEN });
     try {

@@ -22,6 +22,17 @@ export function getAuthElements() {
 
         loginForm: document.getElementById("login-form"),
         registerForm: document.getElementById("register-form"),
+        forgotForm: document.getElementById("forgot-form"),
+        resetForm: document.getElementById("reset-form"),
+
+        showForgot: document.getElementById("show-forgot"),
+        resendCode: document.getElementById("resend-code"),
+        forgotButton: document.getElementById("forgot-btn"),
+        resetButton: document.getElementById("reset-btn"),
+        forgotEmail: document.getElementById("forgot-email"),
+        resetCode: document.getElementById("reset-code"),
+        resetPassword: document.getElementById("reset-password"),
+        resetPasswordConfirm: document.getElementById("reset-password-confirm"),
 
         loginButton: document.getElementById("login-btn"),
         registerButton: document.getElementById("register-btn"),
@@ -45,6 +56,8 @@ export function getAuthElements() {
         "toggleRegister",
         "loginForm",
         "registerForm",
+        "forgotForm",
+        "resetForm",
         "loginButton",
         "registerButton",
         "formError",
@@ -156,65 +169,63 @@ export function setButtonLoading(
 }
 
 /**
- * Exibe o formulário de login.
+ * Mostra só um dos formulários. A aba "Entrar" fica marcada em tudo que não é cadastro.
  */
-export function showLoginForm(elements) {
+function showOnly(elements, form, focus) {
 
-    elements.loginForm.classList.remove("hidden");
-    elements.registerForm.classList.add("hidden");
+    const forms = [
+        elements.loginForm,
+        elements.registerForm,
+        elements.forgotForm,
+        elements.resetForm
+    ];
 
-    elements.toggleLogin.classList.add(
-        "bg-purple-600",
-        "text-white"
-    );
+    forms.forEach((item) => item.classList.toggle("hidden", item !== form));
 
-    elements.toggleLogin.classList.remove("text-gray-400");
+    const isRegister = form === elements.registerForm;
+    const activeTab = isRegister ? elements.toggleRegister : elements.toggleLogin;
+    const idleTab = isRegister ? elements.toggleLogin : elements.toggleRegister;
 
-    elements.toggleRegister.classList.remove(
-        "bg-purple-600",
-        "text-white"
-    );
+    activeTab.classList.add("bg-purple-600", "text-white");
+    activeTab.classList.remove("text-gray-400");
+    idleTab.classList.remove("bg-purple-600", "text-white");
+    idleTab.classList.add("text-gray-400");
 
-    elements.toggleRegister.classList.add("text-gray-400");
-
-    elements.toggleLogin.setAttribute("aria-selected", "true");
-    elements.toggleRegister.setAttribute("aria-selected", "false");
+    activeTab.setAttribute("aria-selected", "true");
+    idleTab.setAttribute("aria-selected", "false");
 
     clearAlerts(elements);
 
-    elements.loginEmail?.focus();
+    focus?.focus();
 
+}
+
+/**
+ * Exibe o formulário de login.
+ */
+export function showLoginForm(elements) {
+    showOnly(elements, elements.loginForm, elements.loginEmail);
 }
 
 /**
  * Exibe o formulário de cadastro.
  */
 export function showRegisterForm(elements) {
+    showOnly(elements, elements.registerForm, elements.registerUsername);
+}
 
-    elements.registerForm.classList.remove("hidden");
-    elements.loginForm.classList.add("hidden");
+/**
+ * Exibe o pedido de código para trocar a senha.
+ */
+export function showForgotForm(elements) {
+    showOnly(elements, elements.forgotForm, elements.forgotEmail);
+}
 
-    elements.toggleRegister.classList.add(
-        "bg-purple-600",
-        "text-white"
-    );
-
-    elements.toggleRegister.classList.remove("text-gray-400");
-
-    elements.toggleLogin.classList.remove(
-        "bg-purple-600",
-        "text-white"
-    );
-
-    elements.toggleLogin.classList.add("text-gray-400");
-
-    elements.toggleRegister.setAttribute("aria-selected", "true");
-    elements.toggleLogin.setAttribute("aria-selected", "false");
-
-    clearAlerts(elements);
-
-    elements.registerUsername?.focus();
-
+/**
+ * Exibe a troca de senha com o código recebido.
+ */
+export function showResetForm(elements) {
+    showOnly(elements, elements.resetForm, elements.resetCode);
 }
 
 /**
@@ -277,13 +288,13 @@ export function setAuthControlsDisabled(elements, disabled) {
     elements.toggleRegister.disabled = disabled;
 
     const formControls = [
-        ...elements.loginForm.querySelectorAll(
-            "input, button, select, textarea"
-        ),
-        ...elements.registerForm.querySelectorAll(
-            "input, button, select, textarea"
-        )
-    ];
+        elements.loginForm,
+        elements.registerForm,
+        elements.forgotForm,
+        elements.resetForm
+    ].flatMap((form) => [
+        ...form.querySelectorAll("input, button, select, textarea")
+    ]);
 
     formControls.forEach((control) => {
         control.disabled = disabled;

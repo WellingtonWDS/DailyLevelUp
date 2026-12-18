@@ -13,13 +13,17 @@ import {
 
 import {
     login,
-    register
+    register,
+    requestPasswordReset,
+    resetPassword
 } from "../services/auth.service.js";
 
 import {
     getAuthElements,
     showLoginForm,
     showRegisterForm,
+    showForgotForm,
+    showResetForm,
     showError,
     showSuccess,
     setButtonLoading,
@@ -275,6 +279,109 @@ async function handleRegisterSubmit(event, elements) {
 }
 
 /**
+ * Envia um formulário com o botão em carregamento e os controles travados.
+ * `send` devolve a resposta da API; `onSuccess` recebe essa resposta.
+ */
+async function submitWithLoading(elements, button, [idleText, loadingText], send, onSuccess, fallbackMessage) {
+
+    setButtonLoading(button, true, idleText, loadingText);
+    setAuthControlsDisabled(elements, true);
+
+    try {
+
+        const response = await send();
+
+        if (!response.success) {
+            showError(elements, getApiErrorMessage(response, fallbackMessage));
+            return;
+        }
+
+        onSuccess(response);
+
+    } catch (error) {
+
+        console.error(fallbackMessage, error);
+        showError(elements, fallbackMessage);
+
+    } finally {
+
+        setAuthControlsDisabled(elements, false);
+        setButtonLoading(button, false, idleText);
+
+    }
+
+}
+
+// E-mail usado no pedido do código; a troca de senha precisa dele.
+let resetEmail = "";
+
+/**
+ * Pede o código de troca de senha.
+ */
+function handleForgotSubmit(event, elements) {
+
+    event.preventDefault();
+
+    const email = elements.forgotEmail.value.trim().toLowerCase();
+
+    if (!isValidEmail(email)) {
+        showError(elements, "Informe um endereço de e-mail válido.");
+        return;
+    }
+
+    return submitWithLoading(
+        elements,
+        elements.forgotButton,
+        ["Enviar código", "Enviando..."],
+        () => requestPasswordReset(email),
+        (response) => {
+            resetEmail = email;
+            elements.resetForm.reset();
+            showResetForm(elements);
+            showSuccess(elements, response.data?.message || "Se o e-mail estiver cadastrado, você vai receber um código.");
+        },
+        "Não foi possível enviar o código."
+    );
+
+}
+
+/**
+ * Troca a senha com o código recebido.
+ */
+function handleResetSubmit(event, elements) {
+
+    event.preventDefault();
+
+    const code = elements.resetCode.value.replace(/\s/g, "");
+    const password = elements.resetPassword.value;
+
+    let validationError = null;
+    if (!/^\d{6}$/.test(code)) validationError = "O código tem 6 números.";
+    else if (password.length < 8) validationError = "A senha deve ter pelo menos 8 caracteres.";
+    else if (password !== elements.resetPasswordConfirm.value) validationError = "As senhas não coincidem.";
+
+    if (validationError) {
+        showError(elements, validationError);
+        return;
+    }
+
+    return submitWithLoading(
+        elements,
+        elements.resetButton,
+        ["Trocar senha", "Trocando..."],
+        () => resetPassword({ email: resetEmail, code, password }),
+        (response) => {
+            elements.resetForm.reset();
+            showLoginForm(elements);
+            elements.loginEmail.value = resetEmail;
+            showSuccess(elements, response.data?.message || "Senha alterada. Entre com a nova senha.");
+        },
+        "Não foi possível trocar a senha."
+    );
+
+}
+
+/**
  * Inicializa os eventos e comportamentos da página.
  */
 function initAuthPage() {
@@ -312,6 +419,28 @@ function initAuthPage() {
 
     elements.registerForm.addEventListener("submit", (event) => {
         handleRegisterSubmit(event, elements);
+    });
+
+    elements.showForgot?.addEventListener("click", () => {
+        showForgotForm(elements);
+        elements.forgotEmail.value = elements.loginEmail?.value.trim() || "";
+    });
+
+    elements.resendCode?.addEventListener("click", () => {
+        showForgotForm(elements);
+        elements.forgotEmail.value = resetEmail;
+    });
+
+    document.querySelectorAll("[data-action='back-to-login']").forEach((button) => {
+        button.addEventListener("click", () => showLoginForm(elements));
+    });
+
+    elements.forgotForm.addEventListener("submit", (event) => {
+        handleForgotSubmit(event, elements);
+    });
+
+    elements.resetForm.addEventListener("submit", (event) => {
+        handleResetSubmit(event, elements);
     });
 
     showLoginForm(elements);

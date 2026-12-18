@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import crypto from "node:crypto";
 
 const FOLDER = new URL("../../n8n/", import.meta.url);
 const AsyncFunction = (async () => {}).constructor;
@@ -13,7 +14,7 @@ const load = (file) => {
     return { text, flow: JSON.parse(text) };
 };
 
-test("há fluxos na pasta", () => assert.deepEqual(files.sort(), ["auth-login.json", "auth-register.json"]));
+test("há fluxos na pasta", () => assert.deepEqual(files.sort(), ["auth-forgot-password.json", "auth-login.json", "auth-register.json", "auth-reset-password.json"]));
 
 for (const file of files) {
     test(`fluxo ${file}`, () => {
@@ -83,7 +84,8 @@ async function runCode(file, nodeName, $json, refs = {}) {
     const node = load(file).flow.nodes.find((n) => n.name === nodeName);
     const fn = new AsyncFunction("$json", "$", "require", node.parameters.jsCode);
     const $ = (name) => ({ first: () => ({ json: refs[name] }) });
-    const [result] = await fn($json, $, () => ({ compare: async (a, b) => a === "certa" && b === "hash-real" }));
+    const bcrypt = { compare: async (a, b) => a === "certa" && b === "hash-real", hash: async (p) => `bcrypt:${p}` };
+    const [result] = await fn($json, $, (name) => (name === "crypto" ? crypto : bcrypt));
     return result.json;
 }
 
@@ -119,4 +121,52 @@ test("login: validação e conferência da senha", async () => {
     });
     assert.equal((await confere(user, "errada")).authenticated, false);
     assert.equal((await confere({}, "certa")).authenticated, false);
+});
+
+test("login: bloqueia depois de muitas tentativas e registra cada erro", async () => {
+    const { flow } = load("auth-login.json");
+    const byName = Object.fromEntries(flow.nodes.map((n) => [n.name, n]));
+    const next = (name, i = 0) => flow.connections[name].main[i].map((t) => t.node);
+
+    assert.equal(byName["Muitas tentativas"].parameters.options.responseCode, 429);
+    assert.deepEqual(next("Entrada válida?"), ["Contar tentativas"]);
+    assert.deepEqual(next("Dentro do limite?", 1), ["Muitas tentativas"]);
+    assert.deepEqual(next("Senha confere?", 1), ["Registrar falha"]);
+    assert.match(byName["Registrar acesso"].parameters.query, /DELETE FROM auth_login_attempts/);
+
+    const ip = async (headers) => (await runCode("auth-login.json", "Validar entrada", { headers, body: { email: "a@b.co", password: "x" } })).ip;
+    assert.equal(await ip({ "x-forwarded-for": "1.2.3.4, 10.0.0.1" }), "1.2.3.4");
+    assert.equal(await ip(undefined), "desconhecido");
+});
+
+test("esqueci a senha: código de 6 números, só o hash vai ao banco e a resposta não revela a conta", async () => {
+    const { flow } = load("auth-forgot-password.json");
+    const byName = Object.fromEntries(flow.nodes.map((n) => [n.name, n]));
+
+    assert.equal((await runCode("auth-forgot-password.json", "Validar entrada", { body: { email: "x" } })).valid, false);
+    const gerado = await runCode("auth-forgot-password.json", "Gerar código", { email: "a@b.co" });
+    assert.match(gerado.code, /^\d{6}$/);
+    assert.equal(gerado.code_hash, crypto.createHash("sha256").update(gerado.code).digest("hex"));
+    assert.ok(!byName["Salvar código"].parameters.options.queryReplacement.includes("$json.code]"), "código puro não vai ao banco");
+
+    assert.equal(byName["Responder"].parameters.responseBody, byName["Responder sem envio"].parameters.responseBody);
+    assert.equal(byName["Enviar e-mail"].onError, "continueRegularOutput");
+});
+
+test("trocar senha: validação, hashes e resposta de código errado", async () => {
+    const { flow } = load("auth-reset-password.json");
+    const byName = Object.fromEntries(flow.nodes.map((n) => [n.name, n]));
+    const check = (body) => runCode("auth-reset-password.json", "Validar entrada", { body });
+
+    assert.equal((await check({ email: "a@b.co", code: "12345", password: "12345678" })).message, "O código tem 6 números.");
+    assert.equal((await check({ email: "a@b.co", code: "123 456", password: "1234567" })).valid, false);
+    assert.equal((await check({ email: "a@b.co", code: "123 456", password: "12345678" })).code, "123456");
+
+    const prep = await runCode("auth-reset-password.json", "Preparar troca", { email: "a@b.co", code: "123456", password: "nova-senha" });
+    assert.equal(prep.code_hash, crypto.createHash("sha256").update("123456").digest("hex"));
+    assert.equal(prep.password_hash, "bcrypt:nova-senha");
+    assert.ok(!("password" in prep));
+
+    assert.match(byName["Trocar senha"].parameters.query, /attempts < 5/);
+    assert.equal(byName["Código inválido"].parameters.options.responseCode, 400);
 });

@@ -187,6 +187,156 @@
             <span>Entrar</span>
           </button>
 
+          <button
+            type="button"
+            id="show-forgot"
+            class="w-full text-xs text-gray-400 hover:text-white transition py-1"
+          >
+            Esqueci minha senha
+          </button>
+
+        </form>
+
+        <!-- Esqueci minha senha: pedir o código -->
+        <form
+          id="forgot-form"
+          class="hidden space-y-4 form-fade"
+          novalidate
+        >
+
+          <p class="text-sm text-gray-300">
+            Informe o e-mail da conta. Vamos enviar um código de 6 números para você criar uma nova senha.
+          </p>
+
+          <div>
+
+            <label
+              for="forgot-email"
+              class="text-xs text-gray-400 mb-1 block"
+            >
+              E-mail
+            </label>
+
+            <input
+              type="email"
+              id="forgot-email"
+              required
+              class="w-full bg-[#2A2A2A] border border-[#3A3A3A] rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-500"
+              placeholder="voce@email.com"
+              autocomplete="email"
+            >
+
+          </div>
+
+          <button
+            type="submit"
+            id="forgot-btn"
+            class="w-full bg-purple-600 hover:bg-purple-700 transition rounded-lg py-2.5 text-sm font-semibold flex items-center justify-center gap-2"
+          >
+            <span>Enviar código</span>
+          </button>
+
+          <button
+            type="button"
+            data-action="back-to-login"
+            class="w-full text-xs text-gray-400 hover:text-white transition py-1"
+          >
+            Voltar para o login
+          </button>
+
+        </form>
+
+        <!-- Esqueci minha senha: informar o código e a nova senha -->
+        <form
+          id="reset-form"
+          class="hidden space-y-4 form-fade"
+          novalidate
+        >
+
+          <p class="text-sm text-gray-300">
+            Digite o código que chegou no seu e-mail e escolha a nova senha.
+          </p>
+
+          <div>
+
+            <label
+              for="reset-code"
+              class="text-xs text-gray-400 mb-1 block"
+            >
+              Código
+            </label>
+
+            <input
+              type="text"
+              id="reset-code"
+              required
+              inputmode="numeric"
+              maxlength="6"
+              class="w-full bg-[#2A2A2A] border border-[#3A3A3A] rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-500"
+              placeholder="000000"
+              autocomplete="one-time-code"
+            >
+
+          </div>
+
+          <div>
+
+            <label
+              for="reset-password"
+              class="text-xs text-gray-400 mb-1 block"
+            >
+              Nova senha
+            </label>
+
+            <input
+              type="password"
+              id="reset-password"
+              required
+              minlength="8"
+              class="w-full bg-[#2A2A2A] border border-[#3A3A3A] rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-500"
+              placeholder="Mínimo 8 caracteres"
+              autocomplete="new-password"
+            >
+
+          </div>
+
+          <div>
+
+            <label
+              for="reset-password-confirm"
+              class="text-xs text-gray-400 mb-1 block"
+            >
+              Confirmar nova senha
+            </label>
+
+            <input
+              type="password"
+              id="reset-password-confirm"
+              required
+              minlength="8"
+              class="w-full bg-[#2A2A2A] border border-[#3A3A3A] rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-purple-500"
+              placeholder="Repita a senha"
+              autocomplete="new-password"
+            >
+
+          </div>
+
+          <button
+            type="submit"
+            id="reset-btn"
+            class="w-full bg-purple-600 hover:bg-purple-700 transition rounded-lg py-2.5 text-sm font-semibold flex items-center justify-center gap-2"
+          >
+            <span>Trocar senha</span>
+          </button>
+
+          <button
+            type="button"
+            id="resend-code"
+            class="w-full text-xs text-gray-400 hover:text-white transition py-1"
+          >
+            Não recebi o código
+          </button>
+
         </form>
 
         <!-- Formulário de cadastro -->
