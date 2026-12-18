@@ -19,7 +19,7 @@ Endereços: **api.fintria.com.br** (banco via PostgREST em `/rpc/*` e login/cada
 - **Guia inicial**: tour passo a passo no primeiro acesso (pode ser refeito em Ajuda).
 - **Ajuda**: o "Manual da Guilda", com as regras do jogo.
 
-O que vem pela frente está em [`docs/roadmap.md`](docs/roadmap.md).
+O que vem pela frente está em [`docs/roadmap.md`](docs/roadmap.md), e as regras do personagem em [`docs/personagem.md`](docs/personagem.md).
 
 ## Como rodar
 

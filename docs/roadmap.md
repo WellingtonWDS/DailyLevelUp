@@ -1,110 +1,175 @@
 # Roadmap — Daily Level Up
 
-Situação: ✅ feito · 🔜 próxima · ⏳ planejada · 💤 fora do escopo por enquanto
+Situação: ✅ feito · 🔜 em andamento ou próxima · ⏳ planejada · 💤 fora do escopo por enquanto
+
+As regras do personagem (atributos, árvore, expedição, moedas) estão em
+[`personagem.md`](personagem.md). Este arquivo diz **o que entra e em que ordem**.
 
 ## Visão
 
-Transformar o Daily Level Up num hábito diário: a pessoa abre o app todo dia porque **tem algo a
-ganhar hoje**, **algo a perder se faltar** e **alguém junto**. Referências de mecânica: Duolingo
-(meta diária, sequência, ligas), Habitica (personagem, vida, grupo contra chefão) e jogos com
-missões diárias. Nome, textos e visual são do Daily Level Up.
+O Daily Level Up é um **personagem online que evolui com os hábitos reais** da pessoa. Cada
+tarefa cumprida treina um atributo; o personagem muda de aparência, ganha pontos de habilidade
+e bônus permanentes; e dá para comparar a versão do primeiro dia com a de hoje.
 
-O ciclo que todo módulo novo precisa reforçar:
+A pessoa volta todo dia porque:
 
-**Gatilho** (lembrete no horário certo) → **Ação pequena** (uma tarefa, 2 minutos) →
-**Recompensa variável** (XP, pontos, baú, conquista) → **Investimento** (sequência, nível,
-personagem, liga) → volta ao gatilho no dia seguinte.
+| Motivo | Mecânica |
+|---|---|
+| **Tem algo a ganhar hoje** | meta diária, missões diárias, baú, expedição para coletar |
+| **Tem algo a perder se faltar** | sequência, multiplicador da expedição, missão que vence à meia-noite |
+| **Vê que está mudando** | atributos, aparência por marcos, radar "dia 1 × hoje", diário do herói |
+| **Tem alguém junto** (depois) | times, chefão coletivo, amigos, ligas |
 
-### Regras de desenho
+Regras que valem para tudo:
 
-- **Uma vitória por dia é fácil.** A meta diária mínima se cumpre em menos de 2 minutos.
-- **Perder dói, mas tem saída.** Sequência quebrada pode ser recuperada uma vez, pagando pontos.
-- **Nunca punir por notificação.** No máximo 1 lembrete por dia, no horário escolhido, e
-  1 aviso de "sua sequência vai acabar" à noite. Tudo desligável.
-- **O servidor é a fonte da verdade.** XP, pontos, sequência e prêmios são calculados no banco
-  (funções `api.*`), nunca no navegador, para não dar para trapacear pelo console.
-- **Medir antes de ajustar.** Toda mecânica nova registra eventos para medir retenção.
+- **O personagem só cresce com hábito real.** Expedição, loja e baú dão ouro e visual, nunca XP.
+- **Gentil por padrão.** Faltar custa a sequência (com escudo e recuperação), nunca nível ou itens.
+- **O servidor decide.** XP, ouro, sorteios e prêmios são calculados no banco, não no navegador.
+- **No máximo 2 notificações por dia**, todas desligáveis.
+- **Cada versão é medida** (Fase de métricas) antes de a próxima ser ajustada.
 
-## Fases
+---
 
-### ✅ Protótipo (versão 0.1)
-Login e cadastro (n8n), dashboard, tarefas avulsas e recorrentes, recompensas, conquistas,
-sequência com escudo, calendário de consistência, perfil e guia inicial.
+## Versão 1.0 — Consolidação e lançamento 🔜
 
-### 🔜 Fase 0 — Base profissional
-- ✅ Código em módulos (`assets/js/{shared,services,pages,ui}`), funções repetidas unificadas,
-  cliente da API único (`rpc()`), arquivos mortos removidos.
-- ✅ Correções: sessão vencida (401) voltava para o login só na teoria; token sem validade;
-  login que revelava quais e-mails têm conta; erros do n8n como HTTP 200.
-- ✅ Testes unitários (`npm test`), Tailwind pelo npm, fluxos do n8n versionados e documentados.
-- ⏳ **Banco versionado**: exportar o esquema atual (`pg_dump --schema-only`) para
-  `database/migrations/001-base.sql` e, daqui em diante, uma migração numerada por entrega.
-- ⏳ **Testes de integração** das funções do banco (PostgreSQL + PostgREST em Docker), como no
-  Fintria Admin. Hoje as regras de XP, sequência e escudo não têm teste.
-- ⏳ **Segurança do login**: limite de tentativas por e-mail e IP; "esqueci minha senha"
-  (código por e-mail via n8n); confirmação de e-mail no cadastro.
-- ⏳ **Sessão**: trocar o JWT no `localStorage` por cookie HttpOnly (reduz o estrago de um XSS)
-  ou, no mínimo, uma Content-Security-Policy no Caddy.
-- ⏳ **Erros em produção**: registrar falhas do front (endpoint `/rpc/log_client_error`) para
-  ver o que quebra no aparelho das pessoas.
+Objetivo: uma aplicação estável, funcional e compreensível para quem acabou de criar a conta.
 
-### ⏳ Fase 1 — Laço diário (o que traz a pessoa de volta amanhã)
-- **Meta diária de XP** escolhida no guia inicial (Leve 20 · Regular 50 · Intensa 100), com
-  anel de progresso no topo do app. Cumprir a meta é o que conta o dia na sequência.
-- **Tela "Hoje"** como página inicial: meta do dia, tarefas de hoje, missões e sequência numa
-  tela só. O dashboard atual vira "Estatísticas".
-- **Missões diárias**: 3 por dia, sorteadas de um catálogo (ex.: "conclua 3 tarefas",
-  "conclua uma tarefa antes das 9h", "cumpra a meta 2 vezes seguidas"), renovadas à meia-noite
-  no fuso da pessoa. Cada uma rende XP e pontos.
-- **Baú do dia**: aberto ao cumprir as 3 missões, com prêmio variável (pontos, escudo, item).
-  O sorteio acontece no servidor.
-- **Lembretes**: app instalável (PWA) com notificação no navegador (Web Push) no horário que a
-  pessoa escolher, e e-mail pelo n8n para quem preferir. Aviso noturno se a sequência estiver
-  em risco.
-- **Fuso horário** salvo na conta: "hoje" e "meia-noite" precisam ser os da pessoa.
+### Experiência do usuário
 
-### ⏳ Fase 2 — Sequência que vale a pena proteger
-- **Marcos** de 7, 30, 100 e 365 dias, com conquista, título e animação.
-- **Recuperar sequência**: até 24 h depois de quebrar, uma vez por mês, pagando pontos.
-- **Escudos** (já existem): mostrar na tela "Hoje" quantos há e quando um foi usado sozinho.
-- **Calendário de consistência** com o mês inteiro e os dias salvos por escudo destacados.
-- **Volta por cima**: quem passou 3 dias ou mais fora ganha uma missão de retorno com XP em
-  dobro, em vez de só ver a sequência zerada.
+| Item | Situação |
+|---|---|
+| Cadastro e login | ✅ |
+| Erros de cadastro com nome de usuário e e-mail duplicados | ✅ no fluxo do n8n em `n8n/`; 🔜 falta importar na instância (`docs/n8n.md`) |
+| Dashboard com indicadores de progresso | ✅ |
+| Navegação SPA | ✅ |
+| Perfil em abas (Visão geral, Conquistas, Progressão, Conta) | ✅ |
+| Logout com confirmação | ⏳ hoje sai direto; usar o `confirmAction` que já existe |
+| Conquistas e aviso de desbloqueio | ✅ |
+| Sequência (streak) e escudos | ✅ |
+| Tutorial com progresso salvo | ✅ |
+| Guia inicial completo | 🔜 hoje tem 6 etapas (boas-vindas, nível, pontos, sequência, resumo, conclusão); faltam tarefas, recorrentes, recompensas, conquistas e perfil |
+| Manual da Guilda (Ajuda) | ✅ |
+| Revisão de UX, responsividade e consistência visual | ⏳ |
+| Estados de carregamento, vazio e erro em todas as telas | ⏳ |
+| Testes de regressão dos fluxos principais | 🔜 unitários ✅ (38); falta o teste no navegador (login, criar e concluir tarefa, resgatar recompensa) com Playwright |
 
-### ⏳ Fase 3 — Personagem e economia
-- **Duas moedas, papéis claros**: **pontos** para as recompensas da vida real (já existe) e
-  **moedas** para a loja do jogo.
-- **Loja**: escudo extra, XP em dobro por 15 minutos, recuperação de sequência, temas e molduras.
-- **Personagem com vida** (estilo Habitica, opcional nas configurações): tarefas recorrentes não
-  cumpridas tiram vida; vida zerada perde moedas, não o nível. Quem não quer pressão desliga.
-- **Equipamentos e visual** do personagem liberados por nível e conquistas.
-- **Títulos** (já existe `current_title_id`): escolher o título exibido no perfil.
-- **Hábitos +/−**: além das tarefas, hábitos que se marcam várias vezes ao dia
-  (+ beber água, − rede social), com XP ou perda de vida.
+### Base técnica
 
-### ⏳ Fase 4 — Social e competição
-- **Amigos**: adicionar por nome de usuário, ver nível e sequência, mandar "parabéns".
-- **Ligas semanais** (Bronze → Prata → Ouro → Diamante): grupos de 30 pessoas com XP
-  parecido; os 7 primeiros sobem, os 5 últimos descem. Fecha domingo à noite.
-- **Times** (o menu já existe): grupo de até 10 pessoas com missão coletiva semanal e chefão
-  que perde vida com as tarefas de todos. Quem não faz a sua parte atrasa o time.
-- **Desafios** entre amigos: "quem completa mais tarefas em 7 dias".
-- Privacidade: perfil privado por padrão; nada de tarefas ou recompensas visíveis a outros.
+| Item | Situação |
+|---|---|
+| Código em módulos, funções repetidas unificadas, cliente da API único | ✅ |
+| Sessão vencida volta ao login; token com validade de 30 dias | ✅ |
+| Login sem revelar quais e-mails têm conta | ✅ no fluxo; 🔜 importar |
+| Testes no GitHub Actions a cada push | ✅ |
+| **Banco versionado**: exportar o esquema (`pg_dump --schema-only`) para `database/migrations/001-base.sql`; daqui em diante, uma migração numerada por entrega | ⏳ **pré-requisito da 1.1**: o personagem mexe muito no banco |
+| Testes das funções do banco (PostgreSQL + PostgREST em Docker), começando por XP, sequência e escudo | ⏳ |
+| Limite de tentativas de login (por e-mail e IP) | ⏳ |
+| "Esqueci minha senha" (código por e-mail via n8n) | ⏳ |
+| Fuso horário salvo na conta ("hoje" e "meia-noite" da pessoa) | ⏳ pré-requisito da 1.2 |
 
-### ⏳ Fase 5 — Conteúdo vivo
-- **Eventos sazonais** (Ano-novo, volta às aulas): missões, conquistas e itens por tempo limitado.
-- **Resumo semanal** por e-mail (n8n): XP da semana, melhor dia, sequência e próxima meta.
-- **Retrospectiva do ano** em dezembro, para compartilhar.
-- **Novas conquistas** a cada mês, inclusive secretas.
+---
 
-### ⏳ Fase 6 — Medir e ajustar
-- **Eventos** gravados no banco: abriu o app, cumpriu a meta, abriu o baú, recebeu e abriu
-  lembrete, quebrou e recuperou sequência.
-- **Painel de retenção**: D1, D7 e D30 por semana de cadastro; sequência média; % que cumpre
-  a meta; efeito de cada lembrete.
-- **Ajuste fino** das metas, prêmios e dificuldade das missões com base nos números.
+## Versão 1.1 — O personagem ⏳
 
-### 💤 Fora do escopo por enquanto
+O coração da proposta: a pessoa passa a ter um personagem que reflete os hábitos.
+
+- **Criação do personagem** no guia inicial: nome, aparência básica e 1 ou 2 áreas de foco.
+- **Retrato do dia 1** guardado na criação (base de toda comparação).
+- **Área nas tarefas** (Vigor, Intelecto, Espírito, Carisma, Disciplina), avulsas e recorrentes;
+  tarefas antigas entram como Disciplina e podem ser editadas.
+- **XP por atributo** e nível de cada atributo, além do nível geral que já existe.
+- **Radar de atributos** com o dia 1 sobreposto, no Perfil › Visão geral.
+- **Patentes** pelo nível geral (Aprendiz → Aventureiro → Veterano → Mestre → Lenda), aproveitando
+  os títulos que já existem.
+- **Personagem em camadas** (SVG) no topo do app e no perfil, com as primeiras peças de visual.
+
+Depende de: banco versionado, decisão do estilo de arte e o pacote inicial de peças.
+
+## Versão 1.2 — Laço diário ⏳
+
+O que faz a pessoa abrir o app amanhã.
+
+- **Meta diária** escolhida no guia inicial (Leve 20 · Regular 50 · Intensa 100 XP). Cumprir a
+  meta é o que conta o dia na sequência.
+- **Tela "Hoje"** como página inicial: personagem, meta, missões, tarefas do dia e sequência.
+  O dashboard atual vira "Estatísticas".
+- **Missões diárias**: 3 por dia, uma sempre no atributo mais fraco; renovam à meia-noite.
+- **Baú do dia** ao completar as 3 missões (ouro, escudo ou item; sorteio no servidor).
+- **Expedição**: o personagem junta ouro enquanto a pessoa está fora; teto de 12 h; rende mais
+  quanto melhor a consistência (meta de ontem e sequência).
+- **Ouro** como segunda moeda (os pontos continuam só para recompensas da vida real).
+- **Lembretes**: app instalável (PWA) com notificação no horário escolhido, e e-mail pelo n8n
+  para quem preferir; aviso noturno se a sequência estiver em risco.
+
+## Versão 1.3 — Árvore de habilidades ⏳
+
+- **Pontos de habilidade**: 1 por nível geral, 1 a cada 5 níveis de atributo, marcos de
+  sequência e algumas conquistas.
+- **Árvore com 5 ramos** (um por atributo), 3 camadas cada; a camada seguinte exige nível
+  naquele atributo, então só se aprofunda quem treina o hábito.
+- **Bônus permanentes e pequenos** (no máximo +10% por nó, somando): XP extra no atributo,
+  escudo extra, expedição com teto maior, recuperação de sequência mais barata.
+- **Refazer a árvore** pagando ouro.
+- **Marcos de sequência** (7, 30, 100, 365 dias) com PH, conquista e efeito no personagem.
+- **Recuperar sequência** até 24 h depois de quebrar, uma vez por mês, pagando ouro.
+
+## Versão 1.4 — Loja, equipamentos e conquistas ⏳
+
+- **Loja do jogo** (ouro): peças de visual, escudo extra, recuperação de sequência, refazer
+  a árvore, temas do app.
+- **Equipamentos cosméticos** liberados por patente, nível de atributo e conquistas raras.
+- **Conquistas**: catálogo maior, categorias por atributo, conquistas secretas e recompensas
+  ligadas aos marcos (PH, peças exclusivas, títulos).
+- **Recompensas da vida real** (já existem) ligadas à progressão: recompensas que só aparecem
+  a partir de um nível ou de um atributo ("massagem" liberada em Vigor 15).
+- Melhor apresentação de conquistas bloqueadas e desbloqueadas, com progresso de cada uma.
+
+## Versão 1.5 — A história da evolução ⏳
+
+- **Antes × hoje**: retrato do dia 1 ao lado do personagem atual, radar sobreposto e números
+  (tarefas, dias ativos, maior sequência).
+- **Diário do herói**: linha do tempo automática dos marcos.
+- **Retrato do mês** guardado todo dia 1, navegável mês a mês.
+- **Volta por cima**: quem passou 3 dias ou mais fora ganha uma missão de retorno com XP em dobro.
+- **Resumo semanal** por e-mail (n8n) e **retrospectiva do ano** em dezembro, para compartilhar.
+
+## Versão 2.0 — Times e social ⏳
+
+O menu Times já existe como "em construção".
+
+- **Antes de abrir a parte social**: limites contra trapaça (teto diário de XP por atributo,
+  XP menor para tarefa criada e concluída em menos de 5 minutos). Enquanto o jogo é só da
+  pessoa, trapacear só engana a si mesma; com comparação, passa a afetar os outros.
+- **Times** de até 10 pessoas: missão coletiva semanal e **chefão** que perde vida com as
+  tarefas de todos; o ramo Carisma dá bônus de time.
+- **Amigos**: adicionar por nome de usuário, ver o personagem, mandar "parabéns".
+- **Desafios** entre amigos ("quem cumpre mais tarefas em 7 dias").
+- **Ligas semanais** (Bronze → Prata → Ouro → Diamante) em grupos de 30 com XP parecido.
+- **Privacidade**: perfil privado por padrão; tarefas e recompensas nunca ficam visíveis.
+
+## Contínuo — Medir e ajustar ⏳
+
+Começa junto com a 1.2 e acompanha todas as versões.
+
+- **Eventos** gravados no banco: abriu o app, cumpriu a meta, coletou a expedição, abriu o baú,
+  recebeu e abriu lembrete, quebrou e recuperou a sequência, gastou PH.
+- **Painel de retenção**: D1, D7 e D30 por semana de cadastro; % que cumpre a meta; sequência
+  média; quantas coletas de expedição por dia.
+- **Calibrar os números** de `personagem.md` (curva dos atributos, rendimento da expedição,
+  preços da loja) com esses dados.
+- **Modo desafio** opcional (perda de vida estilo Habitica) se os dados mostrarem público para isso.
+
+---
+
+## 💤 Fora do escopo por enquanto
+
+- **Itens de outra discussão de arquitetura**: suporte a várias empresas, usuários
+  organizacionais com permissões e isolamento de dados, histórico de escalas e versões,
+  simulação e comparação de cenários. Vieram de outro projeto e não têm uso no Daily Level Up
+  hoje. A base técnica (PostgreSQL, PostgREST, Caddy, JWT, RPCs, front em JavaScript puro) segue
+  a mesma.
+- Uma versão para empresas (equipes usando o app como programa de bem-estar) pode ser
+  reavaliada depois da 2.0, se houver demanda.
 - App nativo nas lojas (o PWA cobre instalação e notificação).
 - Integrações com agenda, Notion ou Todoist.
 - Planos pagos.
