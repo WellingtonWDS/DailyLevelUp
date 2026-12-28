@@ -59,7 +59,7 @@ export const TOOLS = [
             const pending = tasks.filter((t) => t.status === "PENDING");
             return ok({
                 hoje: today,
-                nivel: d.current_level, xp: d.current_xp, xp_para_o_proximo_nivel: d.xp_to_next_level, pontos: d.available_points,
+                nivel: d.current_level, titulo: d.title_name, xp: d.current_xp, xp_para_o_proximo_nivel: d.xp_remaining, pontos: d.total_points,
                 sequencia_dias: s.current_streak ?? 0, recorde_dias: s.longest_streak ?? 0, escudos: s.available_shields ?? 0,
                 atrasadas: pending.filter((t) => t.is_overdue).map(slimTask),
                 vencem_hoje: pending.filter((t) => !t.is_overdue && String(t.due_date).slice(0, 10) === today).map(slimTask),

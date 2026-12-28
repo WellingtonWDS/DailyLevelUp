@@ -27,7 +27,7 @@ const tasks = [
 ];
 const handlers = {
     connector_resolve: ({ p_key }, claims) => (claims.purpose === "connector" && p_key === KEY ? [{ user_id: 7 }] : []),
-    dashboard: () => [{ current_level: 13, current_xp: 900, xp_to_next_level: 1200, available_points: 80 }],
+    dashboard: () => [{ current_level: 13, current_xp: 900, xp_remaining: 300, total_points: 80, title_name: "Aventureiro" }],
     streak_summary: () => [{ current_streak: 4, longest_streak: 9, available_shields: 1 }],
     tasks: () => tasks,
     task_attributes: () => [{ task_id: 1, attribute: "INTELLECT" }],
@@ -107,6 +107,8 @@ test("resumo do dia separa o que vence hoje e o atrasado", async () => {
     const client = await connect();
     const { data } = await call(client, "resumo_do_dia");
     assert.equal(data.nivel, 13);
+    assert.equal(data.pontos, 80);
+    assert.equal(data.xp_para_o_proximo_nivel, 300);
     assert.equal(data.sequencia_dias, 4);
     assert.deepEqual(data.vencem_hoje.map((t) => [t.tarefa_id, t.area]), [[1, "intelecto"]]);
     assert.deepEqual(data.atrasadas.map((t) => t.tarefa_id), [2]);

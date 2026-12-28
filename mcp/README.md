@@ -38,22 +38,50 @@ Editar e excluir ficaram de fora de propósito: o app continua sendo o lugar par
 
 ## Subir na VPS
 
+Na VPS de hoje, o proxy é o Caddy, rodando em contêiner. Por isso o conector entra na mesma rede
+Docker do PostgREST e do Caddy e não publica porta nenhuma.
+
 1. Rode a migração `004_conector_claude.sql` (os 3 comandos de sempre, em `docs/n8n.md`).
-2. Gere a imagem direto do GitHub e suba o contêiner, só na porta local:
+2. Guarde as variáveis num arquivo que só o root lê, por exemplo `/opt/dlu-mcp/.env`:
+   `DLU_API_URL=http://postgrest:3000` (a rede interna, sem passar pela internet) e
+   `DLU_JWT_SECRET=` com o mesmo segredo do contêiner do PostgREST. Copie direto do contêiner,
+   sem colar na tela nem deixar no histórico do shell.
+3. Gere a imagem direto do GitHub e suba o contêiner na rede do PostgREST:
 
 ```bash
 docker build -t dlu-mcp https://github.com/WellingtonWDS/DailyLevelUp.git#master:mcp
 ```
 
 ```bash
-docker run -d --name dlu-mcp --restart unless-stopped -p 127.0.0.1:3333:3333 -e DLU_API_URL=https://api.fintria.com.br -e DLU_JWT_SECRET='COLE_O_SEGREDO_AQUI' dlu-mcp
+docker run -d --name dlu-mcp --restart unless-stopped --network REDE_DO_POSTGREST --env-file /opt/dlu-mcp/.env dlu-mcp
 ```
 
-3. No proxy reverso que atende `api.fintria.com.br`, mande o caminho `/mcp` para
-   `http://127.0.0.1:3333/mcp`. Precisa ser HTTPS na porta 443: o Claude não aceita outra porta.
-4. Teste: `curl https://api.fintria.com.br/mcp -X POST` deve responder **401** (sem chave).
+4. No Caddyfile, antes da rota geral do DLU (guarde uma cópia do arquivo antes):
 
-Para atualizar: rode o `docker build` de novo, depois `docker rm -f dlu-mcp` e o `docker run`.
+```
+handle /mcp {
+    reverse_proxy dlu-mcp:3333
+}
+```
+
+   Depois recarregue o Caddy. Precisa ser HTTPS na porta 443: o Claude não aceita outra porta.
+5. Teste: `curl https://api.fintria.com.br/mcp -X POST` deve responder **401** (sem chave). Uma
+   chave inventada no formato certo também dá 401, sem erro no log: isso mostra que o segredo e
+   a migração 004 estão certos.
+
+**Para atualizar** depois de uma mudança no conector:
+
+```bash
+docker build -t dlu-mcp https://github.com/WellingtonWDS/DailyLevelUp.git#master:mcp
+```
+
+```bash
+docker rm -f dlu-mcp
+```
+
+```bash
+docker run -d --name dlu-mcp --restart unless-stopped --network REDE_DO_POSTGREST --env-file /opt/dlu-mcp/.env dlu-mcp
+```
 
 Se o conector ficar em outro endereço, troque `MCP_URL` em `assets/js/config.js` (é o que o
 Perfil mostra para a pessoa copiar).
