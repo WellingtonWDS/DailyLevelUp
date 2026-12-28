@@ -121,17 +121,24 @@ O que faz a pessoa abrir o app amanhã. Banco na migração `005_laco_diario.sql
   e-mail pelo n8n e aviso noturno se a sequência estiver em risco.
 - Testes: 10 no banco e 5 no navegador.
 
-## Versão 1.3 — Árvore de habilidades ⏳
+## Versão 1.3 — Árvore de habilidades 🔜
 
-- **Pontos de habilidade**: 1 por nível geral, 1 a cada 5 níveis de atributo, marcos de
-  sequência e algumas conquistas.
-- **Árvore com 5 ramos** (um por atributo), 3 camadas cada; a camada seguinte exige nível
-  naquele atributo, então só se aprofunda quem treina o hábito.
-- **Bônus permanentes e pequenos** (no máximo +10% por nó, somando): XP extra no atributo,
-  escudo extra, expedição com teto maior, recuperação de sequência mais barata.
-- **Refazer a árvore** pagando ouro.
-- **Marcos de sequência** (7, 30, 100, 365 dias) com PH, conquista e efeito no personagem.
-- **Recuperar sequência** até 24 h depois de quebrar, uma vez por mês, pagando ouro.
+Banco na migração `006_arvore_habilidades.sql`; tela "Habilidades" aberta pelo cartão do
+personagem na tela Hoje.
+
+- **Pontos de habilidade** ✅ 1 por nível geral (contas antigas contam o nível atual), 1 a cada
+  5 níveis de atributo e 1 por marco de sequência. ⏳ PH por conquistas.
+- **Árvore com 5 ramos** ✅ 3 camadas cada; a camada seguinte exige a anterior e nível 5 e 15
+  naquele atributo. Os nós que dependem de mecânica que ainda não existe (trocar missão, XP do
+  baú, bônus de time) aparecem travados, com o aviso de quando chegam.
+- **Bônus** ✅ valem para o XP dos atributos, a expedição e os escudos; o XP geral e o nível
+  continuam só pelo peso das tarefas.
+- **Refazer a árvore** ✅ por 300 de ouro.
+- **Marcos de sequência** ✅ 7, 30, 100 e 365 dias dão 1 PH (pelo recorde) e um contorno no
+  retrato da tela Hoje enquanto a sequência atual passa do marco. ⏳ Conquista de cada marco.
+- **Recuperar sequência** ✅ só no dia seguinte à quebra, 1 vez por mês, por 300 de ouro
+  (210 com o ramo Espírito).
+- Testes: 9 no banco e 3 no navegador.
 
 ## Versão 1.4 — Loja, equipamentos e conquistas ⏳
 

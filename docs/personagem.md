@@ -155,7 +155,7 @@ momento, para o "antes × hoje" mostrar o personagem exatamente como ele era.
 
 **Como ganhar pontos de habilidade (PH)**:
 
-- 1 PH a cada nível geral.
+- 1 PH a cada nível geral (contas que já existiam contam o nível que tinham na 1.3).
 - 1 PH a cada 5 níveis de um atributo.
 - 1 PH nos marcos de sequência (7, 30, 100, 365).
 - Algumas conquistas dão 1 PH.
@@ -174,7 +174,11 @@ verdade, e é impossível montar a árvore toda treinando uma coisa só.
 
 - Bônus **permanentes** e **pequenos**: nenhum nó passa de +10%, e bônus do mesmo tipo
   somam, não multiplicam. Isso evita que o jogo fique fácil demais no nível 50.
-- **Refazer a árvore** devolve todos os PH e custa ouro (barato na primeira vez).
+- Os bônus de XP valem para o **XP do atributo**; o XP geral e o nível continuam só pelo peso
+  das tarefas. Os nós de Intelecto 2 e 3 e Carisma 3 ficam travados até existir a mecânica
+  (trocar missão, baú com XP, Times).
+- **Refazer a árvore** devolve todos os PH e custa 300 de ouro. **Recuperar a sequência** custa
+  300 de ouro (210 com Espírito 2), só no dia seguinte à quebra e 1 vez por mês.
 
 ## 5. Expedição (recompensa enquanto a pessoa está fora)
 

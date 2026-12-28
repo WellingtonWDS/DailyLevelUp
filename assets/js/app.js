@@ -25,6 +25,10 @@ import {
 } from "./pages/today.js";
 
 import {
+    initSkillsPage
+} from "./pages/skills.js";
+
+import {
     initTasksPage
 } from "./pages/tasks.js";
 
@@ -105,6 +109,24 @@ function registerApplicationRoutes() {
             render: async (container) => {
 
                 await initTodayPage(
+                    container
+                );
+
+            }
+        }
+    );
+
+    registerRoute(
+        "skills",
+        {
+            title: "Habilidades",
+
+            subtitle:
+                "Gaste seus pontos de habilidade nos 5 ramos",
+
+            render: async (container) => {
+
+                await initSkillsPage(
                     container
                 );
 

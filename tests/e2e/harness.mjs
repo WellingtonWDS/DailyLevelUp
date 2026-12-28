@@ -41,6 +41,8 @@ export function newState() {
         taskAttributes: {},
         connectorKeys: [],
         day: DAY(),
+        skills: SKILLS(),
+        recovery: { available: false, reason: "Não há sequência quebrada ontem para recuperar.", missed_date: null, lost_streak: 0, cost: 300, gold: 40 },
         nextId: 100,
         calls: [],
         fail: new Set(),   // nomes de RPC que devem responder erro 500
@@ -62,6 +64,18 @@ export const DAY = () => ({
     chest: { available: false, opened: null },
     expedition: { gold_ready: 25, hours: 5.5, cap_hours: 12, gold_per_hour: 5.3, multiplier: 1, reason: "Meta cumprida ontem" },
     gold: 40, current_streak: 4
+});
+
+const NODE_TITLES = { 1: "+5% de XP", 2: "Bônus da camada 2", 3: "Bônus da camada 3" };
+export const SKILLS = () => ({
+    points: { from_level: 3, from_attributes: 0, from_milestones: 0, earned: 3, spent: 0, available: 3 },
+    nodes: ["VIGOR", "INTELLECT", "SPIRIT", "CHARISMA", "DISCIPLINE"].flatMap((attribute) => [1, 2, 3].map((tier) => ({
+        key: `${attribute}_${tier}`, attribute, tier, title: NODE_TITLES[tier], min_attribute_level: [1, 5, 15][tier - 1],
+        attribute_level: 1, coming_soon: attribute === "CHARISMA" && tier === 3 ? "Chega com os Times" : null,
+        unlocked: false, can_unlock: tier === 1
+    }))),
+    milestones: [7, 30, 100, 365].map((days) => ({ days, reached: days <= 9 })),
+    reset_cost: 300, gold: 40
 });
 
 export const CHARACTER = () => ({
@@ -136,6 +150,25 @@ function rpcHandlers(state) {
             state.day.gold += 45;
             state.day.chest = { available: false, opened: { chest_date: state.day.today, reward_type: "GOLD", amount: 45 } };
             return [{ reward_type: "GOLD", amount: 45, gold: state.day.gold, available_shields: 1 }];
+        },
+        skill_tree: () => [state.skills],
+        unlock_skill: (p) => {
+            const node = state.skills.nodes.find((n) => n.key === p.p_node_key);
+            node.unlocked = true; node.can_unlock = false;
+            state.skills.points.spent += 1; state.skills.points.available -= 1;
+            if (!state.skills.points.available) state.skills.nodes.forEach((n) => { n.can_unlock = false; });
+            return [{ node_key: node.key, available_points: state.skills.points.available }];
+        },
+        reset_skill_tree: () => {
+            const fresh = SKILLS();
+            fresh.gold = state.skills.gold - 300;
+            state.skills = fresh;
+            return [{ available_points: 3, gold: fresh.gold }];
+        },
+        streak_recovery: () => [state.recovery],
+        recover_streak: () => {
+            state.recovery = { ...state.recovery, available: false, gold: state.recovery.gold - state.recovery.cost };
+            return [{ current_streak: 6, gold: state.recovery.gold }];
         },
         connector_keys: () => state.connectorKeys,
         create_connector_key: (p) => {

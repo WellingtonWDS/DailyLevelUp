@@ -9,6 +9,7 @@
  */
 
 import { getToday, setDailyGoal, openDailyChest, collectExpedition, GOALS } from "../services/today.service.js";
+import { getSkillTree, getStreakRecovery, recoverStreak } from "../services/skills.service.js";
 import { getTasks, completeTask } from "../services/tasks.service.js";
 import { refreshCharacter } from "../character/character.controller.js";
 import { renderCharacter } from "../character/character.ui.js";
@@ -36,7 +37,12 @@ const bar = (value, max, color = "bg-purple-500") => {
     `;
 };
 
-function heroCard(character, day) {
+// Efeito do marco de sequência no retrato (7, 30, 100 e 365 dias).
+const AURAS = [[365, "ring-yellow-400"], [100, "ring-purple-400"], [30, "ring-sky-400"], [7, "ring-orange-400"]];
+
+function heroCard(character, day, skills) {
+
+    const aura = AURAS.find(([days]) => day.current_streak >= days)?.[1];
 
     const rank = RANKS[character?.rank] ?? RANKS.NOVATO;
     const who = character
@@ -46,13 +52,15 @@ function heroCard(character, day) {
 
     return `
         <article class="${CARD} flex items-center gap-4" id="today-hero">
-            ${character ? `<canvas class="h-24 w-24 flex-shrink-0 [image-rendering:pixelated]" aria-hidden="true"></canvas>` : ""}
+            ${character ? `<canvas class="h-24 w-24 flex-shrink-0 rounded-xl [image-rendering:pixelated] ${aura ? `ring-2 ${aura}` : ""}" aria-hidden="true"></canvas>` : ""}
             <div class="min-w-0 flex-1">
                 ${who}
                 <div class="mt-2 flex flex-wrap gap-2 text-xs">
                     <span class="rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-1 text-orange-300">🔥 ${day.current_streak} ${day.current_streak === 1 ? "dia" : "dias"}</span>
                     <span class="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-2 py-1 text-yellow-300" data-today-gold>🪙 ${formatNumber(day.gold ?? 0)} de ouro</span>
                 </div>
+                ${skills ? `<a href="#skills" class="mt-2 inline-block text-xs text-purple-300 hover:underline" data-today-skills>
+                    🌳 Árvore de habilidades${skills.points.available > 0 ? ` · ${skills.points.available} PH livres` : ""}</a>` : ""}
             </div>
         </article>
     `;
@@ -112,6 +120,23 @@ function expeditionCard(e) {
             <p class="mt-2 text-xs text-gray-500">${escapeHtml(e.reason)} (×${String(e.multiplier).replace(".", ",")}).</p>
             <button type="button" data-collect class="${BUTTON} mt-3" ${ready < 1 ? "disabled" : ""}>
                 ${ready < 1 ? "Ainda juntando ouro" : `Coletar ${formatNumber(ready)} de ouro`}
+            </button>
+        </article>
+    `;
+
+}
+
+function recoveryCard(r) {
+
+    if (!r?.available) return "";
+    const enough = r.gold >= r.cost;
+
+    return `
+        <article class="${CARD} border-orange-500/30" id="today-recovery">
+            <h2 class="font-semibold">🔥 Sua sequência de ${r.lost_streak} ${r.lost_streak === 1 ? "dia" : "dias"} quebrou ontem</h2>
+            <p class="mt-2 text-sm text-gray-300">Dá para recuperar só hoje, uma vez por mês, por ${formatNumber(r.cost)} de ouro.</p>
+            <button type="button" data-recover class="${BUTTON} mt-3" ${enough ? "" : "disabled"}>
+                ${enough ? `Recuperar por 🪙 ${formatNumber(r.cost)}` : `Faltam ${formatNumber(r.cost - r.gold)} de ouro`}
             </button>
         </article>
     `;
@@ -191,7 +216,10 @@ async function render() {
 
     if (!root?.isConnected) return;
 
-    const [day, tasks, character] = await Promise.all([getToday(), getTasks(), refreshCharacter()]);
+    const [day, tasks, character, skills, recovery] = await Promise.all([
+        getToday(), getTasks(), refreshCharacter(),
+        getSkillTree().catch(() => null), getStreakRecovery().catch(() => null) // sem a 006, somem
+    ]);
 
     if (day.success && !day.available) {
         await initDashboardPage(root);
@@ -214,7 +242,8 @@ async function render() {
     root.innerHTML = `
         <div class="grid gap-5 lg:grid-cols-2">
             <div class="space-y-5">
-                ${heroCard(character, d)}
+                ${recoveryCard(recovery?.data)}
+                ${heroCard(character, d, skills?.data)}
                 ${goalCard(d)}
                 ${tasksCard(tasks.success ? tasks.data : [], d.today)}
             </div>
@@ -256,6 +285,16 @@ function bindEvents() {
             act(null, async () => {
                 const r = await setDailyGoal(goal.dataset.goal);
                 if (!r.success) showErrorToast(r.data?.message || "Não foi possível mudar a meta.");
+            });
+            return;
+        }
+
+        const recover = event.target.closest("[data-recover]");
+        if (recover) {
+            act(recover, async () => {
+                const r = await recoverStreak();
+                if (!r.success) return showErrorToast(r.data?.message || "Não foi possível recuperar a sequência.");
+                showSuccessToast(`Sua sequência voltou: ${r.data.current_streak} dias.`, "Sequência recuperada");
             });
             return;
         }

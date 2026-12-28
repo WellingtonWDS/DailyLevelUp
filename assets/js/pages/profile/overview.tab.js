@@ -546,11 +546,14 @@ function renderStreakShields(
         return;
     }
 
+    // shortcut: o banco ainda informa teto 3 mesmo com o ramo Vigor (4); o saldo corrige a conta.
+    // Trocar quando api.consistency_calendar devolver game.max_shields.
     const maximum =
         Math.max(
             Number(
                 calendar.max_shields
             ) || 3,
+            Number(calendar.available_shields) || 0,
             1
         );
 
