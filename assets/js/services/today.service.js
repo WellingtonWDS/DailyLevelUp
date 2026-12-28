@@ -37,5 +37,5 @@ export async function collectExpedition() {
 /** Saldo de pontos (moeda das recompensas reais), para mostrar ao lado do ouro. */
 export async function getPoints() {
     const response = await rpc("dashboard");
-    return response.success && Array.isArray(response.data) ? response.data[0]?.available_points ?? null : null;
+    return response.success && Array.isArray(response.data) ? response.data[0]?.total_points ?? null : null;
 }

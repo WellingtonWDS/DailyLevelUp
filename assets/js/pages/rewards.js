@@ -46,6 +46,9 @@ import {
     confirmAction
 } from "../ui/confirm.ui.js";
 
+import { getPoints } from "../services/today.service.js";
+import { formatNumber } from "../shared/format.js";
+
 import {
     showSuccessToast,
     showErrorToast,
@@ -589,6 +592,12 @@ async function loadRewards(elements) {
         response.data;
 
     renderFilteredRewards(elements);
+
+    // O saldo vem dentro de cada recompensa; com o catálogo vazio, busca no painel.
+    if (rewardsCache.length === 0 && elements.pointsDisplay) {
+        const points = await getPoints().catch(() => null);
+        if (points !== null) elements.pointsDisplay.textContent = formatNumber(points);
+    }
 
 }
 

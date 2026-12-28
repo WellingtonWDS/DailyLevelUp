@@ -96,3 +96,15 @@ test("banco sem a migração 005: a página inicial mostra as estatísticas", as
         assert.deepEqual(app.errors, []);
     } finally { await app.close(); }
 });
+
+test("Recompensas com catálogo vazio ainda mostra o saldo de pontos", async () => {
+    const state = newState();
+    state.rewards = [];
+    const app = await openApp(server, state);
+    try {
+        const { page } = app;
+        await page.goto(`${server.url}/dashboard.html#rewards`);
+        await page.locator("#rewards-user-points").getByText(String(state.points)).waitFor();
+        assert.deepEqual(app.errors, []);
+    } finally { await app.close(); }
+});

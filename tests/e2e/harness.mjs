@@ -88,13 +88,13 @@ export const CHARACTER = () => ({
 function rpcHandlers(state) {
     const today = new Date().toISOString().slice(0, 10);
     return {
-        dashboard: () => [{ user_id: 1, username: "ana", current_level: 3, current_xp: 120, xp_to_next_level: 300, available_points: state.points, pending_tasks: state.tasks.filter((t) => t.status === "PENDING").length }],
+        dashboard: () => [{ user_id: 1, username: "ana", current_level: 3, current_xp: 120, xp_to_next_level: 300, total_points: state.points, pending_tasks: state.tasks.filter((t) => t.status === "PENDING").length }],
         streak_summary: () => [{ current_streak: 4, longest_streak: 9, recent_days: [], available_shields: 1, max_shields: 3 }],
         consistency_calendar: () => [{ start_date: "2026-11-01", end_date: today, days: [] }],
         tasks: () => state.tasks,
         recurrent_tasks: () => [],
         achievements: () => [],
-        rewards: () => state.rewards.map((r) => ({ ...r, has_enough_points: state.points >= r.points_cost, can_redeem: state.points >= r.points_cost })),
+        rewards: () => state.rewards.map((r) => ({ ...r, user_points: state.points, has_enough_points: state.points >= r.points_cost, can_redeem: state.points >= r.points_cost })),
         hidden_rewards: () => [],
         create_task: (p) => {
             const task = { task_id: state.nextId++, title: p.p_title, description: p.p_description, status: "PENDING", due_date: p.p_due_date, weight_id: p.p_weight_id, weight_name: "Leve", xp_reward: 10, points_reward: 5, is_recurrent: false, is_overdue: false };
