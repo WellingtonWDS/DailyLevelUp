@@ -618,8 +618,8 @@ function createRecurrentTaskCard(
         <article
             class="
                 rounded-2xl
-                border border-[#2A2A2A]
-                bg-[#1E1E1E]
+                border border-game-edge
+                bg-game-panel
                 p-5
                 transition
                 hover:border-purple-500/30
@@ -744,8 +744,8 @@ function createRecurrentTaskCard(
                             <span
                                 class="
                                     rounded-full
-                                    border border-[#3A3A3A]
-                                    bg-[#252525]
+                                    border border-game-edge2
+                                    bg-game-raise
                                     px-2
                                     py-1
                                     text-xs
@@ -761,8 +761,8 @@ function createRecurrentTaskCard(
                 <span
                     class="
                         rounded-full
-                        border border-[#3A3A3A]
-                        bg-[#252525]
+                        border border-game-edge2
+                        bg-game-raise
                         px-2
                         py-1
                         text-xs
@@ -871,8 +871,8 @@ function createRecurrentTaskCard(
                 class="
                     mt-4
                     rounded-xl
-                    border border-[#2A2A2A]
-                    bg-[#181818]
+                    border border-game-edge
+                    bg-game-deep
                     px-3
                     py-3
                 "
@@ -923,13 +923,13 @@ function createRecurrentTaskCard(
                     data-recurrent-task-id="${recurrentTask.recurrent_task_id}"
                     class="
                         rounded-lg
-                        bg-[#2A2A2A]
+                        bg-game-raise
                         px-3
                         py-2.5
                         text-sm
                         text-gray-300
                         transition
-                        hover:bg-[#363636]
+                        hover:bg-game-high
                     "
                 >
                     <span
@@ -1093,8 +1093,8 @@ function getWeekDayButtonsTemplate() {
                             items-center
                             justify-center
                             rounded-lg
-                            border border-[#3A3A3A]
-                            bg-[#2A2A2A]
+                            border border-game-edge2
+                            bg-game-raise
                             px-2
                             text-xs
                             text-gray-400
@@ -1158,8 +1158,8 @@ export function getRecurrentTaskModalTemplate() {
                     max-w-2xl
                     overflow-y-auto
                     rounded-t-2xl
-                    border border-[#2A2A2A]
-                    bg-[#1E1E1E]
+                    border border-game-edge
+                    bg-game-panel
                     p-5
                     sm:rounded-2xl
                     sm:p-6
@@ -1198,10 +1198,10 @@ export function getRecurrentTaskModalTemplate() {
                             items-center
                             justify-center
                             rounded-full
-                            bg-[#2A2A2A]
+                            bg-game-raise
                             text-gray-400
                             transition
-                            hover:bg-[#363636]
+                            hover:bg-game-high
                             hover:text-white
                         "
                         aria-label="Fechar modal"
@@ -1262,8 +1262,8 @@ export function getRecurrentTaskModalTemplate() {
                             class="
                                 w-full
                                 rounded-lg
-                                border border-[#3A3A3A]
-                                bg-[#2A2A2A]
+                                border border-game-edge2
+                                bg-game-raise
                                 px-3
                                 py-2.5
                                 text-sm
@@ -1295,8 +1295,8 @@ export function getRecurrentTaskModalTemplate() {
                                 w-full
                                 resize-none
                                 rounded-lg
-                                border border-[#3A3A3A]
-                                bg-[#2A2A2A]
+                                border border-game-edge2
+                                bg-game-raise
                                 px-3
                                 py-2.5
                                 text-sm
@@ -1336,8 +1336,8 @@ export function getRecurrentTaskModalTemplate() {
                                 class="
                                     w-full
                                     rounded-lg
-                                    border border-[#3A3A3A]
-                                    bg-[#2A2A2A]
+                                    border border-game-edge2
+                                    bg-game-raise
                                     px-3
                                     py-2.5
                                     text-sm
@@ -1385,8 +1385,8 @@ export function getRecurrentTaskModalTemplate() {
                                 class="
                                     w-full
                                     rounded-lg
-                                    border border-[#3A3A3A]
-                                    bg-[#2A2A2A]
+                                    border border-game-edge2
+                                    bg-game-raise
                                     px-3
                                     py-2.5
                                     text-sm
@@ -1442,8 +1442,8 @@ export function getRecurrentTaskModalTemplate() {
                                 class="
                                     w-24
                                     rounded-lg
-                                    border border-[#3A3A3A]
-                                    bg-[#2A2A2A]
+                                    border border-game-edge2
+                                    bg-game-raise
                                     px-3
                                     py-2.5
                                     text-sm
@@ -1504,8 +1504,8 @@ export function getRecurrentTaskModalTemplate() {
                             class="
                                 w-full
                                 rounded-lg
-                                border border-[#3A3A3A]
-                                bg-[#2A2A2A]
+                                border border-game-edge2
+                                bg-game-raise
                                 px-3
                                 py-2.5
                                 text-sm
@@ -1546,8 +1546,8 @@ export function getRecurrentTaskModalTemplate() {
                                 class="
                                     w-full
                                     rounded-lg
-                                    border border-[#3A3A3A]
-                                    bg-[#2A2A2A]
+                                    border border-game-edge2
+                                    bg-game-raise
                                     px-3
                                     py-2.5
                                     text-sm
@@ -1580,8 +1580,8 @@ export function getRecurrentTaskModalTemplate() {
                                 class="
                                     w-full
                                     rounded-lg
-                                    border border-[#3A3A3A]
-                                    bg-[#2A2A2A]
+                                    border border-game-edge2
+                                    bg-game-raise
                                     px-3
                                     py-2.5
                                     text-sm
@@ -1622,8 +1622,8 @@ export function getRecurrentTaskModalTemplate() {
                                 class="
                                     w-full
                                     rounded-lg
-                                    border border-[#3A3A3A]
-                                    bg-[#2A2A2A]
+                                    border border-game-edge2
+                                    bg-game-raise
                                     px-3
                                     py-2.5
                                     text-sm
@@ -1652,8 +1652,8 @@ export function getRecurrentTaskModalTemplate() {
                                 class="
                                     w-full
                                     rounded-lg
-                                    border border-[#3A3A3A]
-                                    bg-[#2A2A2A]
+                                    border border-game-edge2
+                                    bg-game-raise
                                     px-3
                                     py-2.5
                                     text-sm
@@ -1680,13 +1680,13 @@ export function getRecurrentTaskModalTemplate() {
                             class="
                                 flex-1
                                 rounded-lg
-                                bg-[#2A2A2A]
+                                bg-game-raise
                                 px-4
                                 py-2.5
                                 text-sm
                                 text-gray-300
                                 transition
-                                hover:bg-[#363636]
+                                hover:bg-game-high
                             "
                         >
                             Cancelar

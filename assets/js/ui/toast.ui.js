@@ -17,7 +17,7 @@ const TOAST_TYPES = {
         icon: "checkCircle",
         title: "Sucesso",
         container:
-            "border-green-500/30 bg-[#1E1E1E]/95",
+            "border-green-500/30 bg-game-panel/95",
         titleColor:
             "text-green-400",
         iconColor:
@@ -28,7 +28,7 @@ const TOAST_TYPES = {
         icon: "close",
         title: "Erro",
         container:
-            "border-red-500/30 bg-[#1E1E1E]/95",
+            "border-red-500/30 bg-game-panel/95",
         titleColor:
             "text-red-400",
         iconColor:
@@ -39,7 +39,7 @@ const TOAST_TYPES = {
         icon: "alertTriangle",
         title: "Atenção",
         container:
-            "border-yellow-500/30 bg-[#1E1E1E]/95",
+            "border-yellow-500/30 bg-game-panel/95",
         titleColor:
             "text-yellow-400",
         iconColor:
@@ -50,7 +50,7 @@ const TOAST_TYPES = {
         icon: "info",
         title: "Informação",
         container:
-            "border-blue-500/30 bg-[#1E1E1E]/95",
+            "border-blue-500/30 bg-game-panel/95",
         titleColor:
             "text-blue-400",
         iconColor:
@@ -61,7 +61,7 @@ const TOAST_TYPES = {
         icon: "trophy",
         title: "Novo nível",
         container:
-            "border-purple-500/30 bg-[#1E1E1E]/95",
+            "border-purple-500/30 bg-game-panel/95",
         titleColor:
             "text-purple-400",
         iconColor:
@@ -72,7 +72,7 @@ const TOAST_TYPES = {
         icon: "star",
         title: "Conquista desbloqueada",
         container:
-            "border-yellow-500/30 bg-[#1E1E1E]/95",
+            "border-yellow-500/30 bg-game-panel/95",
         titleColor:
             "text-yellow-300",
         iconColor:

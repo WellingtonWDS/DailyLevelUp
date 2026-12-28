@@ -17,11 +17,13 @@ import { RANKS } from "../character/parts.js";
 import { attributeBadge } from "../ui/attribute.ui.js";
 import { confirmAction } from "../ui/confirm.ui.js";
 import { showCompletionFeedback } from "../ui/completion.ui.js";
+import { celebrateGold, sfx, burst } from "../ui/juice.ui.js";
+import { PROGRESS_EVENT } from "../ui/hud.ui.js";
 import { showErrorToast, showSuccessToast } from "../ui/toast.ui.js";
 import { escapeHtml, formatNumber, formatDateTime } from "../shared/format.js";
 import { initDashboardPage } from "./dashboard.js";
 
-const CARD = "rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-5";
+const CARD = "rounded-2xl border border-game-edge bg-game-panel p-5";
 const BUTTON = "rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold transition hover:bg-purple-500 disabled:opacity-50";
 
 let root = null;
@@ -30,7 +32,7 @@ let events = null;
 const bar = (value, max, color = "bg-purple-500") => {
     const percent = Math.min(100, Math.round((Number(value) / Math.max(1, Number(max))) * 100));
     return `
-        <div class="h-2 overflow-hidden rounded-full bg-[#2A2A2A]" role="progressbar"
+        <div class="h-2 overflow-hidden rounded-full bg-game-raise" role="progressbar"
              aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.min(value, max)}">
             <div class="h-full rounded-full ${color}" style="width:${percent}%"></div>
         </div>
@@ -76,7 +78,7 @@ function goalCard(day) {
         <button type="button" data-goal="${g.key}" aria-pressed="${g.key === day.goal}"
                 class="rounded-lg border px-3 py-1.5 text-xs transition ${g.key === day.goal
                     ? "border-purple-500 bg-purple-500/10 text-purple-200"
-                    : "border-[#3A3A3A] text-gray-400 hover:border-purple-500/50"}"
+                    : "border-game-edge2 text-gray-400 hover:border-purple-500/50"}"
                 title="${g.xp} XP · ${g.hint}">
             ${g.label} · ${g.xp} XP
         </button>
@@ -173,7 +175,7 @@ function missionsCard(day) {
                 <span class="text-xs text-gray-500">pagam ouro · renovam à meia-noite</span>
             </div>
             <ul class="mt-4 space-y-4">${missions}</ul>
-            <div class="mt-4 border-t border-[#2A2A2A] pt-4">${chest}</div>
+            <div class="mt-4 border-t border-game-edge pt-4">${chest}</div>
         </article>
     `;
 
@@ -186,7 +188,7 @@ function tasksCard(tasks, today) {
         .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
 
     const items = list.map((t) => `
-        <li class="flex items-center justify-between gap-3 rounded-xl border border-[#2A2A2A] px-3 py-2" data-today-task="${t.task_id}">
+        <li class="flex items-center justify-between gap-3 rounded-xl border border-game-edge px-3 py-2" data-today-task="${t.task_id}">
             <span class="min-w-0">
                 <span class="block truncate text-sm text-gray-200">${escapeHtml(t.title)}</span>
                 <span class="mt-1 flex flex-wrap items-center gap-2 text-[11px] ${t.is_overdue ? "text-red-300" : "text-gray-500"}">
@@ -289,6 +291,7 @@ function bindEvents() {
             act(null, async () => {
                 const r = await setDailyGoal(goal.dataset.goal);
                 if (!r.success) showErrorToast(r.data?.message || "Não foi possível mudar a meta.");
+                else window.dispatchEvent(new Event(PROGRESS_EVENT));
             });
             return;
         }
@@ -299,6 +302,9 @@ function bindEvents() {
                 const r = await recoverStreak();
                 if (!r.success) return showErrorToast(r.data?.message || "Não foi possível recuperar a sequência.");
                 showSuccessToast(`Sua sequência voltou: ${r.data.current_streak} dias.`, "Sequência recuperada");
+                burst(["#fb923c", "#facc15", "#ef4444"], 50);
+                sfx("level");
+                window.dispatchEvent(new Event(PROGRESS_EVENT));
             });
             return;
         }
@@ -309,6 +315,8 @@ function bindEvents() {
                 const r = await collectExpedition();
                 if (!r.success) return showErrorToast(r.data?.message || "Não foi possível coletar.");
                 showSuccessToast(`O personagem voltou com ${r.data.gold_collected} de ouro.`, "Expedição");
+                celebrateGold(r.data.gold_collected);
+                window.dispatchEvent(new Event(PROGRESS_EVENT));
             });
             return;
         }
@@ -321,6 +329,9 @@ function bindEvents() {
                 showSuccessToast(r.data.reward_type === "SHIELD"
                     ? "Você ganhou 1 escudo de sequência."
                     : `Você ganhou ${r.data.amount} de ouro.`, "Baú do dia");
+                if (r.data.reward_type === "SHIELD") { burst(["#38bdf8", "#facc15", "#ffffff"], 60); sfx("chest"); }
+                else celebrateGold(r.data.amount, true);
+                window.dispatchEvent(new Event(PROGRESS_EVENT));
             });
             return;
         }

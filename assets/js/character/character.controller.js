@@ -40,7 +40,7 @@ function renderHeaderBust(character) {
         link = document.createElement("a");
         link.id = "character-bust";
         link.href = "#profile";
-        link.className = "flex items-center gap-2 rounded-xl border border-[#2A2A2A] bg-[#1E1E1E] py-1 pl-1 pr-3 transition hover:border-purple-500/50";
+        link.className = "flex items-center gap-2 rounded-xl border border-game-edge bg-game-panel py-1 pl-1 pr-3 transition hover:border-purple-500/50";
         slot.append(link);
     }
 
@@ -77,7 +77,7 @@ function choiceGroup(group, label, selected) {
     const options = APPEARANCE_OPTIONS[group].map((o) => {
         const swatch = o.ramp ? `<span class="h-4 w-4 rounded-full border border-black/40" style="background:${o.ramp[1]}"></span>` : "";
         return `
-            <label class="relative flex cursor-pointer items-center gap-2 rounded-lg border border-[#3A3A3A] bg-[#252525] px-3 py-2 text-xs transition
+            <label class="relative flex cursor-pointer items-center gap-2 rounded-lg border border-game-edge2 bg-game-raise px-3 py-2 text-xs transition
                           has-[:checked]:border-purple-500 has-[:checked]:bg-purple-500/10">
                 <input type="radio" name="character-${group}" value="${o.key}" class="sr-only" ${o.key === selected ? "checked" : ""}>
                 ${swatch}<span>${o.label}</span>
@@ -100,7 +100,7 @@ function creationTemplate(character) {
     const editing = Boolean(character);
 
     const focus = ATTRIBUTES.map((a) => `
-        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-[#3A3A3A] bg-[#252525] p-3 transition
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-game-edge2 bg-game-raise p-3 transition
                       has-[:checked]:border-purple-500 has-[:checked]:bg-purple-500/10">
             <input type="checkbox" name="character-focus" value="${a.key}" class="mt-1 accent-purple-500" ${character?.focus?.includes(a.key) ? "checked" : ""}>
             <span>
@@ -113,7 +113,7 @@ function creationTemplate(character) {
     return `
         <div id="${MODAL_ID}" class="fixed inset-0 z-[140] flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
              role="dialog" aria-modal="true" aria-labelledby="character-creation-title">
-            <form class="max-h-[100dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-5 sm:max-h-[92vh] sm:rounded-2xl sm:p-6"
+            <form class="max-h-[100dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-game-edge bg-game-panel p-5 sm:max-h-[92vh] sm:rounded-2xl sm:p-6"
                   novalidate>
 
                 <h2 id="character-creation-title" class="text-lg font-bold">${editing ? "Editar personagem" : "Crie o seu personagem"}</h2>
@@ -134,7 +134,7 @@ function creationTemplate(character) {
                         <div>
                             <label for="character-name" class="mb-1 block text-xs text-gray-400">Nome do personagem</label>
                             <input id="character-name" maxlength="20" autocomplete="off" required value="${escapeHtml(character?.name ?? "")}"
-                                   class="w-full rounded-lg border border-[#3A3A3A] bg-[#2A2A2A] px-3 py-2.5 text-sm text-white focus:border-purple-500 focus:outline-none">
+                                   class="w-full rounded-lg border border-game-edge2 bg-game-raise px-3 py-2.5 text-sm text-white focus:border-purple-500 focus:outline-none">
                         </div>
                         ${choiceGroup("skin", "Pele", look.skin)}
                         ${choiceGroup("hair", "Cabelo", look.hair)}
@@ -158,7 +158,7 @@ function creationTemplate(character) {
                     <p class="mb-3 text-xs text-gray-500">Quanto XP por dia faz o dia contar na sequência. Dá para mudar na tela Hoje.</p>
                     <div class="grid gap-2 sm:grid-cols-3">
                         ${GOALS.map((g) => `
-                        <label class="relative cursor-pointer rounded-xl border border-[#3A3A3A] bg-[#252525] p-3 transition
+                        <label class="relative cursor-pointer rounded-xl border border-game-edge2 bg-game-raise p-3 transition
                                       has-[:checked]:border-purple-500 has-[:checked]:bg-purple-500/10">
                             <input type="radio" name="character-goal" value="${g.key}" class="sr-only" ${g.key === "LEVE" ? "checked" : ""}>
                             <span class="block text-sm font-medium">${g.label} · ${g.xp} XP</span>
@@ -171,7 +171,7 @@ function creationTemplate(character) {
 
                 <div class="mt-5 flex gap-2">
                     ${editing ? `<button type="button" data-character-cancel
-                        class="rounded-xl border border-[#3A3A3A] px-4 py-3 text-sm text-gray-300 transition hover:bg-[#2A2A2A]">Cancelar</button>` : ""}
+                        class="rounded-xl border border-game-edge2 px-4 py-3 text-sm text-gray-300 transition hover:bg-game-raise">Cancelar</button>` : ""}
                     <button type="submit" id="character-creation-submit"
                             class="flex-1 rounded-xl bg-purple-600 px-4 py-3 text-sm font-semibold transition hover:bg-purple-500 disabled:opacity-60">
                         ${editing ? "Salvar" : "Começar a jornada"}

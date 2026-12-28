@@ -17,8 +17,9 @@ import { renderCharacter } from "../character/character.ui.js";
 import { confirmAction } from "../ui/confirm.ui.js";
 import { showErrorToast, showSuccessToast } from "../ui/toast.ui.js";
 import { escapeHtml, formatNumber } from "../shared/format.js";
+import { burst, sfx } from "../ui/juice.ui.js";
 
-const CARD = "rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-5";
+const CARD = "rounded-2xl border border-game-edge bg-game-panel p-5";
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
 const BASE_VIEW = { x: -720, y: -700, w: 1440, h: 1400 };
 const MIN_W = BASE_VIEW.w / 4;  // zoom máximo: 4×
@@ -236,7 +237,7 @@ function paint() {
                             e ${points.from_milestones} pelos marcos de sequência · ${points.spent} de ${nodes.length} nós
                         </p>
                     </div>
-                    <button type="button" data-reset class="rounded-lg border border-[#3A3A3A] px-3 py-1.5 text-xs text-gray-300 transition hover:border-purple-500/50 disabled:opacity-50"
+                    <button type="button" data-reset class="rounded-lg border border-game-edge2 px-3 py-1.5 text-xs text-gray-300 transition hover:border-purple-500/50 disabled:opacity-50"
                             ${points.spent === 0 ? "disabled" : ""}>
                         Refazer a árvore · 🪙 ${formatNumber(resetCost)}
                     </button>
@@ -245,7 +246,7 @@ function paint() {
                     ${milestones.map((m) => `
                         <span class="rounded-full border px-2 py-1 ${m.reached
                             ? "border-orange-500/30 bg-orange-500/10 text-orange-300"
-                            : "border-[#3A3A3A] text-gray-500"}">🔥 ${m.days} dias ${m.reached ? "· +1 PH" : ""}</span>
+                            : "border-game-edge2 text-gray-500"}">🔥 ${m.days} dias ${m.reached ? "· +1 PH" : ""}</span>
                     `).join("")}
                 </div>
                 <p class="mt-3 text-xs text-gray-500">Você tem 🪙 ${formatNumber(gold ?? 0)} de ouro. Os bônus valem para o XP dos atributos; o nível geral continua só pelas tarefas.</p>
@@ -255,11 +256,11 @@ function paint() {
                 <article class="${CARD} relative overflow-hidden bg-[radial-gradient(circle_at_center,#1f1630_0%,#141414_70%)] p-0" id="skills-tree">
                     ${treeSvg(nodes)}
                     <div class="absolute right-3 top-3 flex flex-col gap-1" aria-label="Zoom da árvore">
-                        <button type="button" data-zoom="in" aria-label="Aproximar" class="h-8 w-8 rounded-lg border border-[#3A3A3A] bg-[#1E1E1E]/90 text-lg leading-none hover:border-purple-500/50">+</button>
-                        <button type="button" data-zoom="out" aria-label="Afastar" class="h-8 w-8 rounded-lg border border-[#3A3A3A] bg-[#1E1E1E]/90 text-lg leading-none hover:border-purple-500/50">−</button>
-                        <button type="button" data-zoom="reset" aria-label="Ver a árvore inteira" class="h-8 w-8 rounded-lg border border-[#3A3A3A] bg-[#1E1E1E]/90 text-xs hover:border-purple-500/50">⤢</button>
+                        <button type="button" data-zoom="in" aria-label="Aproximar" class="h-8 w-8 rounded-lg border border-game-edge2 bg-game-panel/90 text-lg leading-none hover:border-purple-500/50">+</button>
+                        <button type="button" data-zoom="out" aria-label="Afastar" class="h-8 w-8 rounded-lg border border-game-edge2 bg-game-panel/90 text-lg leading-none hover:border-purple-500/50">−</button>
+                        <button type="button" data-zoom="reset" aria-label="Ver a árvore inteira" class="h-8 w-8 rounded-lg border border-game-edge2 bg-game-panel/90 text-xs hover:border-purple-500/50">⤢</button>
                     </div>
-                    <div data-tooltip role="tooltip" class="pointer-events-none absolute z-10 hidden w-64 rounded-xl border border-[#3A3A3A] bg-[#111]/95 p-3 shadow-xl"></div>
+                    <div data-tooltip role="tooltip" class="pointer-events-none absolute z-10 hidden w-64 rounded-xl border border-game-edge2 bg-game-deep/95 p-3 shadow-xl"></div>
                     <p class="pointer-events-none absolute bottom-2 left-0 right-0 text-center text-[11px] text-gray-500">
                         Roda do mouse ou pinça para zoom · arraste para mover
                     </p>
@@ -453,6 +454,10 @@ function bindEvents() {
                 const r = await unlockSkill(unlock.dataset.unlock);
                 if (!r.success) return showErrorToast(r.data?.message || "Não foi possível desbloquear.");
                 showSuccessToast("Habilidade desbloqueada.", "Árvore de habilidades");
+                const node = tree.nodes.find((n) => n.key === unlock.dataset.unlock);
+                const color = ATTRIBUTES.find((x) => x.key === node?.attribute)?.color;
+                burst([color ?? "#c084fc", "#facc15", "#ffffff"], node?.notable ? 70 : 35);
+                sfx(node?.notable ? "chest" : "combo");
             });
             return;
         }

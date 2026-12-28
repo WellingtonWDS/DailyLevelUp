@@ -39,8 +39,8 @@ function ensureConfirmModal() {
                 id="confirm-modal-panel"
                 class="w-full max-w-sm
                        rounded-2xl
-                       border border-[#2A2A2A]
-                       bg-[#1E1E1E]
+                       border border-game-edge
+                       bg-game-panel
                        p-6
                        shadow-2xl"
             >
@@ -83,12 +83,12 @@ function ensureConfirmModal() {
                         type="button"
                         id="confirm-modal-cancel"
                         class="flex-1 rounded-lg
-                               bg-[#2A2A2A]
+                               bg-game-raise
                                px-4 py-2.5
                                text-sm font-medium
                                text-gray-300
                                transition
-                               hover:bg-[#363636]"
+                               hover:bg-game-high"
                     >
                         Cancelar
                     </button>

@@ -60,8 +60,8 @@ function getProfilePageTemplate() {
                     overflow-x-auto
                     rounded-xl
                     border
-                    border-[#2A2A2A]
-                    bg-[#1E1E1E]
+                    border-game-edge
+                    bg-game-panel
                     p-1
                 "
                 role="tablist"
@@ -210,7 +210,7 @@ function updateProfileTabs(
             );
 
             button.classList.toggle(
-                "hover:bg-[#2A2A2A]",
+                "hover:bg-game-raise",
                 !isActive
             );
 

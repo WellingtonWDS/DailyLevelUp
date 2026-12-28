@@ -43,8 +43,8 @@ function ensureActionSheet() {
             class="
                 w-full
                 rounded-t-3xl
-                bg-[#1E1E1E]
-                border-t border-[#2A2A2A]
+                bg-game-panel
+                border-t border-game-edge
                 shadow-2xl
 
                 translate-y-full
@@ -66,7 +66,7 @@ function ensureActionSheet() {
                         h-1.5
                         w-12
                         rounded-full
-                        bg-[#444]
+                        bg-game-high
                     "
                 ></div>
 
@@ -159,7 +159,7 @@ export function openActionSheet({
                             px-4
                             py-4
 
-                            hover:bg-[#2A2A2A]
+                            hover:bg-game-raise
 
                             transition
                         "
@@ -212,7 +212,7 @@ export function openActionSheet({
 
                 rounded-xl
 
-                bg-[#2A2A2A]
+                bg-game-raise
 
                 py-4
 
@@ -220,7 +220,7 @@ export function openActionSheet({
 
                 font-medium
 
-                hover:bg-[#333]
+                hover:bg-game-high
 
                 transition
             "

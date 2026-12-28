@@ -14,18 +14,18 @@ import { confirmAction } from "./confirm.ui.js";
 import { showErrorToast, showSuccessToast } from "./toast.ui.js";
 import { createConnectorKey, getConnectorKeys, revokeConnectorKey } from "../services/connector.service.js";
 
-const BUTTON = "rounded-lg border border-[#3A3A3A] px-3 py-1.5 text-xs text-gray-300 transition hover:border-purple-500/50";
+const BUTTON = "rounded-lg border border-game-edge2 px-3 py-1.5 text-xs text-gray-300 transition hover:border-purple-500/50";
 
 export function connectorSectionTemplate() {
     return `
-        <article id="connector-section" class="hidden rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-5 sm:p-6">
+        <article id="connector-section" class="hidden rounded-2xl border border-game-edge bg-game-panel p-5 sm:p-6">
             <h3 class="font-semibold text-white">Conectar ao Claude</h3>
             <p class="mt-1 text-sm text-gray-500">
                 Deixe o Claude (e o Claude Duet) ver o seu dia, criar e concluir tarefas por você.
                 Cadastre um conector personalizado no Claude com o endereço abaixo e uma chave daqui.
             </p>
 
-            <div class="mt-4 rounded-xl border border-[#2A2A2A] bg-[#191919] p-3 text-sm">
+            <div class="mt-4 rounded-xl border border-game-edge bg-game-deep p-3 text-sm">
                 <span class="block text-[11px] text-gray-500">Endereço do conector</span>
                 <code class="break-all text-purple-300" data-connector-url>${escapeHtml(CONFIG.MCP_URL)}</code>
                 <span class="mt-2 block text-[11px] text-gray-500">Forma de entrar: API key, enviada como Authorization: Bearer</span>
@@ -34,7 +34,7 @@ export function connectorSectionTemplate() {
             <form class="mt-4 flex flex-col gap-2 sm:flex-row" data-connector-form>
                 <label for="connector-label" class="sr-only">Nome da chave</label>
                 <input id="connector-label" maxlength="40" value="Claude" required
-                       class="flex-1 rounded-lg border border-[#3A3A3A] bg-[#2A2A2A] px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none">
+                       class="flex-1 rounded-lg border border-game-edge2 bg-game-raise px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none">
                 <button type="submit" class="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold transition hover:bg-purple-500 disabled:opacity-60">
                     Gerar chave
                 </button>
@@ -53,7 +53,7 @@ function keyRow(k) {
         ? `<span class="text-red-300">revogada em ${formatDateTime(k.revoked_at)}</span>`
         : `<button type="button" class="${BUTTON}" data-connector-revoke="${k.key_id}">Revogar</button>`;
     return `
-        <li class="flex items-center justify-between gap-3 rounded-xl border border-[#2A2A2A] px-3 py-2 text-sm ${k.revoked_at ? "opacity-60" : ""}"
+        <li class="flex items-center justify-between gap-3 rounded-xl border border-game-edge px-3 py-2 text-sm ${k.revoked_at ? "opacity-60" : ""}"
             data-connector-key="${k.key_id}">
             <span>
                 <span class="block text-gray-200">${escapeHtml(k.label)} <span class="text-gray-500">· termina em ${escapeHtml(k.key_hint)}</span></span>

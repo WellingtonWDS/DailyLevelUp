@@ -40,8 +40,8 @@ const COLOR_CLASSES = {
     ],
 
     gray: [
-        "bg-[#2A2A2A]",
-        "hover:bg-[#3A3A3A]"
+        "bg-game-raise",
+        "hover:bg-game-high"
     ]
 
 };

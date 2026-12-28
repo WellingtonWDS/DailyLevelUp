@@ -272,7 +272,7 @@ function createProgressSection(achievement, rarity) {
 
                 <div
                     class="mt-2 h-2 overflow-hidden
-                           rounded-full bg-[#2A2A2A]"
+                           rounded-full bg-game-raise"
                 >
                     <div
                         class="h-full w-full rounded-full
@@ -291,7 +291,7 @@ function createProgressSection(achievement, rarity) {
         return `
             <div
                 class="mt-4 rounded-lg
-                       border border-[#2F2F2F]
+                       border border-game-edge
                        bg-black/10 px-3 py-2"
             >
                 <p class="text-xs text-gray-500">
@@ -337,7 +337,7 @@ function createProgressSection(achievement, rarity) {
 
             <div
                 class="mt-2 h-2 overflow-hidden
-                       rounded-full bg-[#2A2A2A]"
+                       rounded-full bg-game-raise"
             >
                 <div
                     class="h-full rounded-full
@@ -667,7 +667,7 @@ function createAchievementCard(achievement) {
                     ? `
                         <div
                             class="mt-4 rounded-xl
-                                   border border-[#2F2F2F]
+                                   border border-game-edge
                                    bg-black/10
                                    px-3 py-3"
                         >

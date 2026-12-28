@@ -312,10 +312,10 @@ function createTaskCard(task) {
                         type="button"
                         data-action="edit-task"
                         data-task-id="${task.task_id}"
-                        class="rounded-lg bg-[#2A2A2A]
+                        class="rounded-lg bg-game-raise
                                px-3 py-2 text-xs font-medium
                                text-gray-300 transition
-                               hover:bg-[#343434]"
+                               hover:bg-game-high"
                     >
                         Editar
                     </button>
@@ -339,8 +339,8 @@ function createTaskCard(task) {
     return `
         <article
             class="relative overflow-hidden rounded-xl
-                   border border-[#2A2A2A]
-                   bg-[#1E1E1E] p-4"
+                   border border-game-edge
+                   bg-game-panel p-4"
             data-task-card="${task.task_id}"
         >
 
@@ -948,8 +948,8 @@ export function getNewTaskModalTemplate() {
                 id="new-task-modal-panel"
                 class="w-full max-w-lg
                        rounded-t-2xl sm:rounded-2xl
-                       border border-[#2A2A2A]
-                       bg-[#1E1E1E]
+                       border border-game-edge
+                       bg-game-panel
                        p-5 sm:p-6
                        shadow-2xl"
             >
@@ -980,9 +980,9 @@ export function getNewTaskModalTemplate() {
                         id="new-task-modal-close"
                         class="flex h-9 w-9
                                items-center justify-center
-                               rounded-full bg-[#2A2A2A]
+                               rounded-full bg-game-raise
                                text-gray-400 transition
-                               hover:bg-[#363636]
+                               hover:bg-game-high
                                hover:text-white"
                         aria-label="Fechar modal"
                     >
@@ -1036,8 +1036,8 @@ export function getNewTaskModalTemplate() {
                             placeholder="Ex.: Finalizar relatório mensal"
                             autocomplete="off"
                             class="w-full rounded-lg
-                                   border border-[#3A3A3A]
-                                   bg-[#2A2A2A]
+                                   border border-game-edge2
+                                   bg-game-raise
                                    px-3 py-2.5
                                    text-sm text-white
                                    placeholder:text-gray-600
@@ -1083,8 +1083,8 @@ export function getNewTaskModalTemplate() {
                             placeholder="Adicione detalhes importantes..."
                             class="w-full resize-none
                                    rounded-lg
-                                   border border-[#3A3A3A]
-                                   bg-[#2A2A2A]
+                                   border border-game-edge2
+                                   bg-game-raise
                                    px-3 py-2.5
                                    text-sm text-white
                                    placeholder:text-gray-600
@@ -1112,8 +1112,8 @@ export function getNewTaskModalTemplate() {
                             <label
                                 class="cursor-pointer
                                        rounded-xl
-                                       border border-[#3A3A3A]
-                                       bg-[#252525]
+                                       border border-game-edge2
+                                       bg-game-raise
                                        p-3 transition
                                        has-[:checked]:border-green-500
                                        has-[:checked]:bg-green-500/10"
@@ -1145,8 +1145,8 @@ export function getNewTaskModalTemplate() {
                             <label
                                 class="cursor-pointer
                                        rounded-xl
-                                       border border-[#3A3A3A]
-                                       bg-[#252525]
+                                       border border-game-edge2
+                                       bg-game-raise
                                        p-3 transition
                                        has-[:checked]:border-orange-500
                                        has-[:checked]:bg-orange-500/10"
@@ -1179,8 +1179,8 @@ export function getNewTaskModalTemplate() {
                             <label
                                 class="cursor-pointer
                                        rounded-xl
-                                       border border-[#3A3A3A]
-                                       bg-[#252525]
+                                       border border-game-edge2
+                                       bg-game-raise
                                        p-3 transition
                                        has-[:checked]:border-red-500
                                        has-[:checked]:bg-red-500/10"
@@ -1231,8 +1231,8 @@ export function getNewTaskModalTemplate() {
                             id="new-task-due-date"
                             required
                             class="w-full rounded-lg
-                                   border border-[#3A3A3A]
-                                   bg-[#2A2A2A]
+                                   border border-game-edge2
+                                   bg-game-raise
                                    px-3 py-2.5
                                    text-sm text-white
                                    focus:border-purple-500
@@ -1255,11 +1255,11 @@ export function getNewTaskModalTemplate() {
                             type="button"
                             id="new-task-cancel-btn"
                             class="flex-1 rounded-lg
-                                   bg-[#2A2A2A]
+                                   bg-game-raise
                                    px-4 py-2.5
                                    text-sm font-medium
                                    text-gray-300 transition
-                                   hover:bg-[#363636]"
+                                   hover:bg-game-high"
                         >
                             Cancelar
                         </button>

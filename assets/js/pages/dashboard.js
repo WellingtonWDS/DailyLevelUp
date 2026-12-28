@@ -61,7 +61,7 @@ function getDashboardPageTemplate() {
         >
             <div
                 class="w-full max-w-md
-                       bg-[#1E1E1E]
+                       bg-game-panel
                        border border-red-500/20
                        rounded-2xl p-6 text-center"
             >
@@ -157,8 +157,8 @@ function getDashboardPageTemplate() {
             <section
                 data-onboarding-target="dashboard-progression"
                 class="bg-gradient-to-br
-                       from-[#2A1A3A]
-                       to-[#1E1E1E]
+                       from-game-high
+                       to-game-panel
                        rounded-2xl p-5 md:p-6
                        border border-[#3A2A4A]"
             >
@@ -210,7 +210,7 @@ function getDashboardPageTemplate() {
 
                 <!-- Barra de XP -->
                 <div
-                    class="w-full bg-[#2A2A2A]
+                    class="w-full bg-game-raise
                            rounded-full h-3 overflow-hidden"
                     role="progressbar"
                     aria-label="Progresso de experiência"
@@ -331,9 +331,9 @@ function getDashboardPageTemplate() {
 
                 <article
                     data-onboarding-target="dashboard-points"
-                    class="bg-[#1E1E1E]
+                    class="bg-game-panel
                            rounded-xl p-4
-                           border border-[#2A2A2A]"
+                           border border-game-edge"
                 >
                     <div
                         class="flex items-center
@@ -376,8 +376,8 @@ function getDashboardPageTemplate() {
                     class="
                         rounded-xl
                         border
-                        border-[#2A2A2A]
-                        bg-[#1E1E1E]
+                        border-game-edge
+                        bg-game-panel
                         p-4
                     "
                 >
@@ -513,7 +513,7 @@ function getDashboardPageTemplate() {
                                                     w-8
                                                     animate-pulse
                                                     rounded-full
-                                                    bg-[#303030]
+                                                    bg-game-high
                                                 "
                                             ></span>
 
@@ -523,7 +523,7 @@ function getDashboardPageTemplate() {
                                                     w-3
                                                     animate-pulse
                                                     rounded-full
-                                                    bg-[#303030]
+                                                    bg-game-high
                                                 "
                                             ></span>
                                         </div>
@@ -545,7 +545,7 @@ function getDashboardPageTemplate() {
                             gap-2
                             rounded-lg
                             border
-                            border-[#2A2A2A]
+                            border-game-edge
                             bg-black/10
                             px-3
                             py-2.5
@@ -607,9 +607,9 @@ function getDashboardPageTemplate() {
                 >
 
                     <article
-                        class="bg-[#1E1E1E]
+                        class="bg-game-panel
                                rounded-xl p-4
-                               border border-[#2A2A2A]"
+                               border border-game-edge"
                     >
                         <p class="text-gray-400 text-xs mb-1">
                             Tarefas pendentes
@@ -625,9 +625,9 @@ function getDashboardPageTemplate() {
                     </article>
 
                     <article
-                        class="bg-[#1E1E1E]
+                        class="bg-game-panel
                                rounded-xl p-4
-                               border border-[#2A2A2A]"
+                               border border-game-edge"
                     >
                         <p class="text-gray-400 text-xs mb-1">
                             Concluídas hoje
@@ -643,9 +643,9 @@ function getDashboardPageTemplate() {
                     </article>
 
                     <article
-                        class="bg-[#1E1E1E]
+                        class="bg-game-panel
                                rounded-xl p-4
-                               border border-[#2A2A2A]"
+                               border border-game-edge"
                     >
                         <p class="text-gray-400 text-xs mb-1">
                             Tarefas atrasadas
@@ -661,9 +661,9 @@ function getDashboardPageTemplate() {
                     </article>
 
                     <article
-                        class="bg-[#1E1E1E]
+                        class="bg-game-panel
                                rounded-xl p-4
-                               border border-[#2A2A2A]"
+                               border border-game-edge"
                     >
                         <p class="text-gray-400 text-xs mb-1">
                             Conquistas
@@ -702,8 +702,8 @@ function getDashboardPageTemplate() {
                         type="button"
                         data-page="tasks"
                         class="text-left
-                               bg-[#1E1E1E]
-                               border border-[#2A2A2A]
+                               bg-game-panel
+                               border border-game-edge
                                hover:border-purple-500/40
                                rounded-xl p-4
                                transition group"
@@ -747,8 +747,8 @@ function getDashboardPageTemplate() {
                         type="button"
                         data-page="rewards"
                         class="text-left
-                               bg-[#1E1E1E]
-                               border border-[#2A2A2A]
+                               bg-game-panel
+                               border border-game-edge
                                hover:border-purple-500/40
                                rounded-xl p-4
                                transition group"
@@ -792,8 +792,8 @@ function getDashboardPageTemplate() {
                         type="button"
                         data-page="profile"
                         class="text-left
-                               bg-[#1E1E1E]
-                               border border-[#2A2A2A]
+                               bg-game-panel
+                               border border-game-edge
                                hover:border-purple-500/40
                                rounded-xl p-4
                                transition group
@@ -1386,8 +1386,8 @@ function renderDashboardStreak(
                                 bg-green-500
                             `
                             : `
-                                border-[#3A3A3A]
-                                bg-[#2A2A2A]
+                                border-game-edge2
+                                bg-game-raise
                             `;
 
                     return `

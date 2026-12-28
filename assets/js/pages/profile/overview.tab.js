@@ -62,7 +62,7 @@ function getProfileOverviewTemplate() {
         <section class="space-y-5">
 
             <div id="profile-character">
-                <article class="rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-6">
+                <article class="rounded-2xl border border-game-edge bg-game-panel p-6">
                     <h2 class="text-xl font-bold">Seu perfil</h2>
                     <p class="mt-1 text-sm text-gray-400">
                         Acompanhe sua identidade e sua jornada no Daily Level Up.
@@ -74,8 +74,8 @@ function getProfileOverviewTemplate() {
                 class="
                     rounded-2xl
                     border
-                    border-[#2A2A2A]
-                    bg-[#1E1E1E]
+                    border-game-edge
+                    bg-game-panel
                     p-5
                     sm:p-6
                 "
@@ -138,8 +138,8 @@ function getProfileOverviewTemplate() {
                         justify-center
                         rounded-xl
                         border
-                        border-[#2A2A2A]
-                        bg-[#191919]
+                        border-game-edge
+                        bg-game-deep
                         text-sm
                         text-gray-500
                     "
@@ -222,8 +222,8 @@ function getProfileOverviewTemplate() {
                     max-w-[calc(100vw-1rem)]
                     rounded-xl
                     border
-                    border-[#3A3A3A]
-                    bg-[#202020]
+                    border-game-edge2
+                    bg-game-raise
                     px-4
                     py-3
                     text-left
@@ -414,8 +414,8 @@ function getConsistencyIntensityClass(
         default:
             return `
                 border
-                border-[#333333]
-                bg-[#252525]
+                border-game-edge
+                bg-game-raise
             `;
 
     }
@@ -618,8 +618,8 @@ function renderStreakShields(
                                         opacity-100
                                     `
                                     : `
-                                        border-[#353535]
-                                        bg-[#252525]
+                                        border-game-edge2
+                                        bg-game-raise
                                         grayscale
                                         opacity-35
                                     `
@@ -710,8 +710,8 @@ function renderStreakShields(
                     class="
                         rounded-lg
                         border
-                        border-[#303030]
-                        bg-[#191919]
+                        border-game-edge
+                        bg-game-deep
                         p-3
                         text-center
                     "
@@ -741,8 +741,8 @@ function renderStreakShields(
                     class="
                         rounded-lg
                         border
-                        border-[#303030]
-                        bg-[#191919]
+                        border-game-edge
+                        bg-game-deep
                         p-3
                         text-center
                     "
@@ -772,8 +772,8 @@ function renderStreakShields(
                     class="
                         rounded-lg
                         border
-                        border-[#303030]
-                        bg-[#191919]
+                        border-game-edge
+                        bg-game-deep
                         p-3
                         text-center
                     "
@@ -868,8 +868,8 @@ function renderConsistencySummary(
                         class="
                             rounded-xl
                             border
-                            border-[#2A2A2A]
-                            bg-[#191919]
+                            border-game-edge
+                            bg-game-deep
                             p-4
                         "
                     >

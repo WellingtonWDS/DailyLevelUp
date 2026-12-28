@@ -276,7 +276,7 @@ function getRewardsPageTemplate() {
                 class="w-full max-w-md
                        rounded-2xl
                        border border-red-500/20
-                       bg-[#1E1E1E]
+                       bg-game-panel
                        p-6 text-center"
             >
                 <div
@@ -335,8 +335,8 @@ function getRewardsPageTemplate() {
 
                 <article
                     class="rounded-xl
-                           border border-[#2A2A2A]
-                           bg-[#1E1E1E] p-4"
+                           border border-game-edge
+                           bg-game-panel p-4"
                 >
                     <p class="text-xs text-gray-400">
                         ⭐ Seus pontos
@@ -353,8 +353,8 @@ function getRewardsPageTemplate() {
 
                 <article
                     class="rounded-xl
-                           border border-[#2A2A2A]
-                           bg-[#1E1E1E] p-4"
+                           border border-game-edge
+                           bg-game-panel p-4"
                 >
                     <p class="text-xs text-gray-400">
                         Recompensas
@@ -370,8 +370,8 @@ function getRewardsPageTemplate() {
 
                 <article
                     class="rounded-xl
-                           border border-[#2A2A2A]
-                           bg-[#1E1E1E] p-4"
+                           border border-game-edge
+                           bg-game-panel p-4"
                 >
                     <p class="text-xs text-gray-400">
                         Personalizadas
@@ -388,8 +388,8 @@ function getRewardsPageTemplate() {
 
                 <article
                     class="rounded-xl
-                           border border-[#2A2A2A]
-                           bg-[#1E1E1E] p-4"
+                           border border-game-edge
+                           bg-game-panel p-4"
                 >
                     <p class="text-xs text-gray-400">
                         Disponíveis
@@ -432,8 +432,8 @@ function getRewardsPageTemplate() {
                 <select
                     id="rewards-filter"
                     class="rounded-lg
-                           border border-[#3A3A3A]
-                           bg-[#2A2A2A]
+                           border border-game-edge2
+                           bg-game-raise
                            px-3 py-2 text-sm"
                 >
                     <option value="ALL">
@@ -980,11 +980,11 @@ export async function initRewardsPage(
                     type="button"
                     id="hidden-rewards-btn"
                     class="rounded-lg
-                           bg-[#2A2A2A]
+                           bg-game-raise
                            px-4 py-2.5
                            text-sm font-medium
                            text-gray-300 transition
-                           hover:bg-[#363636]"
+                           hover:bg-game-high"
                 >
                     Recompensas ocultas
                 </button>

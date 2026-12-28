@@ -62,7 +62,7 @@ function attributeBars(attributes) {
                     <span class="font-medium text-gray-200">${a.emoji} ${a.label} <span class="text-gray-500">· ${a.area}</span></span>
                     <span class="text-gray-400">Nível ${row.level}</span>
                 </div>
-                <div class="mt-1 h-2 overflow-hidden rounded-full bg-[#2A2A2A]"
+                <div class="mt-1 h-2 overflow-hidden rounded-full bg-game-raise"
                      role="progressbar" aria-label="${a.label}" aria-valuemin="0" aria-valuemax="${row.next_level_xp}" aria-valuenow="${row.level_xp}">
                     <div class="h-full rounded-full" style="width:${percent}%;background:${a.color}"></div>
                 </div>
@@ -92,7 +92,7 @@ export function renderCharacterCard(container, character, { onEdit } = {}) {
     const dayOne = levelsOf(character.day_one?.attributes);
 
     container.innerHTML = `
-        <article class="rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-5 sm:p-6" id="profile-character-card">
+        <article class="rounded-2xl border border-game-edge bg-game-panel p-5 sm:p-6" id="profile-character-card">
 
             <div class="grid gap-6 lg:grid-cols-[auto,1fr,1fr] lg:items-center">
 
@@ -104,7 +104,7 @@ export function renderCharacterCard(container, character, { onEdit } = {}) {
                         ${nextRank ? `Próxima patente: ${nextRank.label} no nível ${nextRank.level}.` : "Patente máxima."}
                     </p>
                     <button type="button" data-character-edit
-                            class="mt-1 rounded-lg border border-[#3A3A3A] px-3 py-1.5 text-xs text-gray-300 transition hover:border-purple-500/50">
+                            class="mt-1 rounded-lg border border-game-edge2 px-3 py-1.5 text-xs text-gray-300 transition hover:border-purple-500/50">
                         Editar personagem
                     </button>
                 </div>

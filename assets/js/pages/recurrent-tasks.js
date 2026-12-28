@@ -97,7 +97,7 @@ export function getRecurrentTasksPageTemplate() {
                     max-w-md
                     rounded-2xl
                     border border-red-500/20
-                    bg-[#1E1E1E]
+                    bg-game-panel
                     p-6
                     text-center
                 "
@@ -170,8 +170,8 @@ export function getRecurrentTasksPageTemplate() {
                 <article
                     class="
                         rounded-xl
-                        border border-[#2A2A2A]
-                        bg-[#1E1E1E]
+                        border border-game-edge
+                        bg-game-panel
                         p-4
                     "
                 >
@@ -191,8 +191,8 @@ export function getRecurrentTasksPageTemplate() {
                 <article
                     class="
                         rounded-xl
-                        border border-[#2A2A2A]
-                        bg-[#1E1E1E]
+                        border border-game-edge
+                        bg-game-panel
                         p-4
                     "
                 >
@@ -217,8 +217,8 @@ export function getRecurrentTasksPageTemplate() {
                 <article
                     class="
                         rounded-xl
-                        border border-[#2A2A2A]
-                        bg-[#1E1E1E]
+                        border border-game-edge
+                        bg-game-panel
                         p-4
                     "
                 >
@@ -243,8 +243,8 @@ export function getRecurrentTasksPageTemplate() {
                 <article
                     class="
                         rounded-xl
-                        border border-[#2A2A2A]
-                        bg-[#1E1E1E]
+                        border border-game-edge
+                        bg-game-panel
                         p-4
                     "
                 >
@@ -293,8 +293,8 @@ export function getRecurrentTasksPageTemplate() {
                     id="recurrent-tasks-filter"
                     class="
                         rounded-lg
-                        border border-[#3A3A3A]
-                        bg-[#2A2A2A]
+                        border border-game-edge2
+                        bg-game-raise
                         px-3
                         py-2
                         text-sm

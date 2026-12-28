@@ -12,7 +12,7 @@ export function attributeFieldset(inputName) {
 
     const options = ATTRIBUTES.map((a) => `
         <label
-            class="relative cursor-pointer rounded-xl border border-[#3A3A3A] bg-[#252525]
+            class="relative cursor-pointer rounded-xl border border-game-edge2 bg-game-raise
                    px-2 py-2 text-center transition
                    has-[:checked]:border-purple-500 has-[:checked]:bg-purple-500/10"
             title="${a.label}: ${a.area}"

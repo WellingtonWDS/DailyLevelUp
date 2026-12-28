@@ -15,8 +15,8 @@ function getProfileProgressionTemplate() {
                 class="
                     rounded-2xl
                     border
-                    border-[#2A2A2A]
-                    bg-[#1E1E1E]
+                    border-game-edge
+                    bg-game-panel
                     p-5
                     sm:p-6
                 "
@@ -80,8 +80,8 @@ function getProfileProgressionTemplate() {
                         rounded-xl
                         border
                         border-dashed
-                        border-[#3A3A3A]
-                        bg-[#191919]
+                        border-game-edge2
+                        bg-game-deep
                         p-6
                         text-center
                     "

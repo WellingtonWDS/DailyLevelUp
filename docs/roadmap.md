@@ -145,6 +145,17 @@ personagem na tela Hoje.
   (210 com o ramo Espírito).
 - Testes: 9 no banco e 3 no navegador.
 
+## Visual de jogo ✅
+
+- **Tema** paleta noite roxa, painéis com borda e sombra dura, botões "de apertar" e fonte
+  pixelada (Pixelify Sans, licença OFL, hospedada em `assets/fonts`) nos títulos e no menu.
+- **HUD fixo** em todas as telas: nível, barra de XP, sequência, ouro, pontos e botão de som;
+  os números contam até o valor novo e pulam quando mudam.
+- **Efeitos de recompensa** (`ui/juice.ui.js`): "+XP" subindo do ponto do clique, partículas na
+  cor do atributo, moedas voando até o ouro do HUD, combo para tarefas seguidas (até 3 min uma
+  da outra), tela cheia de subir de nível e sons sintetizados. Respeitam "reduzir movimento" do
+  sistema; o som pode ser desligado no HUD.
+
 ## Versão 1.4 — Loja, equipamentos e conquistas ⏳
 
 - **Loja do jogo** (ouro): peças de visual, escudo extra, recuperação de sequência, refazer

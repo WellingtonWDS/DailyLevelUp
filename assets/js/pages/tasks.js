@@ -601,7 +601,7 @@ function getTasksPageTemplate() {
         =================================================== -->
 
         <div
-            class="mb-5 flex border-b border-[#2A2A2A]"
+            class="mb-5 flex border-b border-game-edge"
             role="tablist"
             aria-label="Tipos de tarefas"
             data-onboarding-target="tasks-tabs"
@@ -698,7 +698,7 @@ function getTasksPageTemplate() {
                         max-w-md
                         rounded-2xl
                         border border-red-500/20
-                        bg-[#1E1E1E]
+                        bg-game-panel
                         p-6
                         text-center
                     "
@@ -766,8 +766,8 @@ function getTasksPageTemplate() {
                     <article
                         class="
                             rounded-xl
-                            border border-[#2A2A2A]
-                            bg-[#1E1E1E]
+                            border border-game-edge
+                            bg-game-panel
                             p-4
                         "
                     >
@@ -791,8 +791,8 @@ function getTasksPageTemplate() {
                     <article
                         class="
                             rounded-xl
-                            border border-[#2A2A2A]
-                            bg-[#1E1E1E]
+                            border border-game-edge
+                            bg-game-panel
                             p-4
                         "
                     >
@@ -816,8 +816,8 @@ function getTasksPageTemplate() {
                     <article
                         class="
                             rounded-xl
-                            border border-[#2A2A2A]
-                            bg-[#1E1E1E]
+                            border border-game-edge
+                            bg-game-panel
                             p-4
                         "
                     >
@@ -855,8 +855,8 @@ function getTasksPageTemplate() {
                         id="tasks-status-filter"
                         class="
                             rounded-lg
-                            border border-[#3A3A3A]
-                            bg-[#2A2A2A]
+                            border border-game-edge2
+                            bg-game-raise
                             px-3
                             py-2
                             text-sm
@@ -1313,14 +1313,14 @@ export async function initTasksPage(
                         items-center
                         gap-2
                         rounded-lg
-                        bg-[#2A2A2A]
+                        bg-game-raise
                         px-4
                         py-2.5
                         text-sm
                         font-medium
                         text-gray-300
                         transition
-                        hover:bg-[#363636]
+                        hover:bg-game-high
                     "
                 >
                     ${icon(

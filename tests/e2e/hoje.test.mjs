@@ -58,9 +58,14 @@ test("concluir pela tela Hoje mostra os avisos e tira a tarefa da lista", async 
     try {
         const { page } = app;
         await page.goto(`${server.url}/dashboard.html#today`);
+        // HUD de jogo: nível, barra de XP e moedas.
+        await page.locator("[data-hud-level]").getByText("3").waitFor();
+        await page.locator("[data-hud-xp-text]").getByText("20 / 200 XP").waitFor();
+        await page.locator("[data-hud-gold]").getByText("40").waitFor();
         await page.locator('[data-complete="1"]').click();
         await page.locator("#confirm-modal-confirm").click();
         await page.locator("#toast-container").getByText(/10 XP/).first().waitFor();
+        await page.locator(".juice-float").getByText("+10 XP").waitFor({ state: "attached" });
         await page.locator("#today-tasks").getByText("Nada vence hoje").waitFor();
         assert.equal(state.tasks[0].status, "COMPLETED");
         assert.deepEqual(app.errors, []);

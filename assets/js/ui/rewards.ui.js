@@ -316,7 +316,7 @@ function createRewardCard(reward) {
                     type="button"
                     disabled
                     class="flex-1 cursor-not-allowed
-                           rounded-lg bg-[#2A2A2A]
+                           rounded-lg bg-game-raise
                            px-4 py-2.5
                            text-sm font-medium
                            text-gray-600"
@@ -335,10 +335,10 @@ function createRewardCard(reward) {
                 data-action="edit-reward"
                 data-reward-id="${reward.reward_id}"
                 class="rounded-lg
-                       bg-[#2A2A2A]
+                       bg-game-raise
                        px-3 py-2.5
                        text-sm text-gray-300
-                       transition hover:bg-[#363636]"
+                       transition hover:bg-game-high"
                 aria-label="Editar recompensa"
             >
                 ${icon(
@@ -382,12 +382,12 @@ function createRewardCard(reward) {
                 data-reward-id="${reward.reward_id}"
                 class="
                     rounded-lg
-                    bg-[#2A2A2A]
+                    bg-game-raise
                     px-3
                     py-2.5
                     text-gray-400
                     transition
-                    hover:bg-[#363636]
+                    hover:bg-game-high
                 "
                 aria-label="Ocultar recompensa"
             >
@@ -403,8 +403,8 @@ function createRewardCard(reward) {
     return `
         <article
             class="rounded-2xl
-                   border border-[#2A2A2A]
-                   bg-[#1E1E1E]
+                   border border-game-edge
+                   bg-game-panel
                    p-5 transition
                    hover:border-purple-500/30"
             data-reward-card="${reward.reward_id}"
@@ -503,8 +503,8 @@ function createRewardCard(reward) {
 
                 <span
                     class="rounded-full
-                           border border-[#3A3A3A]
-                           bg-[#252525]
+                           border border-game-edge2
+                           bg-game-raise
                            px-2 py-1
                            text-xs text-gray-400"
                 >
@@ -616,8 +616,8 @@ export function getRewardModalTemplate() {
             <div
                 class="w-full max-w-lg
                        rounded-t-2xl sm:rounded-2xl
-                       border border-[#2A2A2A]
-                       bg-[#1E1E1E]
+                       border border-game-edge
+                       bg-game-panel
                        p-5 sm:p-6"
             >
 
@@ -644,7 +644,7 @@ export function getRewardModalTemplate() {
                         id="reward-modal-close"
                         class="flex h-9 w-9
                                items-center justify-center
-                               rounded-full bg-[#2A2A2A]
+                               rounded-full bg-game-raise
                                text-gray-400"
                     >
                         ${icon(
@@ -692,8 +692,8 @@ export function getRewardModalTemplate() {
                             maxlength="100"
                             required
                             class="w-full rounded-lg
-                                   border border-[#3A3A3A]
-                                   bg-[#2A2A2A]
+                                   border border-game-edge2
+                                   bg-game-raise
                                    px-3 py-2.5
                                    text-sm text-white
                                    focus:border-purple-500
@@ -715,8 +715,8 @@ export function getRewardModalTemplate() {
                             rows="3"
                             class="w-full resize-none
                                    rounded-lg
-                                   border border-[#3A3A3A]
-                                   bg-[#2A2A2A]
+                                   border border-game-edge2
+                                   bg-game-raise
                                    px-3 py-2.5
                                    text-sm text-white
                                    focus:border-purple-500
@@ -744,8 +744,8 @@ export function getRewardModalTemplate() {
                                 min="1"
                                 required
                                 class="w-full rounded-lg
-                                       border border-[#3A3A3A]
-                                       bg-[#2A2A2A]
+                                       border border-game-edge2
+                                       bg-game-raise
                                        px-3 py-2.5
                                        text-sm text-white"
                             >
@@ -768,8 +768,8 @@ export function getRewardModalTemplate() {
                                 value="1"
                                 required
                                 class="w-full rounded-lg
-                                       border border-[#3A3A3A]
-                                       bg-[#2A2A2A]
+                                       border border-game-edge2
+                                       bg-game-raise
                                        px-3 py-2.5
                                        text-sm text-white"
                             >
@@ -796,8 +796,8 @@ export function getRewardModalTemplate() {
                                 id="reward-form-category"
                                 placeholder="Ex.: LAZER"
                                 class="w-full rounded-lg
-                                       border border-[#3A3A3A]
-                                       bg-[#2A2A2A]
+                                       border border-game-edge2
+                                       bg-game-raise
                                        px-3 py-2.5
                                        text-sm text-white"
                             >
@@ -817,8 +817,8 @@ export function getRewardModalTemplate() {
                                 id="reward-form-type"
                                 placeholder="Ex.: PERSONAL"
                                 class="w-full rounded-lg
-                                       border border-[#3A3A3A]
-                                       bg-[#2A2A2A]
+                                       border border-game-edge2
+                                       bg-game-raise
                                        px-3 py-2.5
                                        text-sm text-white"
                             >
@@ -835,7 +835,7 @@ export function getRewardModalTemplate() {
                             type="button"
                             id="reward-form-cancel"
                             class="flex-1 rounded-lg
-                                   bg-[#2A2A2A]
+                                   bg-game-raise
                                    px-4 py-2.5
                                    text-sm text-gray-300"
                         >
@@ -1237,8 +1237,8 @@ export function getHiddenRewardsModalTemplate() {
             <div
                 class="w-full max-w-2xl
                        rounded-t-2xl sm:rounded-2xl
-                       border border-[#2A2A2A]
-                       bg-[#1E1E1E]
+                       border border-game-edge
+                       bg-game-panel
                        p-5 sm:p-6"
             >
 
@@ -1265,9 +1265,9 @@ export function getHiddenRewardsModalTemplate() {
                         id="hidden-rewards-modal-close"
                         class="flex h-9 w-9
                                items-center justify-center
-                               rounded-full bg-[#2A2A2A]
+                               rounded-full bg-game-raise
                                text-gray-400 transition
-                               hover:bg-[#363636]
+                               hover:bg-game-high
                                hover:text-white"
                         aria-label="Fechar modal"
                     >
@@ -1479,8 +1479,8 @@ function createHiddenRewardItem(reward) {
     return `
         <article
             class="flex flex-col gap-4
-                   rounded-xl border border-[#2A2A2A]
-                   bg-[#252525] p-4
+                   rounded-xl border border-game-edge
+                   bg-game-raise p-4
                    sm:flex-row
                    sm:items-center
                    sm:justify-between"

@@ -52,6 +52,8 @@ import {
     setupLogout
 } from "./ui/logout.ui.js";
 
+import { initializeHud } from "./ui/hud.ui.js";
+
 import {
     initializeOnboarding
 } from "./onboarding/onboarding.controller.js";
@@ -270,6 +272,7 @@ async function initApplication() {
         CONFIG.APP_NAME;
 
     setupLogout();
+    initializeHud();
 
     registerApplicationRoutes();
 

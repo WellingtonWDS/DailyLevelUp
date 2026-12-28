@@ -147,7 +147,7 @@ function showRouteError(message) {
                 class="w-full max-w-md
                        rounded-2xl
                        border border-red-500/20
-                       bg-[#1E1E1E]
+                       bg-game-panel
                        p-6 text-center"
             >
                 <div

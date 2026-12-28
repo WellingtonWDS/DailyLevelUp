@@ -103,7 +103,7 @@ export const CHARACTER = () => ({
 function rpcHandlers(state) {
     const today = new Date().toISOString().slice(0, 10);
     return {
-        dashboard: () => [{ user_id: 1, username: "ana", current_level: 3, current_xp: 120, xp_to_next_level: 300, total_points: state.points, pending_tasks: state.tasks.filter((t) => t.status === "PENDING").length }],
+        dashboard: () => [{ user_id: 1, username: "ana", current_level: 3, current_xp: 120, current_level_xp: 100, next_level_xp: 300, xp_percent: 10, streak_count: 4, total_points: state.points, pending_tasks: state.tasks.filter((t) => t.status === "PENDING").length }],
         streak_summary: () => [{ current_streak: 4, longest_streak: 9, recent_days: [], available_shields: 1, max_shields: 3 }],
         consistency_calendar: () => [{ start_date: "2026-11-01", end_date: today, days: [] }],
         tasks: () => state.tasks,

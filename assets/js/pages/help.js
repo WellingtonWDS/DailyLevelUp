@@ -255,7 +255,7 @@ function getHelpArticlesTemplate(
                     class="
                         group
                         border-t
-                        border-[#2A2A2A]
+                        border-game-edge
                         py-4
                         first:border-t-0
                         first:pt-0
@@ -327,8 +327,8 @@ function getHelpSectionTemplate(
             class="
                 rounded-2xl
                 border
-                border-[#2A2A2A]
-                bg-[#1E1E1E]
+                border-game-edge
+                bg-game-panel
                 p-5
                 sm:p-6
             "
@@ -414,8 +414,8 @@ function getHelpPageTemplate() {
                     border
                     border-purple-500/20
                     bg-gradient-to-br
-                    from-[#2A1A3A]
-                    to-[#1E1E1E]
+                    from-game-high
+                    to-game-panel
                     p-5
                     sm:p-6
                 "
@@ -540,8 +540,8 @@ function getHelpPageTemplate() {
                     overflow-x-auto
                     rounded-xl
                     border
-                    border-[#2A2A2A]
-                    bg-[#1E1E1E]
+                    border-game-edge
+                    bg-game-panel
                     p-2
                 "
                 aria-label="Seções do Manual da Guilda"
@@ -563,7 +563,7 @@ function getHelpPageTemplate() {
                                         text-sm
                                         text-gray-400
                                         transition
-                                        hover:bg-[#2A2A2A]
+                                        hover:bg-game-raise
                                         hover:text-white
                                     "
                                 >

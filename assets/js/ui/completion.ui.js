@@ -8,6 +8,8 @@
 import { getAttribute } from "../character/attributes.js";
 import { refreshCharacter } from "../character/character.controller.js";
 import { getToday } from "../services/today.service.js";
+import { celebrateCompletion } from "./juice.ui.js";
+import { PROGRESS_EVENT } from "./hud.ui.js";
 import {
     showSuccessToast, showWarningToast, showInfoToast, showLevelUpToast,
     showAchievementUnlockedToast, showStreakToast
@@ -22,6 +24,8 @@ export function attributeGainText(completion) {
 }
 
 export async function showCompletionFeedback(completion) {
+
+    celebrateCompletion(completion, completion.attribute ? getAttribute(completion.attribute).color : undefined);
 
     showSuccessToast(
         `Você recebeu ${completion.xp_awarded} XP e ${completion.points_awarded} pontos.` + attributeGainText(completion),
@@ -51,6 +55,7 @@ export async function showCompletionFeedback(completion) {
 
     // Ler o dia também paga as missões que fecharam agora.
     const today = await getToday().catch(() => null);
+    window.dispatchEvent(new Event(PROGRESS_EVENT));
     if (today?.data?.chest?.available) {
         showInfoToast("As 3 missões de hoje estão cumpridas. Abra o baú na tela Hoje.", "Baú liberado");
     }

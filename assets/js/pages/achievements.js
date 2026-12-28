@@ -93,7 +93,7 @@ function getAchievementsPageTemplate() {
                 class="w-full max-w-md
                        rounded-2xl
                        border border-red-500/20
-                       bg-[#1E1E1E]
+                       bg-game-panel
                        p-6 text-center"
             >
                 <div
@@ -160,8 +160,8 @@ function getAchievementsPageTemplate() {
 
                 <article
                     class="rounded-xl
-                           border border-[#2A2A2A]
-                           bg-[#1E1E1E]
+                           border border-game-edge
+                           bg-game-panel
                            p-4"
                 >
                     <p class="text-xs text-gray-400">
@@ -179,8 +179,8 @@ function getAchievementsPageTemplate() {
 
                 <article
                     class="rounded-xl
-                           border border-[#2A2A2A]
-                           bg-[#1E1E1E]
+                           border border-game-edge
+                           bg-game-panel
                            p-4"
                 >
                     <p class="text-xs text-gray-400">
@@ -198,8 +198,8 @@ function getAchievementsPageTemplate() {
 
                 <article
                     class="rounded-xl
-                           border border-[#2A2A2A]
-                           bg-[#1E1E1E]
+                           border border-game-edge
+                           bg-game-panel
                            p-4"
                 >
                     <p class="text-xs text-gray-400">
@@ -217,8 +217,8 @@ function getAchievementsPageTemplate() {
 
                 <article
                     class="rounded-xl
-                           border border-[#2A2A2A]
-                           bg-[#1E1E1E]
+                           border border-game-edge
+                           bg-game-panel
                            p-4"
                 >
                     <p class="text-xs text-gray-400">
@@ -258,8 +258,8 @@ function getAchievementsPageTemplate() {
                 <select
                     id="achievements-filter"
                     class="w-full rounded-lg
-                           border border-[#3A3A3A]
-                           bg-[#2A2A2A]
+                           border border-game-edge2
+                           bg-game-raise
                            px-3 py-2
                            text-sm text-white
                            focus:border-purple-500

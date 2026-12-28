@@ -10,6 +10,7 @@
 
   <title>Daily Level Up - Dashboard</title>
 
+  <link rel="preload" href="./assets/fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/css/tailwind.css">
 
   <style>
@@ -27,12 +28,18 @@
     }
 
     .nav-active {
-      color: #a855f7 !important;
+      color: #d8b4fe !important;
+      filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.8));
     }
 
     .nav-active-bg {
-      color: #a855f7 !important;
-      background-color: rgba(168, 85, 247, 0.15) !important;
+      color: #e9d5ff !important;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.3), rgba(168, 85, 247, 0.03)) !important;
+      box-shadow: inset 3px 0 0 #a855f7;
+    }
+
+    aside nav a, aside nav a span, nav[aria-label="Navegação móvel"] span {
+      font-family: "Pixelify Sans", system-ui, sans-serif;
     }
 
     .page-fade {
@@ -66,7 +73,7 @@
   </style>
 </head>
 
-<body class="bg-[#121212] text-white min-h-screen">
+<body class="text-white min-h-screen">
 
   <div class="flex min-h-screen">
 
@@ -74,19 +81,19 @@
          SIDEBAR — DESKTOP
     ====================================================== -->
     <aside
-      class="hidden md:flex md:flex-col w-60 bg-[#1A1A1A]
-             border-r border-[#2A2A2A] p-5 sticky top-0
+      class="hidden md:flex md:flex-col w-60 bg-game-deep/80 backdrop-blur
+             border-r-2 border-game-edge p-5 sticky top-0
              h-screen flex-shrink-0"
     >
 
       <div class="flex items-center gap-2 mb-8">
 
-        <span class="text-2xl" aria-hidden="true">
+        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-fuchsia-600 text-xl shadow-[0_3px_0_#4c1d95]" aria-hidden="true">
           ⚡
         </span>
 
-        <span class="font-bold text-lg">
-          DailyLevelUp
+        <span class="font-pixel font-bold text-xl leading-none">
+          Daily<span class="text-purple-300">Level</span>Up
         </span>
 
       </div>
@@ -129,7 +136,7 @@
         <a
           href="#dashboard"
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-[#2A2A2A] transition"
+                 text-gray-400 hover:bg-game-raise transition"
           data-page="dashboard"
         >
           <span class="flex items-center justify-center" aria-hidden="true">
@@ -147,7 +154,7 @@
         <a
           href="#tasks"
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-[#2A2A2A] transition"
+                 text-gray-400 hover:bg-game-raise transition"
           data-page="tasks"
           data-onboarding-target="nav-tasks-desktop"
         >
@@ -185,7 +192,7 @@
         <a
           href="#teams"
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-[#2A2A2A] transition"
+                 text-gray-400 hover:bg-game-raise transition"
           data-page="teams"
         >
           <span
@@ -214,7 +221,7 @@
         <a
           href="#rewards"
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-[#2A2A2A] transition"
+                 text-gray-400 hover:bg-game-raise transition"
           data-page="rewards"
           data-onboarding-target="nav-rewards-desktop"
         >
@@ -251,7 +258,7 @@
         <a
           href="#profile"
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-[#2A2A2A] transition"
+                 text-gray-400 hover:bg-game-raise transition"
           data-page="profile"
           data-onboarding-target="nav-profile-desktop"
         >
@@ -301,7 +308,7 @@
       <div
         class="
             border-t
-            border-[#2A2A2A]
+            border-game-edge
             pt-3
         "
       >
@@ -318,7 +325,7 @@
                 text-sm
                 text-gray-500
                 transition
-                hover:bg-[#2A2A2A]
+                hover:bg-game-raise
                 hover:text-purple-300
             "
         >
@@ -367,7 +374,7 @@
         data-action="logout"
         class="flex items-center gap-3 px-3 py-2.5 rounded-lg
                text-gray-500 hover:text-red-400
-               hover:bg-[#2A2A2A] transition text-sm"
+               hover:bg-game-raise transition text-sm"
       >
         <span
           class="flex items-center justify-center"
@@ -397,6 +404,30 @@
          CONTEÚDO PRINCIPAL
     ====================================================== -->
     <main class="flex-1 pb-40 md:pb-8 min-w-0">
+
+      <!-- HUD de jogo (hud.ui.js) -->
+      <div id="game-hud" class="invisible sticky top-0 z-30 border-b-2 border-game-edge bg-game-deep/85 px-4 pb-2 pt-3 backdrop-blur md:px-8">
+        <div class="flex items-center gap-3">
+          <a href="#dashboard" class="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border-2 border-yellow-400/80 bg-gradient-to-b from-purple-500 to-purple-800 shadow-[0_3px_0_#3b0764,0_0_14px_rgba(250,204,21,.35)]"
+             title="Seu nível" aria-label="Nível">
+            <span class="absolute -top-2 rounded bg-yellow-400 px-1 font-pixel text-[9px] font-bold leading-tight text-black">NV</span>
+            <span data-hud-level class="font-pixel text-xl font-bold leading-none">1</span>
+          </a>
+          <div class="min-w-0 flex-1">
+            <div data-hud-xp role="progressbar" aria-label="XP até o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                 class="relative h-5 overflow-hidden rounded-md border-2 border-game-edge2 bg-black/50">
+              <div data-hud-xp-fill class="xp-fill h-full rounded-sm" style="width:0%"></div>
+              <span data-hud-xp-text class="absolute inset-0 flex items-center justify-center font-pixel text-[11px] leading-none text-white [text-shadow:0_1px_0_#000]"></span>
+            </div>
+          </div>
+          <div class="flex flex-shrink-0 items-center gap-1.5 font-pixel text-sm">
+            <span data-hud-streak class="flex items-center gap-1 rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-orange-300" title="Sequência de dias">🔥 <span data-n>0</span></span>
+            <span data-hud-gold class="hidden items-center gap-1 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-2 py-1 text-yellow-300 [&:not(.hidden)]:flex" title="Ouro: moeda do jogo">🪙 <span data-n>0</span></span>
+            <span data-hud-points class="hidden items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-sky-300 sm:flex" title="Pontos: trocados por recompensas reais">⭐ <span data-n>0</span></span>
+            <button type="button" data-hud-sound class="rounded-lg border border-game-edge2 px-2 py-1 text-sm hover:border-purple-500/50" aria-label="Som dos efeitos">🔊</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Top bar -->
       <header
@@ -442,7 +473,7 @@
   ====================================================== -->
   <nav
     class="md:hidden fixed bottom-0 left-0 right-0
-           bg-[#1A1A1A] border-t border-[#2A2A2A]
+           bg-game-deep/90 backdrop-blur border-t-2 border-game-edge
            z-20"
     aria-label="Navegação móvel"
   >
@@ -621,7 +652,7 @@
                 class="hidden absolute -right-0 -top-0.5
                       h-2.5 w-2.5
                       rounded-full bg-red-500 animate-pulse
-                      ring-2 ring-[#1A1A1A]"
+                      ring-2 ring-game-deep"
             ></span>
         </span>
         <span class="text-[10px]">Perfil</span>

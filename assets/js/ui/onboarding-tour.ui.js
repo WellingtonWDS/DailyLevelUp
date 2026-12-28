@@ -83,7 +83,7 @@ function ensureTourElements() {
                     rounded-2xl
                     border
                     border-purple-500/30
-                    bg-[#1E1E1E]
+                    bg-game-panel
                     p-5
                     shadow-2xl
                 "
@@ -169,7 +169,7 @@ function ensureTourElements() {
                             rounded-lg
                             text-gray-500
                             transition
-                            hover:bg-[#2A2A2A]
+                            hover:bg-game-raise
                             hover:text-white
                         "
                         aria-label="Pular tutorial"
@@ -198,7 +198,7 @@ function ensureTourElements() {
                         h-1.5
                         overflow-hidden
                         rounded-full
-                        bg-[#303030]
+                        bg-game-high
                     "
                     aria-hidden="true"
                 >
@@ -259,14 +259,14 @@ function ensureTourElements() {
                                 justify-center
                                 gap-2
                                 rounded-lg
-                                bg-[#2A2A2A]
+                                bg-game-raise
                                 px-4
                                 py-2.5
                                 text-sm
                                 font-medium
                                 text-gray-300
                                 transition
-                                hover:bg-[#363636]
+                                hover:bg-game-high
                                 disabled:cursor-not-allowed
                                 disabled:opacity-40
                                 sm:flex-none

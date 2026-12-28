@@ -24,8 +24,8 @@ function getProfileAccountTemplate() {
                 class="
                     rounded-2xl
                     border
-                    border-[#2A2A2A]
-                    bg-[#1E1E1E]
+                    border-game-edge
+                    bg-game-panel
                     p-5
                     sm:p-6
                 "
@@ -88,8 +88,8 @@ function getProfileAccountTemplate() {
                 class="
                     rounded-2xl
                     border
-                    border-[#2A2A2A]
-                    bg-[#1E1E1E]
+                    border-game-edge
+                    bg-game-panel
                     p-5
                     sm:p-6
                 "
@@ -117,8 +117,8 @@ function getProfileAccountTemplate() {
                         class="
                             rounded-xl
                             border
-                            border-[#303030]
-                            bg-[#191919]
+                            border-game-edge
+                            bg-game-deep
                             p-4
                         "
                     >
@@ -135,8 +135,8 @@ function getProfileAccountTemplate() {
                         class="
                             rounded-xl
                             border
-                            border-[#303030]
-                            bg-[#191919]
+                            border-game-edge
+                            bg-game-deep
                             p-4
                         "
                     >
@@ -158,7 +158,7 @@ function getProfileAccountTemplate() {
                     rounded-2xl
                     border
                     border-red-500/20
-                    bg-[#1E1E1E]
+                    bg-game-panel
                     p-5
                     sm:p-6
                 "
@@ -177,7 +177,7 @@ function getProfileAccountTemplate() {
                     class="
                         mt-5
                         border-t
-                        border-[#2A2A2A]
+                        border-game-edge
                         pt-5
                     "
                 >
