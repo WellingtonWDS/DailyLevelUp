@@ -19,29 +19,37 @@ test("Hoje leva à árvore, que desbloqueia e refaz", async () => {
         await page.locator("[data-today-skills]").getByText("3 PH livres").click();
         await page.locator("#page-title").getByText("Habilidades").waitFor();
         assert.equal(await page.locator("[data-branch]").count(), 5);
-        assert.equal(await page.locator("[data-node]").count(), 15);
-        await page.locator('[data-node="CHARISMA_3"]').click();
-        await page.locator("#skills-detail").getByText("Chega com os Times").first().waitFor();
+        assert.equal(await page.locator("[data-node]").count(), 60);
+
+        // Descrição no balão ao passar o mouse.
+        await page.locator('[data-node="DISCIPLINE_2"]').hover();
+        const tip = page.locator("[data-tooltip]");
+        await tip.getByText("+4 h no teto da expedição").waitFor();
+        await tip.getByText("Exige Disciplina no nível 5").waitFor();
+        await page.locator('[data-node="CHARISMA_3"]').hover();
+        await tip.getByText("Chega com os Times").waitFor();
         assert.equal(await page.locator('[data-node="VIGOR_1"]').getAttribute("data-state"), "available");
 
+        // Clicar escolhe o nó; o painel de apoio tem o botão.
         await page.locator('[data-node="VIGOR_1"]').click();
         await page.locator('[data-unlock="VIGOR_1"]').click();
-        await page.locator("#skills-detail").getByText("✅ Desbloqueada", { exact: true }).waitFor();
-        assert.equal(await page.locator('[data-node="VIGOR_1"]').getAttribute("data-state"), "unlocked");
+        await page.locator("#toast-container").getByText("Habilidade desbloqueada.").waitFor();
+        await page.locator('[data-node="VIGOR_1"][data-state="unlocked"]').waitFor();
+        assert.equal(await page.locator('[data-node="VIGOR_S1"]').getAttribute("data-state"), "locked", "atributo ainda no nível 1");
+        await page.locator("#skills-points").getByText("2 PH livres").waitFor();
 
         // Pelo teclado também.
-        await page.locator('[data-node="SPIRIT_2"]').focus();
+        await page.locator('[data-node="SPIRIT_1"]').focus();
         await page.keyboard.press("Enter");
-        await page.locator("#skills-detail").getByText("camada II").waitFor();
+        await page.locator("[data-selected-title]").getByText("+5% de XP de Espírito nas tarefas de Espírito").waitFor();
 
-        // O painel mostra o ramo inteiro, com a descrição de cada camada.
-        await page.locator('[data-node="DISCIPLINE_1"]').click();
-        const path = page.locator('[data-branch-path="DISCIPLINE"]');
-        await path.getByText("Expedição acumula até 16 h (em vez de 12)").waitFor();
-        await path.getByText("Expedição acumula até 24 h").click();
-        await page.locator("#skills-detail h2").getByText("Expedição acumula até 24 h").waitFor();
-        assert.equal(call(state, "unlock_skill").body.p_node_key, "VIGOR_1");
-        await page.locator("#skills-points").getByText("2 PH livres").waitFor();
+        // Zoom pelos botões mexe no viewBox e o botão ⤢ volta ao todo.
+        const box = () => page.locator("[data-tree]").getAttribute("viewBox");
+        const inicial = await box();
+        await page.getByRole("button", { name: "Aproximar" }).click();
+        assert.notEqual(await box(), inicial);
+        await page.getByRole("button", { name: "Ver a árvore inteira" }).click();
+        assert.equal(await box(), inicial);
 
         await page.getByRole("button", { name: /Refazer a árvore/ }).click();
         await page.locator("#confirm-modal-confirm").click();

@@ -160,9 +160,25 @@ momento, para o "antes × hoje" mostrar o personagem exatamente como ele era.
 - 1 PH nos marcos de sequência (7, 30, 100, 365).
 - Algumas conquistas dão 1 PH.
 
-**A árvore** tem um ramo por atributo. Cada ramo tem 3 camadas; a camada seguinte exige nível
-mínimo **naquele atributo** (5 e 15). Assim, só se aprofunda no ramo quem treina o hábito de
-verdade, e é impossível montar a árvore toda treinando uma coisa só.
+**A árvore** tem um ramo por atributo, com 12 nós cada (60 no total). O ramo começa no
+marcante I, passa por um nó pequeno e se divide em 2 caminhos: o A leva aos marcantes II e III
+(tabela abaixo) e o B a 2 marcantes novos (IV e V). Entre os marcantes há nós pequenos (+1% de
+XP do atributo, +2% de ouro da expedição, +1 h no teto da expedição, +3% de ouro das missões ou
+do baú, 5% de desconto para recuperar a sequência). Cada nó exige o anterior e um nível mínimo
+**naquele atributo** (de 1 a 20). Assim, só se aprofunda no ramo quem treina o hábito de verdade,
+e é impossível montar a árvore toda treinando uma coisa só.
+
+| Ramo | Marcante IV (atributo 8+) | Marcante V (atributo 20+) |
+|---|---|---|
+| Vigor | +5% de XP de Vigor | +5% de XP em todos os atributos |
+| Intelecto | +10% de ouro do baú | +10% de XP de Intelecto |
+| Espírito | +10% de ouro das missões | a 1ª tarefa do dia vale +50% de XP de atributo |
+| Carisma | +10% de ouro das missões | +10% de ouro da expedição |
+| Disciplina | +10% de XP de Disciplina | +5% de XP em todos os atributos |
+
+**Tetos por tipo de bônus**: XP de um atributo +25%; XP de todos +10%; 1ª tarefa do dia +150%;
+ouro da expedição, das missões e do baú +30% cada; teto da expedição +12 h (24 h no total);
+desconto da recuperação 50%.
 
 | Ramo | Camada 1 (atributo 1+) | Camada 2 (atributo 5+) | Camada 3 (atributo 15+) |
 |---|---|---|---|
@@ -170,7 +186,7 @@ verdade, e é impossível montar a árvore toda treinando uma coisa só.
 | Intelecto | +5% XP em tarefas de Intelecto | missões diárias mostram 1 opção extra para trocar | +10% de XP do baú |
 | Espírito | +5% XP em tarefas de Espírito | recuperar sequência custa 30% menos | a primeira tarefa do dia vale XP em dobro |
 | Carisma | +5% XP em tarefas de Carisma | +10% de ouro da expedição | bônus de time (Fase de Times) +5% |
-| Disciplina | +5% XP em tarefas de Disciplina | expedição acumula até 16 h (em vez de 12) | expedição acumula até 24 h |
+| Disciplina | +5% XP em tarefas de Disciplina | +4 h no teto da expedição | +8 h no teto da expedição |
 
 - Bônus **permanentes** e **pequenos**: nenhum nó passa de +10%, e bônus do mesmo tipo
   somam, não multiplicam. Isso evita que o jogo fique fácil demais no nível 50.

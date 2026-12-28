@@ -128,11 +128,16 @@ personagem na tela Hoje.
 
 - **Pontos de habilidade** ✅ 1 por nível geral (contas antigas contam o nível atual), 1 a cada
   5 níveis de atributo e 1 por marco de sequência. ⏳ PH por conquistas.
-- **Árvore com 5 ramos** ✅ 3 camadas cada; a camada seguinte exige a anterior e nível 5 e 15
-  naquele atributo. Os nós que dependem de mecânica que ainda não existe (trocar missão, XP do
-  baú, bônus de time) aparecem travados, com o aviso de quando chegam.
-- **Bônus** ✅ valem para o XP dos atributos, a expedição e os escudos; o XP geral e o nível
-  continuam só pelo peso das tarefas.
+- **Árvore com 5 ramos de 12 nós** ✅ (60 no total, migração `007_arvore_ampliada.sql`): cada
+  ramo começa num nó marcante, passa por um pequeno e se divide em 2 caminhos (A: marcantes II e
+  III; B: marcantes IV e V). Cada nó exige o anterior e um nível no atributo (de 1 a 20). Os nós
+  que dependem de mecânica que ainda não existe (trocar missão, XP do baú, bônus de time)
+  aparecem travados, com o aviso de quando chegam.
+- **Tela desenhada** ✅ personagem no centro, ramos que acendem, zoom e arrastar, descrição no
+  balão ao passar o mouse e painel de apoio com o nó escolhido e a soma dos bônus.
+- **Bônus** ✅ valem para o XP dos atributos, a expedição, as missões, o baú, a recuperação e
+  os escudos; somam por tipo, com teto em cada tipo. O XP geral e o nível continuam só pelo peso
+  das tarefas.
 - **Refazer a árvore** ✅ por 300 de ouro.
 - **Marcos de sequência** ✅ 7, 30, 100 e 365 dias dão 1 PH (pelo recorde) e um contorno no
   retrato da tela Hoje enquanto a sequência atual passa do marco. ⏳ Conquista de cada marco.
