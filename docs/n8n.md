@@ -78,7 +78,11 @@ e `GRANT USAGE ON SEQUENCE auth_login_attempts_id_seq, password_reset_codes_id_s
 1. **Desative** o fluxo antigo (**🔒Auth - Login**): dois fluxos ativos não podem usar o mesmo
    caminho de webhook. Não apague ainda; ele é o plano de volta.
 2. Crie um fluxo novo, menu **⋯ › Import from File** e escolha `n8n/auth-login.json`.
-3. Em cada nó com credencial (Postgres e JWT), escolha a credencial do passo 1.
+3. Em cada nó com credencial (Postgres, JWT e SMTP), escolha a credencial do passo 1. **Confira
+   nó a nó**: na importação o n8n preenche sozinho a primeira credencial do tipo que encontrar,
+   que pode ser a de outro projeto. Sintomas: `relation "..." does not exist` (Postgres de outro
+   banco) ou login que entra no painel e volta para a tela de login segundos depois (JWT com
+   outro segredo; o PostgREST responde 401).
 4. Salve e **ative**. O endereço continua `https://api.fintria.com.br/auth/login`.
 5. Teste o login pelo app. Deu certo: apague o fluxo antigo. Deu errado: desative o novo e
    reative o antigo.
