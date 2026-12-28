@@ -39,6 +39,7 @@ export function newState() {
         ],
         character: CHARACTER(),
         taskAttributes: {},
+        connectorKeys: [],
         nextId: 100,
         calls: [],
         fail: new Set(),   // nomes de RPC que devem responder erro 500
@@ -105,6 +106,18 @@ function rpcHandlers(state) {
         set_task_attribute: (p) => {
             state.taskAttributes[p.p_task_id] = p.p_attribute;
             return [{ task_id: p.p_task_id, attribute: p.p_attribute }];
+        },
+        connector_keys: () => state.connectorKeys,
+        create_connector_key: (p) => {
+            const api_key = "dlu_" + "f".repeat(60) + String(state.nextId).padStart(4, "0");
+            const key = { key_id: state.nextId++, label: p.p_label, key_hint: api_key.slice(-4), created_at: new Date().toISOString(), last_used_at: null, revoked_at: null };
+            state.connectorKeys.unshift(key);
+            return [{ ...key, api_key }];
+        },
+        revoke_connector_key: (p) => {
+            const key = state.connectorKeys.find((k) => k.key_id === p.p_key_id);
+            key.revoked_at = new Date().toISOString();
+            return [{ key_id: key.key_id, revoked_at: key.revoked_at }];
         },
         onboarding_status: () => [state.onboarding],
         update_onboarding_progress: (p) => {

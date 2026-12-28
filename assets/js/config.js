@@ -14,6 +14,9 @@ export const CONFIG = {
         TIMEOUT: 10000
     },
 
+    // Endereço do conector MCP (pasta mcp/), mostrado no Perfil › Conta para cadastrar no Claude.
+    MCP_URL: "https://api.fintria.com.br/mcp",
+
     AUTH: {
         TOKEN_KEY: "dlu_token",
         USER_KEY: "dlu_user"

@@ -6,6 +6,11 @@ import {
     setupLogout
 } from "../../ui/logout.ui.js";
 
+import {
+    connectorSectionTemplate,
+    initConnectorSection
+} from "../../ui/connector.ui.js";
+
 
 /**
  * Retorna o template da aba Conta.
@@ -146,6 +151,8 @@ function getProfileAccountTemplate() {
                 </div>
             </article>
 
+            ${connectorSectionTemplate()}
+
             <article
                 class="
                     rounded-2xl
@@ -236,5 +243,7 @@ export function initAccountTab(
         getProfileAccountTemplate();
 
     setupLogout();
+
+    initConnectorSection(container);
 
 }

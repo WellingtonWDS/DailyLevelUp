@@ -19,6 +19,9 @@ jobs:
       - run: npm run test:e2e
       - name: CSS gerado está em dia
         run: npm run css && git diff --exit-code assets/css/tailwind.css
+      - name: Conector MCP
+        working-directory: mcp
+        run: npm ci && npm test
 
   banco:
     runs-on: ubuntu-latest

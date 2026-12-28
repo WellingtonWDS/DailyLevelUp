@@ -94,6 +94,12 @@ Regras em [`personagem.md`](personagem.md); banco na migração `003_personagem.
 - **Compatível com o banco antigo** ✅: sem a migração 003, o app segue igual, sem personagem.
 - Testes: 11 no banco, 8 unitários do desenho e 4 no navegador.
 
+## Conector do Claude ✅
+
+- **Conector MCP** (`mcp/`) para o Claude e o Claude Duet: resumo do dia, listar, criar e
+  concluir tarefas, recorrentes e personagem. Chave por pessoa, gerada e revogada no Perfil ›
+  Conta (migração `004_conector_claude.sql`); chama a API como a própria pessoa.
+
 ## Versão 1.2 — Laço diário ⏳
 
 O que faz a pessoa abrir o app amanhã.

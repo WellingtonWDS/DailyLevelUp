@@ -31,8 +31,9 @@ export function resetDatabase() {
  * Roda SQL como o usuário `userId` (o JWT que o PostgREST passaria) e devolve as linhas
  * do último comando como objetos. Erro do banco vira exceção com a mensagem do PostgreSQL.
  */
-export function sql(query, { userId = null } = {}) {
-    const claims = userId ? `SELECT set_config('request.jwt.claims', '${JSON.stringify({ sub: String(userId), role: "dlu_authenticated" })}', false);` : "";
+export function sql(query, { userId = null, claims: jwt = null } = {}) {
+    const payload = jwt ?? (userId ? { sub: String(userId), role: "dlu_authenticated" } : null);
+    const claims = payload ? `SELECT set_config('request.jwt.claims', '${JSON.stringify(payload)}', false);` : "";
     try {
         const out = psql(["-d", DB, "-At", "-c", `${claims}`, "-c", `WITH r AS (${query.replace(/;\s*$/, "")}) SELECT COALESCE(jsonb_agg(r), '[]') FROM r`]);
         return JSON.parse(out.trim().split("\n").at(-1));
