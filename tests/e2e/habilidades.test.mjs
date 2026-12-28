@@ -19,10 +19,20 @@ test("Hoje leva à árvore, que desbloqueia e refaz", async () => {
         await page.locator("[data-today-skills]").getByText("3 PH livres").click();
         await page.locator("#page-title").getByText("Habilidades").waitFor();
         assert.equal(await page.locator("[data-branch]").count(), 5);
-        await page.locator('[data-node="CHARISMA_3"]').getByText("Chega com os Times").waitFor();
+        assert.equal(await page.locator("[data-node]").count(), 15);
+        await page.locator('[data-node="CHARISMA_3"]').click();
+        await page.locator("#skills-detail").getByText("Chega com os Times").waitFor();
+        assert.equal(await page.locator('[data-node="VIGOR_1"]').getAttribute("data-state"), "available");
 
+        await page.locator('[data-node="VIGOR_1"]').click();
         await page.locator('[data-unlock="VIGOR_1"]').click();
-        await page.locator('[data-node="VIGOR_1"]').getByText("Desbloqueada").waitFor();
+        await page.locator("#skills-detail").getByText("Desbloqueada").waitFor();
+        assert.equal(await page.locator('[data-node="VIGOR_1"]').getAttribute("data-state"), "unlocked");
+
+        // Pelo teclado também.
+        await page.locator('[data-node="SPIRIT_2"]').focus();
+        await page.keyboard.press("Enter");
+        await page.locator("#skills-detail").getByText("camada II").waitFor();
         assert.equal(call(state, "unlock_skill").body.p_node_key, "VIGOR_1");
         await page.locator("#skills-points").getByText("2 PH livres").waitFor();
 
