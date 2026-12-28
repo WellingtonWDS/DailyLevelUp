@@ -8,7 +8,7 @@
  * Sem a migração 005 no banco, mostra o painel antigo (Estatísticas).
  */
 
-import { getToday, setDailyGoal, openDailyChest, collectExpedition, GOALS } from "../services/today.service.js";
+import { getToday, setDailyGoal, openDailyChest, collectExpedition, getPoints, GOALS } from "../services/today.service.js";
 import { getSkillTree, getStreakRecovery, recoverStreak } from "../services/skills.service.js";
 import { getTasks, completeTask } from "../services/tasks.service.js";
 import { refreshCharacter } from "../character/character.controller.js";
@@ -40,7 +40,7 @@ const bar = (value, max, color = "bg-purple-500") => {
 // Efeito do marco de sequência no retrato (7, 30, 100 e 365 dias).
 const AURAS = [[365, "ring-yellow-400"], [100, "ring-purple-400"], [30, "ring-sky-400"], [7, "ring-orange-400"]];
 
-function heroCard(character, day, skills) {
+function heroCard(character, day, skills, points) {
 
     const aura = AURAS.find(([days]) => day.current_streak >= days)?.[1];
 
@@ -57,7 +57,10 @@ function heroCard(character, day, skills) {
                 ${who}
                 <div class="mt-2 flex flex-wrap gap-2 text-xs">
                     <span class="rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-1 text-orange-300">🔥 ${day.current_streak} ${day.current_streak === 1 ? "dia" : "dias"}</span>
-                    <span class="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-2 py-1 text-yellow-300" data-today-gold>🪙 ${formatNumber(day.gold ?? 0)} de ouro</span>
+                    <span class="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-2 py-1 text-yellow-300" data-today-gold
+                          title="Ouro: moeda do jogo (expedição, missões e baú). Não compra recompensas reais.">🪙 ${formatNumber(day.gold ?? 0)} de ouro</span>
+                    ${points === null ? "" : `<a href="#rewards" class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-sky-300 hover:bg-sky-500/20" data-today-points
+                          title="Pontos: vêm só de tarefas concluídas e compram as recompensas da vida real.">⭐ ${formatNumber(points)} pontos</a>`}
                 </div>
                 ${skills ? `<a href="#skills" class="mt-2 inline-block text-xs text-purple-300 hover:underline" data-today-skills>
                     🌳 Árvore de habilidades${skills.points.available > 0 ? ` · ${skills.points.available} PH livres` : ""}</a>` : ""}
@@ -167,7 +170,7 @@ function missionsCard(day) {
         <article class="${CARD}" id="today-missions">
             <div class="flex items-center justify-between gap-3">
                 <h2 class="font-semibold">Missões de hoje</h2>
-                <span class="text-xs text-gray-500">renovam à meia-noite</span>
+                <span class="text-xs text-gray-500">pagam ouro · renovam à meia-noite</span>
             </div>
             <ul class="mt-4 space-y-4">${missions}</ul>
             <div class="mt-4 border-t border-[#2A2A2A] pt-4">${chest}</div>
@@ -216,9 +219,10 @@ async function render() {
 
     if (!root?.isConnected) return;
 
-    const [day, tasks, character, skills, recovery] = await Promise.all([
+    const [day, tasks, character, skills, recovery, points] = await Promise.all([
         getToday(), getTasks(), refreshCharacter(),
-        getSkillTree().catch(() => null), getStreakRecovery().catch(() => null) // sem a 006, somem
+        getSkillTree().catch(() => null), getStreakRecovery().catch(() => null), // sem a 006, somem
+        getPoints().catch(() => null)
     ]);
 
     if (day.success && !day.available) {
@@ -243,7 +247,7 @@ async function render() {
         <div class="grid gap-5 lg:grid-cols-2">
             <div class="space-y-5">
                 ${recoveryCard(recovery?.data)}
-                ${heroCard(character, d, skills?.data)}
+                ${heroCard(character, d, skills?.data, points)}
                 ${goalCard(d)}
                 ${tasksCard(tasks.success ? tasks.data : [], d.today)}
             </div>

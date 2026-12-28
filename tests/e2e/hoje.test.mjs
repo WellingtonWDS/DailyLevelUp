@@ -22,6 +22,8 @@ test("Hoje é a página inicial: meta, missões, expedição e tarefas do dia", 
         await page.locator("#today-missions").getByText("Cumpra as 3 missões para abrir o baú do dia.").waitFor();
         await page.locator("#today-tasks").getByText("Ler 10 páginas").waitFor();
         await page.locator("#today-hero").getByText("Thor").waitFor();
+        await page.locator("[data-today-gold]").getByText("40 de ouro").waitFor();
+        await page.locator("[data-today-points]").getByText(`${state.points} pontos`).waitFor();
         assert.equal(await page.locator('[data-page="today"][aria-current="page"], [data-page="today"].nav-active-bg').count() > 0, true);
         assert.deepEqual(app.errors, []);
     } finally { await app.close(); }

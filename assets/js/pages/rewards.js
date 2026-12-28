@@ -336,7 +336,7 @@ function getRewardsPageTemplate() {
                            bg-[#1E1E1E] p-4"
                 >
                     <p class="text-xs text-gray-400">
-                        Seus pontos
+                        ⭐ Seus pontos
                     </p>
 
                     <p
@@ -418,6 +418,11 @@ function getRewardsPageTemplate() {
 
                     <p class="mt-1 text-xs text-gray-500">
                         Troque seus pontos por momentos que valorizem seu esforço.
+                    </p>
+
+                    <p class="mt-1 text-xs text-gray-500" data-currency-note>
+                        ⭐ Pontos vêm só de tarefas concluídas e compram recompensas da vida real.
+                        🪙 Ouro (expedição, missões e baú) fica no jogo e não compra recompensas.
                     </p>
                 </div>
 

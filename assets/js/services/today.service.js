@@ -33,3 +33,9 @@ export async function openDailyChest() {
 export async function collectExpedition() {
     return firstRow(await rpc("collect_expedition"), "A API não retornou a coleta.");
 }
+
+/** Saldo de pontos (moeda das recompensas reais), para mostrar ao lado do ouro. */
+export async function getPoints() {
+    const response = await rpc("dashboard");
+    return response.success && Array.isArray(response.data) ? response.data[0]?.available_points ?? null : null;
+}
