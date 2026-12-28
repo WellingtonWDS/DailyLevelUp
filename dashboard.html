@@ -10,6 +10,10 @@
 
   <title>Daily Level Up - Dashboard</title>
 
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#110e21">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./assets/css/tailwind.css">
 
   <style>
@@ -419,6 +423,7 @@
             <span data-hud-streak class="flex items-center gap-1 rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-orange-300" title="Sequência de dias">🔥 <span data-n>0</span></span>
             <span data-hud-gold class="hidden items-center gap-1 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-2 py-1 text-yellow-300 [&:not(.hidden)]:flex" title="Ouro: moeda do jogo">🪙 <span data-n>0</span></span>
             <span data-hud-points class="hidden items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-sky-300 sm:flex" title="Pontos: trocados por recompensas reais">⭐ <span data-n>0</span></span>
+            <button type="button" data-install-app class="hidden rounded-lg border border-purple-500/50 bg-purple-500/15 px-2 py-1 text-sm text-purple-200 hover:bg-purple-500/25" aria-label="Instalar o app" title="Instalar o app">📲<span class="ml-1 hidden sm:inline">Instalar</span></button>
             <button type="button" data-hud-sound class="rounded-lg border border-game-edge2 px-2 py-1 text-sm hover:border-purple-500/50" aria-label="Som dos efeitos">🔊</button>
           </div>
         </div>

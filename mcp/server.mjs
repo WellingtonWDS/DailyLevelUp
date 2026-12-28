@@ -14,6 +14,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createDlu } from "./dlu.mjs";
 import { TOOLS, runTool } from "./tools.mjs";
+import { startPushWorker } from "./push.mjs";
 
 const MAX_BODY = 256 * 1024;
 
@@ -100,4 +101,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const port = Number(process.env.PORT ?? 3333);
     const dlu = createDlu({ apiUrl: process.env.DLU_API_URL, jwtSecret: process.env.DLU_JWT_SECRET });
     createApp(dlu).listen(port, () => console.log(`Conector MCP do Daily Level Up na porta ${port}, caminho /mcp`));
+    startPushWorker(dlu);
 }

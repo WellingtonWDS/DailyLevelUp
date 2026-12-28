@@ -117,8 +117,12 @@ O que faz a pessoa abrir o app amanhã. Banco na migração `005_laco_diario.sql
 - **Ouro** ✅ como segunda moeda (os pontos continuam só para recompensas da vida real). A loja
   do jogo vem na 1.4.
 - **Conector do Claude** ✅ o `resumo_do_dia` inclui meta, missões, baú, ouro e expedição.
-- **Lembretes** ⏳ segunda etapa: app instalável (PWA) com notificação no horário escolhido,
-  e-mail pelo n8n e aviso noturno se a sequência estiver em risco.
+- **App instalável** ✅ PWA (manifesto, ícones, service worker com reserva sem internet e botão
+  "📲 Instalar" no HUD quando o navegador oferece).
+- **Lembretes** ✅ notificação no horário escolhido (6 h a 20 h) se a meta não foi cumprida e
+  aviso às 21 h se a sequência está em risco, no máximo um de cada por dia; ativados em
+  Perfil › Conta. Banco na migração `009_notificacoes.sql`; envio pelo conector (`mcp/push.mjs`).
+  E-mail pelo n8n ⏳. Widget na tela inicial precisa de app nativo: fora do escopo por enquanto.
 - Testes: 10 no banco e 5 no navegador.
 
 ## Versão 1.3 — Árvore de habilidades 🔜

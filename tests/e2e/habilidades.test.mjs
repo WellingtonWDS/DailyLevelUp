@@ -18,6 +18,7 @@ test("Hoje leva à árvore, que desbloqueia e refaz", async () => {
         await page.goto(`${server.url}/dashboard.html#today`);
         await page.locator("[data-today-skills]").getByText("3 PH livres").click();
         await page.locator("#page-title").getByText("Habilidades").waitFor();
+        await page.locator("[data-tree]").waitFor(); // o título muda antes de a árvore chegar da API
         assert.equal(await page.locator("[data-branch]").count(), 5);
         assert.equal(await page.locator("[data-node]").count(), 60);
 

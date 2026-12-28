@@ -33,6 +33,9 @@ import {
     resetRegisterForm,
     setAuthControlsDisabled
 } from "../ui/auth.ui.js";
+import { registerPwa } from "../pwa.js";
+
+registerPwa();
 
 /**
  * Validação simples de e-mail.

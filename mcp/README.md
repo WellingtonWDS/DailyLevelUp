@@ -86,6 +86,23 @@ docker run -d --name dlu-mcp --restart unless-stopped --network REDE_DO_POSTGRES
 Se o conector ficar em outro endereço, troque `MCP_URL` em `assets/js/config.js` (é o que o
 Perfil mostra para a pessoa copiar).
 
+## Notificações no celular
+
+O mesmo contêiner envia os lembretes do app instalado (migração `009_notificacoes.sql`):
+a cada 5 minutos pergunta ao banco o que mandar (`api.push_due`, que só responde a um JWT com
+`"purpose": "push"`) e entrega pelo Web Push. Sem as chaves abaixo, o envio fica desligado e o
+conector funciona igual.
+
+| Variável | O que é |
+|---|---|
+| `VAPID_PUBLIC_KEY` | Chave pública VAPID; a mesma vai para o banco com `game.configure_push` |
+| `VAPID_PRIVATE_KEY` | Chave privada VAPID. **Nunca no repositório.** |
+| `VAPID_SUBJECT` | Opcional: contato do remetente (`mailto:` ou `https://`); padrão, o endereço do app |
+
+Para gerar o par uma vez: `docker run --rm node:22-alpine npx -y web-push generate-vapid-keys`.
+Ponha as duas no arquivo de variáveis do contêiner, rode
+`SELECT game.configure_push('<chave pública>');` no banco e recrie o contêiner.
+
 ## Cadastrar no Claude
 
 Em claude.ai › Personalizar › Conectores › Adicionar conector personalizado:

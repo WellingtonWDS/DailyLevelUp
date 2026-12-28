@@ -6,7 +6,7 @@ import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 
 export const VALID_TOKEN = `x.${Buffer.from(JSON.stringify({ exp: 4102444800 })).toString("base64url")}.y`; // vence em 2100
 export const EXPIRED_TOKEN = `x.${Buffer.from(JSON.stringify({ exp: 1000 })).toString("base64url")}.y`;
@@ -43,6 +43,7 @@ export function newState() {
         connectorKeys: [],
         day: DAY(),
         skills: SKILLS(),
+        push: { public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U", enabled: true, reminder_hour: 19, night_warning: true, devices: 0 },
         recovery: { available: false, reason: "Não há sequência quebrada ontem para recuperar.", missed_date: null, lost_streak: 0, cost: 300, gold: 40 },
         nextId: 100,
         calls: [],
@@ -150,6 +151,11 @@ function rpcHandlers(state) {
             return [{ task_id: p.p_task_id, attribute: p.p_attribute }];
         },
         today: () => [state.day],
+        push_config: () => [state.push],
+        set_reminders: (p) => {
+            Object.assign(state.push, { enabled: p.p_enabled, reminder_hour: p.p_reminder_hour, night_warning: p.p_night_warning });
+            return [{ enabled: p.p_enabled, reminder_hour: p.p_reminder_hour, night_warning: p.p_night_warning }];
+        },
         set_daily_goal: (p) => {
             const xp = { LEVE: 10, REGULAR: 25, INTENSA: 50 }[p.p_goal];
             Object.assign(state.day, { goal: p.p_goal, goal_xp: xp, goal_met: state.day.goal_progress >= xp });
@@ -211,9 +217,10 @@ function rpcHandlers(state) {
 }
 
 /** Abre o navegador com a API simulada. `login` decide a resposta do /auth/login. */
-export async function openApp(server, state, { viewport = { width: 1280, height: 860 }, token = VALID_TOKEN, login } = {}) {
+export async function openApp(server, state, { viewport = { width: 1280, height: 860 }, token = VALID_TOKEN, login, serviceWorkers = "block" } = {}) {
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport });
+    // O service worker fica bloqueado por padrão para não interferir na API simulada; o teste do PWA o liga.
+    const page = await browser.newPage({ viewport, serviceWorkers });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     const handlers = rpcHandlers(state);

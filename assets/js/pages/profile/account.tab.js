@@ -10,6 +10,7 @@ import {
     connectorSectionTemplate,
     initConnectorSection
 } from "../../ui/connector.ui.js";
+import { notificationsSectionTemplate, initNotificationsSection } from "../../ui/notifications.ui.js";
 
 
 /**
@@ -151,6 +152,8 @@ function getProfileAccountTemplate() {
                 </div>
             </article>
 
+            ${notificationsSectionTemplate()}
+
             ${connectorSectionTemplate()}
 
             <article
@@ -245,5 +248,6 @@ export function initAccountTab(
     setupLogout();
 
     initConnectorSection(container);
+    initNotificationsSection(container);
 
 }

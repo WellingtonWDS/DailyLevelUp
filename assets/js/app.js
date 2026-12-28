@@ -53,6 +53,7 @@ import {
 } from "./ui/logout.ui.js";
 
 import { initializeHud } from "./ui/hud.ui.js";
+import { registerPwa } from "./pwa.js";
 
 import {
     initializeOnboarding
@@ -273,6 +274,7 @@ async function initApplication() {
 
     setupLogout();
     initializeHud();
+    registerPwa();
 
     registerApplicationRoutes();
 

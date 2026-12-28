@@ -1,0 +1,22 @@
+{
+    "name": "Daily Level Up",
+    "short_name": "Level Up",
+    "description": "Hábitos e tarefas que viram XP, nível e sequência.",
+    "lang": "pt-BR",
+    "id": "./dashboard.html",
+    "start_url": "./dashboard.html#today",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#0c0a18",
+    "theme_color": "#110e21",
+    "icons": [
+        { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Hoje", "url": "./dashboard.html#today" },
+        { "name": "Tarefas", "url": "./dashboard.html#tasks" }
+    ]
+}

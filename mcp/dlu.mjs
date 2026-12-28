@@ -78,6 +78,11 @@ export function createDlu({ apiUrl, jwtSecret, fetchImpl = fetch, now = () => Da
         return { rpc: (name, params) => rpc(name, params, token()) };
     }
 
-    return { resolveKey, forUser };
+    /** Chamadas de serviço (sem pessoa), com um JWT de propósito próprio, como o envio de notificações. */
+    const asService = (purpose) => ({
+        rpc: (name, params) => rpc(name, params, signJwt({ role: "dlu_authenticated", purpose }, jwtSecret, 60))
+    });
+
+    return { resolveKey, forUser, asService };
 
 }
