@@ -34,7 +34,7 @@ export function resetDatabase() {
 export function sql(query, { userId = null } = {}) {
     const claims = userId ? `SELECT set_config('request.jwt.claims', '${JSON.stringify({ sub: String(userId), role: "dlu_authenticated" })}', false);` : "";
     try {
-        const out = psql(["-d", DB, "-At", "-c", `${claims}`, "-c", `WITH r AS (${query.replace(/;\s*$/, "")}) SELECT COALESCE(json_agg(r), '[]') FROM r`]);
+        const out = psql(["-d", DB, "-At", "-c", `${claims}`, "-c", `WITH r AS (${query.replace(/;\s*$/, "")}) SELECT COALESCE(jsonb_agg(r), '[]') FROM r`]);
         return JSON.parse(out.trim().split("\n").at(-1));
     } catch (error) {
         const message = String(error.stderr || error.message).match(/ERROR:\s+(.*)/)?.[1] ?? String(error.stderr || error.message);
