@@ -7,6 +7,7 @@
 
 import { rpc } from "../api.js";
 import { firstRow, invalidIdResponse, rowList, toPositiveId } from "../shared/normalize.js";
+import { getTaskAttributes, saveAttribute, withAttributes } from "./character.service.js";
 
 const INVALID_ID = "O identificador da tarefa é inválido.";
 
@@ -20,11 +21,14 @@ function taskPayload(taskData) {
 }
 
 export async function getTasks() {
-    return rowList(await rpc("tasks"), "A API retornou um formato inesperado para as tarefas.");
+    const [tasks, attributes] = await Promise.all([rpc("tasks"), getTaskAttributes()]);
+    return withAttributes(rowList(tasks, "A API retornou um formato inesperado para as tarefas."), attributes, "task_id");
 }
 
+const saveTaskAttribute = (response, taskData) => saveAttribute(response, taskData.attribute, "set_task_attribute", "task_id");
+
 export async function createTask(taskData) {
-    return firstRow(await rpc("create_task", taskPayload(taskData)), "A API não retornou a tarefa criada.");
+    return saveTaskAttribute(firstRow(await rpc("create_task", taskPayload(taskData)), "A API não retornou a tarefa criada."), taskData);
 }
 
 export async function updateTask(taskId, taskData) {
@@ -34,10 +38,10 @@ export async function updateTask(taskId, taskData) {
         return invalidIdResponse(INVALID_ID);
     }
 
-    return firstRow(
+    return saveTaskAttribute(firstRow(
         await rpc("update_task", { p_task_id: id, ...taskPayload(taskData) }),
         "A API não retornou a tarefa atualizada."
-    );
+    ), taskData);
 }
 
 export async function completeTask(taskId) {

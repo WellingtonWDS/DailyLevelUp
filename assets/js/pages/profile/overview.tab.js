@@ -6,6 +6,29 @@ import {
     icon
 } from "../../ui/icons.ui.js";
 
+import { refreshCharacter, editCharacter } from "../../character/character.controller.js";
+import { renderCharacterCard } from "../../character/character-card.ui.js";
+
+/**
+ * Mostra o personagem no topo. Sem personagem (ou sem a migração 003), fica o texto simples.
+ */
+async function loadCharacterCard() {
+
+    const character = await refreshCharacter();
+    const container = document.getElementById("profile-character");
+
+    if (!character || !container) {
+        return;
+    }
+
+    renderCharacterCard(container, character, {
+        onEdit: async (current) => {
+            if (await editCharacter(current)) loadCharacterCard();
+        }
+    });
+
+}
+
 /**
  * Atividades do calendário indexadas pela data.
  */
@@ -38,59 +61,14 @@ function getProfileOverviewTemplate() {
     return `
         <section class="space-y-5">
 
-            <article
-                class="
-                    rounded-2xl
-                    border
-                    border-[#2A2A2A]
-                    bg-[#1E1E1E]
-                    p-6
-                "
-            >
-                <div
-                    class="
-                        flex
-                        flex-col
-                        gap-5
-                        sm:flex-row
-                        sm:items-center
-                    "
-                >
-
-                    <div
-                        class="
-                            flex
-                            h-20
-                            w-20
-                            items-center
-                            justify-center
-                            rounded-full
-                            border
-                            border-purple-500/30
-                            bg-purple-500/10
-                            text-purple-400
-                        "
-                        aria-hidden="true"
-                    >
-                        ${icon(
-                            "user",
-                            "h-10 w-10"
-                        )}
-                    </div>
-
-                    <div>
-                        <h2 class="text-xl font-bold">
-                            Seu perfil
-                        </h2>
-
-                        <p class="mt-1 text-sm text-gray-400">
-                            Acompanhe sua identidade e sua jornada
-                            no Daily Level Up.
-                        </p>
-                    </div>
-
-                </div>
-            </article>
+            <div id="profile-character">
+                <article class="rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-6">
+                    <h2 class="text-xl font-bold">Seu perfil</h2>
+                    <p class="mt-1 text-sm text-gray-400">
+                        Acompanhe sua identidade e sua jornada no Daily Level Up.
+                    </p>
+                </article>
+            </div>
 
             <article
                 class="
@@ -2259,7 +2237,13 @@ export async function initOverviewTab(
     container.innerHTML =
         getProfileOverviewTemplate();
 
-    await loadConsistencyCalendar();
+    // Personagem criado com o perfil aberto por trás (primeiro acesso).
+    window.addEventListener("character:changed", loadCharacterCard, { once: true });
+
+    await Promise.all([
+        loadCharacterCard(),
+        loadConsistencyCalendar()
+    ]);
 
 }
 

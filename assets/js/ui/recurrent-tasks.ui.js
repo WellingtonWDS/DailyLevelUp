@@ -17,6 +17,7 @@ import {
 } from "../ui/icons.ui.js";
 
 import { getElement } from "../shared/dom.js";
+import { attributeBadge, attributeFieldset, getSelectedAttribute, setSelectedAttribute } from "./attribute.ui.js";
 import { escapeHtml, formatNumber, formatDateTime } from "../shared/format.js";
 
 function formatDate(value) {
@@ -799,6 +800,8 @@ function createRecurrentTaskCard(
                     )}
                 </span>
 
+                ${attributeBadge(recurrentTask.attribute)}
+
             </div>
 
             <div
@@ -1405,6 +1408,8 @@ export function getRecurrentTaskModalTemplate() {
                         </div>
 
                     </div>
+
+                    ${attributeFieldset("recurrent-task-attribute")}
 
                     <div
                         id="recurrent-task-daily-fields"
@@ -2034,6 +2039,8 @@ export function openRecurrentTaskModal(
         elements.weightId.value =
             recurrentTask.weight_id || 1;
 
+        setSelectedAttribute(elements.form, "recurrent-task-attribute", recurrentTask.attribute);
+
         elements.intervalValue.value =
             recurrentTask.interval_value || 1;
 
@@ -2202,6 +2209,9 @@ export function getRecurrentTaskFormData(
             Number(
                 elements.weightId.value
             ),
+
+        attribute:
+            getSelectedAttribute(elements.form, "recurrent-task-attribute"),
 
         intervalValue:
             frequency === "DAILY"

@@ -37,12 +37,25 @@ export function newState() {
         rewards: [
             { reward_id: 1, title: "Café especial", description: null, points_cost: 20, minimum_level: 1, meets_level_requirement: true, has_enough_points: true, can_redeem: true, is_custom: true, can_edit: true, can_delete: true, can_hide: false, redemption_count: 0, is_active: true, category: null, reward_type: null }
         ],
+        character: CHARACTER(),
+        taskAttributes: {},
         nextId: 100,
         calls: [],
         fail: new Set(),   // nomes de RPC que devem responder erro 500
+        missing: new Set(), // nomes de RPC que respondem 404 (banco sem a migração)
         delay: 0           // atraso em ms de cada resposta
     };
 }
+
+const ATTRS = ["VIGOR", "INTELLECT", "SPIRIT", "CHARISMA", "DISCIPLINE"];
+const attributes = (levels = {}) => ATTRS.map((attribute) => ({ attribute, xp: 0, level: levels[attribute] ?? 1, level_xp: 0, next_level_xp: 20 }));
+
+export const CHARACTER = () => ({
+    name: "Thor", appearance: { skin: "media", hair: "curto", hairColor: "preto", tunic: "verde" }, focus: ["VIGOR"],
+    created_at: new Date().toISOString(), focus_bonus_until: new Date(Date.now() + 28 * 864e5).toISOString(),
+    day_one: { attributes: attributes() }, attributes: attributes({ VIGOR: 3, INTELLECT: 2 }),
+    current_level: 3, current_xp: 120, rank: "NOVATO"
+});
 
 function rpcHandlers(state) {
     const today = new Date().toISOString().slice(0, 10);
@@ -64,13 +77,34 @@ function rpcHandlers(state) {
             const task = state.tasks.find((t) => t.task_id === p.p_task_id);
             task.status = "COMPLETED";
             state.points += 5;
-            return [{ task_id: task.task_id, xp_awarded: 10, base_xp_reward: 10, points_awarded: 5, leveled_up: false, current_level: 3, achievements_unlocked: [], completed_at: new Date().toISOString() }];
+            const attribute = state.taskAttributes[task.task_id] ?? "DISCIPLINE";
+            const focus = state.character?.focus?.includes(attribute) ?? false;
+            return [{
+                task_id: task.task_id, xp_awarded: 10, base_xp_reward: 10, points_awarded: 5, leveled_up: false, current_level: 3, achievements_unlocked: [], completed_at: new Date().toISOString(),
+                attribute, attribute_xp_awarded: focus ? 11 : 10, focus_bonus: focus, attribute_xp: 30, attribute_level: 2, attribute_leveled_up: true
+            }];
         },
         redeem_reward: (p) => {
             const reward = state.rewards.find((r) => r.reward_id === p.p_reward_id);
             state.points -= reward.points_cost;
             reward.redemption_count++;
             return [{ reward_id: reward.reward_id, title: reward.title, points_spent: reward.points_cost, remaining_points: state.points, redemption_count: reward.redemption_count, purchased_at: new Date().toISOString(), achievements_unlocked: [] }];
+        },
+        character: () => (state.character ? [state.character] : []),
+        create_character: (p) => {
+            state.character = { ...CHARACTER(), name: p.p_name, appearance: p.p_appearance, focus: p.p_focus, attributes: attributes() };
+            state.character.day_one = { attributes: attributes() };
+            return [state.character];
+        },
+        update_character: (p) => {
+            state.character = { ...state.character, name: p.p_name, appearance: p.p_appearance, focus: p.p_focus };
+            return [state.character];
+        },
+        task_attributes: () => Object.entries(state.taskAttributes).map(([task_id, attribute]) => ({ task_id: Number(task_id), attribute })),
+        recurrent_task_attributes: () => [],
+        set_task_attribute: (p) => {
+            state.taskAttributes[p.p_task_id] = p.p_attribute;
+            return [{ task_id: p.p_task_id, attribute: p.p_attribute }];
         },
         onboarding_status: () => [state.onboarding],
         update_onboarding_progress: (p) => {
@@ -113,6 +147,7 @@ export async function openApp(server, state, { viewport = { width: 1280, height:
         const name = path.replace("/rpc/", "");
         if (req.headers().authorization !== `Bearer ${VALID_TOKEN}`) return json(401, { message: "JWT expired" });
         if (state.fail.has(name)) return json(500, { message: "Erro interno simulado." });
+        if (state.missing.has(name)) return json(404, { message: `RPC não simulada: ${name}` });
         const handler = handlers[name];
         return handler ? json(200, handler(body)) : json(404, { message: `RPC não simulada: ${name}` });
     });

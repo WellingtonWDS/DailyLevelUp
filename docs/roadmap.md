@@ -70,26 +70,29 @@ Objetivo: uma aplicação estável, funcional e compreensível para quem acabou 
 
 ---
 
-## Versão 1.1 — O personagem ⏳
+## Versão 1.1 — O personagem ✅
 
 O coração da proposta: a pessoa passa a ter um personagem que reflete os hábitos.
+Regras em [`personagem.md`](personagem.md); banco na migração `003_personagem.sql`.
 
-- **Criação do personagem** no guia inicial: nome, aparência básica e 1 ou 2 áreas de foco.
-- **Retrato do dia 1** guardado na criação (base de toda comparação).
-- **Área nas tarefas** (Vigor, Intelecto, Espírito, Carisma, Disciplina), avulsas e recorrentes;
-  tarefas antigas entram como Disciplina e podem ser editadas.
-- **XP por atributo** e nível de cada atributo, além do nível geral que já existe.
-- **Radar de atributos** com o dia 1 sobreposto, no Perfil › Visão geral.
-- **Patentes** pelo nível geral (Aprendiz → Aventureiro → Veterano → Mestre → Lenda), aproveitando
-  os títulos que já existem.
-- **Personagem em pixel art 64×64**, montado em camadas no navegador, no topo do app (busto) e
-  no perfil (corpo inteiro), com as primeiras peças de visual.
-- **Sistema de encaixes pronto desde já** (cabeça, ombros, peitoral, braços, mãos, cintura,
-  pernas, pés, capa, mãos principal e secundária, aura), mesmo sem itens: a 1.4 só cadastra
-  equipamentos, sem refazer o boneco.
-
-Depende de: banco versionado e o pacote inicial de peças (regras e prova em
-[`personagem.md`](personagem.md), seção 3).
+- **Criação do personagem** ✅ no primeiro acesso, antes do guia inicial: nome, aparência
+  (pele, cabelo, cor do cabelo, túnica) e 1 ou 2 áreas de foco (+10% de XP nelas por 4 semanas).
+  Editável no Perfil.
+- **Retrato do dia 1** ✅ guardado na criação; editar o personagem não muda o retrato.
+- **Área nas tarefas** ✅ (Vigor, Intelecto, Espírito, Carisma, Disciplina), avulsas e
+  recorrentes; a tarefa gerada herda a área da recorrente; sem área conta como Disciplina.
+- **XP por atributo** ✅ igual ao XP geral da tarefa, com curva própria (20 × n^1,2 por nível);
+  o aviso de conclusão mostra o ganho e quando o atributo sobe de nível.
+- **Radar de atributos** ✅ com o dia 1 sobreposto, e barras de cada atributo, no Perfil ›
+  Visão geral.
+- **Patentes** ✅ pelo nível geral: Novato → Aprendiz (5) → Aventureiro (10) → Veterano (20) →
+  Mestre (35) → Lenda (50), com a moldura mudando de material.
+- **Personagem em pixel art 64×64** ✅ montado em camadas no navegador: busto no cabeçalho e
+  corpo inteiro no perfil, respirando e piscando.
+- **Sistema de encaixes pronto** ✅ (17 camadas; capa e aura com parte de trás e da frente; item
+  pode esconder camadas, como o elmo esconde o cabelo): a 1.4 só cadastra equipamentos.
+- **Compatível com o banco antigo** ✅: sem a migração 003, o app segue igual, sem personagem.
+- Testes: 11 no banco, 8 unitários do desenho e 4 no navegador.
 
 ## Versão 1.2 — Laço diário ⏳
 

@@ -7,6 +7,10 @@
 
 import { rpc } from "../api.js";
 import { firstRow, invalidIdResponse, rowList, toPositiveId } from "../shared/normalize.js";
+import { getRecurrentTaskAttributes, saveAttribute, withAttributes } from "./character.service.js";
+
+const saveRecurrentAttribute = (response, data) =>
+    saveAttribute(response, data.attribute, "set_recurrent_task_attribute", "recurrent_task_id");
 
 const INVALID_ID = "O identificador da tarefa recorrente é inválido.";
 
@@ -38,14 +42,19 @@ export function recurrentTaskPayload(data) {
 }
 
 export async function getRecurrentTasks() {
-    return rowList(await rpc("recurrent_tasks"), "A API retornou um formato inesperado para as tarefas recorrentes.");
+    const [tasks, attributes] = await Promise.all([rpc("recurrent_tasks"), getRecurrentTaskAttributes()]);
+    return withAttributes(
+        rowList(tasks, "A API retornou um formato inesperado para as tarefas recorrentes."),
+        attributes,
+        "recurrent_task_id"
+    );
 }
 
 export async function createRecurrentTask(data) {
-    return firstRow(
+    return saveRecurrentAttribute(firstRow(
         await rpc("create_recurrent_task", recurrentTaskPayload(data)),
         "A API não retornou a tarefa recorrente criada."
-    );
+    ), data);
 }
 
 export async function updateRecurrentTask(recurrentTaskId, data) {
@@ -55,10 +64,10 @@ export async function updateRecurrentTask(recurrentTaskId, data) {
         return invalidIdResponse(INVALID_ID);
     }
 
-    return firstRow(
+    return saveRecurrentAttribute(firstRow(
         await rpc("update_recurrent_task", { p_recurrent_task_id: id, ...recurrentTaskPayload(data) }),
         "A API não retornou a tarefa recorrente atualizada."
-    );
+    ), data);
 }
 
 /**

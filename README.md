@@ -70,6 +70,7 @@ assets/
     pages/                 controla cada tela (eventos, estado, chamadas aos services)
     ui/                    monta o HTML de cada tela e componentes (toast, modal, ícones)
     onboarding/            guia inicial (passos, configuração e controle)
+    character/             personagem: pixel art em camadas, atributos, criação e cartão do perfil
 n8n/                       fluxos de login, cadastro e troca de senha, prontos para importar
 database/migrations/       mudanças no banco, numeradas e na ordem de aplicar (001 = estrutura atual)
 database/configuracao.sql  níveis, pesos, conquistas e demais dados do jogo (para o banco de teste)

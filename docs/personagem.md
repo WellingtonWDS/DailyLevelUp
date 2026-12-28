@@ -19,12 +19,12 @@ Três perguntas guiam cada mecânica:
 
 ## 1. Criação do personagem
 
-No guia inicial, depois do cadastro:
+No primeiro acesso, antes do guia inicial:
 
-- **Nome e aparência** básica (corpo, pele, cabelo, roupa simples de iniciante).
+- **Nome e aparência** básica (pele, cabelo, cor do cabelo, túnica de iniciante).
 - **Foco inicial**: a pessoa escolhe 1 ou 2 áreas da vida que quer melhorar (ver atributos).
   O foco dá +10% de XP no atributo escolhido nas primeiras 4 semanas e define as primeiras
-  missões sugeridas. Pode ser trocado depois.
+  missões sugeridas. Pode ser trocado depois, mas o prazo das 4 semanas conta da criação.
 - **Retrato do dia 1**: o sistema guarda a ficha do personagem no momento da criação
   (aparência, atributos, nível). É a base de toda comparação "antes × hoje".
 

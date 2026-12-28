@@ -48,6 +48,10 @@ import {
     initializeOnboarding
 } from "./onboarding/onboarding.controller.js";
 
+import {
+    initializeCharacter
+} from "./character/character.controller.js";
+
 /**
  * Renderiza uma página ainda não implementada.
  */
@@ -237,6 +241,11 @@ async function initApplication() {
      * pendentes após iniciar a aplicação.
      */
     await refreshAchievementBadges();
+
+    /*
+     * Quem ainda não tem personagem cria antes do guia.
+     */
+    await initializeCharacter();
 
     /*
      * O Guia Inicial só é consultado depois que

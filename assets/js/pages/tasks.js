@@ -47,6 +47,7 @@ import {
     showSuccessToast,
     showErrorToast,
     showWarningToast,
+    showInfoToast,
     showLevelUpToast,
     showAchievementUnlockedToast,
     showStreakToast
@@ -55,6 +56,9 @@ import {
 import {
     showFab
 } from "../ui/fab.ui.js";
+
+import { getAttribute } from "../character/attributes.js";
+import { refreshCharacter } from "../character/character.controller.js";
 
 import {
     initRecurrentTasksPage,
@@ -105,6 +109,22 @@ function renderFilteredTasks(elements) {
         filteredTasks,
         tasksCache
     );
+
+}
+
+/**
+ * "+55 XP em 💪 Vigor (foco +10%)". Vazio se o banco ainda não devolve o atributo.
+ */
+function attributeGainText(completion) {
+
+    if (!completion.attribute) {
+        return "";
+    }
+
+    const attribute = getAttribute(completion.attribute);
+    const focus = completion.focus_bonus ? " (foco +10%)" : "";
+
+    return ` +${completion.attribute_xp_awarded} XP em ${attribute.emoji} ${attribute.label}${focus}.`;
 
 }
 
@@ -238,9 +258,25 @@ async function handleCompleteTask(taskId) {
         showSuccessToast(
             `Você recebeu ` +
             `${completion.xp_awarded} XP e ` +
-            `${completion.points_awarded} pontos.`,
+            `${completion.points_awarded} pontos.` +
+            attributeGainText(completion),
             "Tarefa concluída"
         );
+
+        if (completion.leveled_up) {
+            refreshCharacter(); // a patente pode ter mudado
+        }
+
+        if (completion.attribute_leveled_up) {
+
+            const attribute = getAttribute(completion.attribute);
+
+            showInfoToast(
+                `${attribute.emoji} ${attribute.label} chegou ao nível ${completion.attribute_level}.`,
+                "Atributo subiu de nível"
+            );
+
+        }
 
         showStreakToast(
             completion.streak

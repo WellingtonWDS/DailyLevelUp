@@ -14,6 +14,7 @@ import{
 } from "../ui/icons.ui.js"
 
 import { getElement } from "../shared/dom.js";
+import { attributeBadge, attributeFieldset, getSelectedAttribute, setSelectedAttribute } from "./attribute.ui.js";
 import { escapeHtml, formatNumber, formatDateTime } from "../shared/format.js";
 
 const WEIGHT_STYLES = {
@@ -406,6 +407,7 @@ function createTaskCard(task) {
                         ${weight.label}
                     </span>
 
+                    ${attributeBadge(task.attribute)}
                     ${overdueBadge}
                     ${recurrentBadge}
 
@@ -1211,6 +1213,8 @@ export function getNewTaskModalTemplate() {
 
                     </fieldset>
 
+                    ${attributeFieldset("new-task-attribute")}
+
                     <!-- Prazo -->
                     <div>
 
@@ -1473,6 +1477,8 @@ export function openNewTaskModal(
             weightInput.checked = true;
         }
 
+        setSelectedAttribute(elements.form, "new-task-attribute", task.attribute);
+
         if (elements.titleCounter) {
 
             elements.titleCounter.textContent =
@@ -1593,7 +1599,10 @@ export function getNewTaskFormData(elements) {
                 : null,
 
         dueDate:
-            elements.dueDate.value
+            elements.dueDate.value,
+
+        attribute:
+            getSelectedAttribute(elements.form, "new-task-attribute")
     };
 
 }
