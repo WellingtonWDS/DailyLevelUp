@@ -10,7 +10,6 @@
 
   <title>Daily Level Up - Dashboard</title>
 
-  <link rel="preload" href="./assets/fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/css/tailwind.css">
 
   <style>
@@ -36,10 +35,6 @@
       color: #e9d5ff !important;
       background: linear-gradient(90deg, rgba(168, 85, 247, 0.3), rgba(168, 85, 247, 0.03)) !important;
       box-shadow: inset 3px 0 0 #a855f7;
-    }
-
-    aside nav a, aside nav a span, nav[aria-label="Navegação móvel"] span {
-      font-family: "Pixelify Sans", system-ui, sans-serif;
     }
 
     .page-fade {
@@ -92,7 +87,7 @@
           ⚡
         </span>
 
-        <span class="font-pixel font-bold text-xl leading-none">
+        <span class="font-extrabold text-xl leading-none tracking-tight">
           Daily<span class="text-purple-300">Level</span>Up
         </span>
 
@@ -410,17 +405,17 @@
         <div class="flex items-center gap-3">
           <a href="#dashboard" class="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border-2 border-yellow-400/80 bg-gradient-to-b from-purple-500 to-purple-800 shadow-[0_3px_0_#3b0764,0_0_14px_rgba(250,204,21,.35)]"
              title="Seu nível" aria-label="Nível">
-            <span class="absolute -top-2 rounded bg-yellow-400 px-1 font-pixel text-[9px] font-bold leading-tight text-black">NV</span>
-            <span data-hud-level class="font-pixel text-xl font-bold leading-none">1</span>
+            <span class="absolute -top-2 rounded bg-yellow-400 px-1 text-[9px] font-extrabold leading-tight text-black">NV</span>
+            <span data-hud-level class="text-xl font-extrabold leading-none">1</span>
           </a>
           <div class="min-w-0 flex-1">
             <div data-hud-xp role="progressbar" aria-label="XP até o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
                  class="relative h-5 overflow-hidden rounded-md border-2 border-game-edge2 bg-black/50">
               <div data-hud-xp-fill class="xp-fill h-full rounded-sm" style="width:0%"></div>
-              <span data-hud-xp-text class="absolute inset-0 flex items-center justify-center font-pixel text-[11px] leading-none text-white [text-shadow:0_1px_0_#000]"></span>
+              <span data-hud-xp-text class="absolute inset-0 flex items-center justify-center text-[11px] font-semibold leading-none text-white [text-shadow:0_1px_0_#000]"></span>
             </div>
           </div>
-          <div class="flex flex-shrink-0 items-center gap-1.5 font-pixel text-sm">
+          <div class="flex flex-shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums">
             <span data-hud-streak class="flex items-center gap-1 rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-orange-300" title="Sequência de dias">🔥 <span data-n>0</span></span>
             <span data-hud-gold class="hidden items-center gap-1 rounded-lg border border-yellow-500/40 bg-yellow-500/10 px-2 py-1 text-yellow-300 [&:not(.hidden)]:flex" title="Ouro: moeda do jogo">🪙 <span data-n>0</span></span>
             <span data-hud-points class="hidden items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-sky-300 sm:flex" title="Pontos: trocados por recompensas reais">⭐ <span data-n>0</span></span>

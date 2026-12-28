@@ -6,20 +6,6 @@
  * Tema de jogo
  * ============================================================ */
 
-@font-face {
-    font-family: "Pixelify Sans";
-    src: url("../fonts/pixelify-sans-latin-400-normal.woff2") format("woff2");
-    font-weight: 400;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Pixelify Sans";
-    src: url("../fonts/pixelify-sans-latin-700-normal.woff2") format("woff2");
-    font-weight: 700;
-    font-display: swap;
-}
-
 body {
     background-color: #0c0a18;
     background-image:
@@ -27,11 +13,6 @@ body {
         radial-gradient(900px 500px at 110% 10%, rgba(14, 165, 233, 0.12), transparent 60%),
         radial-gradient(800px 600px at 50% 120%, rgba(236, 72, 153, 0.10), transparent 60%);
     background-attachment: fixed;
-}
-
-h1, h2, h3, .font-pixel {
-    font-family: "Pixelify Sans", system-ui, sans-serif;
-    letter-spacing: 0.01em;
 }
 
 /* Painéis: brilho em cima, sombra dura embaixo, como os quadros de um jogo. */
@@ -78,8 +59,7 @@ button.bg-purple-600:active:not(:disabled), a.bg-purple-600:active {
     position: fixed;
     z-index: 70;
     pointer-events: none;
-    font-family: "Pixelify Sans", system-ui, sans-serif;
-    font-weight: 700;
+    font-weight: 800;
     text-shadow: 0 2px 0 #000, 0 0 12px currentColor;
     animation: juice-float 1.3s ease-out forwards;
 }

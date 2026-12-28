@@ -147,8 +147,7 @@ personagem na tela Hoje.
 
 ## Visual de jogo ✅
 
-- **Tema** paleta noite roxa, painéis com borda e sombra dura, botões "de apertar" e fonte
-  pixelada (Pixelify Sans, licença OFL, hospedada em `assets/fonts`) nos títulos e no menu.
+- **Tema** paleta noite roxa, painéis com borda e sombra dura, e botões "de apertar".
 - **HUD fixo** em todas as telas: nível, barra de XP, sequência, ouro, pontos e botão de som;
   os números contam até o valor novo e pulam quando mudam.
 - **Efeitos de recompensa** (`ui/juice.ui.js`): "+XP" subindo do ponto do clique, partículas na

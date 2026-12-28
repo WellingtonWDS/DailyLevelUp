@@ -148,9 +148,9 @@ export function levelUpScreen(level, subtitle = "Você subiu de nível!") {
     overlay.innerHTML = `
         <div class="juice-rays pointer-events-none absolute left-1/2 top-1/2 h-[160vmax] w-[160vmax] -translate-x-1/2 -translate-y-1/2"></div>
         <div class="juice-pop relative text-center">
-            <p class="font-pixel text-lg uppercase tracking-[0.3em] text-yellow-300">Level up</p>
-            <p class="font-pixel text-[120px] font-bold leading-none text-white [text-shadow:0_6px_0_#7c3aed,0_0_40px_#a855f7]">${Number(level)}</p>
-            <p class="mt-3 font-pixel text-xl text-purple-100">${subtitle}</p>
+            <p class="text-lg font-bold uppercase tracking-[0.3em] text-yellow-300">Level up</p>
+            <p class="text-[120px] font-black leading-none text-white [text-shadow:0_6px_0_#7c3aed,0_0_40px_#a855f7]">${Number(level)}</p>
+            <p class="mt-3 text-xl font-semibold text-purple-100">${subtitle}</p>
             <p class="mt-6 text-xs text-gray-400">Toque para continuar</p>
         </div>
     `;

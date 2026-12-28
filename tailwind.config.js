@@ -18,9 +18,6 @@ export default {
                     edge2: "#3d3468",
                     gold: "#facc15"
                 }
-            },
-            fontFamily: {
-                pixel: ["\"Pixelify Sans\"", "system-ui", "sans-serif"]
             }
         }
     },
