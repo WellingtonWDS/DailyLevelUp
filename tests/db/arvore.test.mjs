@@ -183,3 +183,13 @@ test("sem login, nada responde", () => {
         assert.throws(() => sql(`SELECT * FROM ${q}`), /não autenticado/, q);
     }
 });
+
+test("a árvore responde rápido mesmo com atributos altos", () => {
+    const iris = createUser("a_iris");
+    for (const a of ["VIGOR", "INTELLECT", "SPIRIT", "CHARISMA", "DISCIPLINE"]) setXp(iris, a, attrXpForLevel(40));
+    sql("SELECT * FROM api.skill_tree()", { userId: iris });
+    const start = Date.now();
+    sql("SELECT * FROM api.skill_tree()", { userId: iris });
+    // Antes da migração 008 levava cerca de 7 s; agora fica perto de 0,2 s.
+    assert.ok(Date.now() - start < 2000, `${Date.now() - start} ms`);
+});
