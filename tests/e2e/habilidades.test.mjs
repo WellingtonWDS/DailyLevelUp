@@ -21,18 +21,25 @@ test("Hoje leva à árvore, que desbloqueia e refaz", async () => {
         assert.equal(await page.locator("[data-branch]").count(), 5);
         assert.equal(await page.locator("[data-node]").count(), 15);
         await page.locator('[data-node="CHARISMA_3"]').click();
-        await page.locator("#skills-detail").getByText("Chega com os Times").waitFor();
+        await page.locator("#skills-detail").getByText("Chega com os Times").first().waitFor();
         assert.equal(await page.locator('[data-node="VIGOR_1"]').getAttribute("data-state"), "available");
 
         await page.locator('[data-node="VIGOR_1"]').click();
         await page.locator('[data-unlock="VIGOR_1"]').click();
-        await page.locator("#skills-detail").getByText("Desbloqueada").waitFor();
+        await page.locator("#skills-detail").getByText("✅ Desbloqueada", { exact: true }).waitFor();
         assert.equal(await page.locator('[data-node="VIGOR_1"]').getAttribute("data-state"), "unlocked");
 
         // Pelo teclado também.
         await page.locator('[data-node="SPIRIT_2"]').focus();
         await page.keyboard.press("Enter");
         await page.locator("#skills-detail").getByText("camada II").waitFor();
+
+        // O painel mostra o ramo inteiro, com a descrição de cada camada.
+        await page.locator('[data-node="DISCIPLINE_1"]').click();
+        const path = page.locator('[data-branch-path="DISCIPLINE"]');
+        await path.getByText("Expedição acumula até 16 h (em vez de 12)").waitFor();
+        await path.getByText("Expedição acumula até 24 h").click();
+        await page.locator("#skills-detail h2").getByText("Expedição acumula até 24 h").waitFor();
         assert.equal(call(state, "unlock_skill").body.p_node_key, "VIGOR_1");
         await page.locator("#skills-points").getByText("2 PH livres").waitFor();
 

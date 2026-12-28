@@ -63,6 +63,7 @@ function treeSvg(nodes) {
                 <g data-node="${n.key}" data-state="${state}" role="button" tabindex="0" class="cursor-pointer outline-none"
                    aria-label="${escapeHtml(`${a.label}, camada ${n.tier}: ${n.title}`)}" aria-pressed="${isSel}"
                    transform="translate(${x2} ${y2})">
+                    <title>${escapeHtml(`${a.label} ${ROMAN[n.tier]}: ${n.title}`)}</title>
                     ${state === "available" ? `<circle r="${r + 10}" fill="none" stroke="${a.color}" stroke-width="2" class="motion-safe:animate-pulse" />` : ""}
                     ${isSel ? `<circle r="${r + 6}" fill="none" stroke="#fff" stroke-width="2" />` : ""}
                     <circle r="${r}" fill="${state === "unlocked" ? a.color : "#1A1A1A"}" fill-opacity="${state === "unlocked" ? 0.9 : 1}"
@@ -129,6 +130,20 @@ function detailPanel(nodes, availablePoints) {
         <h2 class="mt-2 text-lg font-semibold">${escapeHtml(n.title)}</h2>
         <p class="mt-1 text-xs text-gray-500">Exige ${a.label} no nível ${n.min_attribute_level}${n.tier > 1 ? " e a camada anterior" : ""} · ${a.label} hoje: nível ${n.attribute_level}</p>
         <div class="mt-4">${action}</div>
+
+        <h3 class="mt-6 text-xs font-semibold uppercase tracking-wide text-gray-500">Caminho de ${a.label}</h3>
+        <ol class="mt-2 space-y-2" data-branch-path="${a.key}">
+            ${nodes.filter((x) => x.attribute === n.attribute).sort((x, y) => x.tier - y.tier).map((x) => `
+                <li>
+                    <button type="button" data-select="${x.key}" class="w-full rounded-lg border px-3 py-2 text-left text-xs transition
+                        ${x.key === n.key ? "border-white/40 bg-white/5" : "border-[#2A2A2A] hover:border-[#3A3A3A]"}">
+                        <span class="font-semibold" style="color:${a.color}">${ROMAN[x.tier]}</span>
+                        <span class="${x.coming_soon ? "text-gray-500" : "text-gray-200"}">${escapeHtml(x.title)}</span>
+                        <span class="block text-[11px] text-gray-500">${x.unlocked ? "✅ desbloqueada" : x.coming_soon ? `🔒 ${escapeHtml(x.coming_soon)}` : `atributo ${x.min_attribute_level}+`}</span>
+                    </button>
+                </li>
+            `).join("")}
+        </ol>
     `;
 
 }
@@ -242,9 +257,9 @@ function bindEvents() {
             return;
         }
 
-        const nodeEl = event.target.closest("[data-node]");
+        const nodeEl = event.target.closest("[data-node], [data-select]");
         if (nodeEl) {
-            select(nodeEl.dataset.node);
+            select(nodeEl.dataset.node ?? nodeEl.dataset.select);
             return;
         }
 

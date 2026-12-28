@@ -66,11 +66,28 @@ export const DAY = () => ({
     gold: 40, current_streak: 4
 });
 
-const NODE_TITLES = { 1: "+5% de XP", 2: "Bônus da camada 2", 3: "Bônus da camada 3" };
+// Os mesmos textos da migração 006.
+const NODE_TITLES = {
+    "VIGOR_1": "+5% de XP de Vigor nas tarefas de Vigor",
+    "VIGOR_2": "+1 escudo máximo (4)",
+    "VIGOR_3": "Ganha 1 escudo a cada 30 dias de sequência",
+    "INTELLECT_1": "+5% de XP de Intelecto nas tarefas de Intelecto",
+    "INTELLECT_2": "Missões diárias mostram 1 opção extra para trocar",
+    "INTELLECT_3": "+10% de XP do baú",
+    "SPIRIT_1": "+5% de XP de Espírito nas tarefas de Espírito",
+    "SPIRIT_2": "Recuperar a sequência custa 30% menos",
+    "SPIRIT_3": "A primeira tarefa do dia vale XP de atributo em dobro",
+    "CHARISMA_1": "+5% de XP de Carisma nas tarefas de Carisma",
+    "CHARISMA_2": "+10% de ouro da expedição",
+    "CHARISMA_3": "Bônus de time +5%",
+    "DISCIPLINE_1": "+5% de XP de Disciplina nas tarefas de Disciplina",
+    "DISCIPLINE_2": "Expedição acumula até 16 h (em vez de 12)",
+    "DISCIPLINE_3": "Expedição acumula até 24 h"
+};
 export const SKILLS = () => ({
     points: { from_level: 3, from_attributes: 0, from_milestones: 0, earned: 3, spent: 0, available: 3 },
     nodes: ["VIGOR", "INTELLECT", "SPIRIT", "CHARISMA", "DISCIPLINE"].flatMap((attribute) => [1, 2, 3].map((tier) => ({
-        key: `${attribute}_${tier}`, attribute, tier, title: NODE_TITLES[tier], min_attribute_level: [1, 5, 15][tier - 1],
+        key: `${attribute}_${tier}`, attribute, tier, title: NODE_TITLES[`${attribute}_${tier}`], min_attribute_level: [1, 5, 15][tier - 1],
         attribute_level: 1, coming_soon: attribute === "CHARISMA" && tier === 3 ? "Chega com os Times" : null,
         unlocked: false, can_unlock: tier === 1
     }))),
