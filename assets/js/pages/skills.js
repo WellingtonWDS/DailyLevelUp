@@ -106,7 +106,8 @@ function treeSvg(nodes) {
         <svg viewBox="${view.x} ${view.y} ${view.w} ${view.h}" class="block w-full touch-none select-none" role="group"
              aria-label="Árvore de habilidades" data-tree>
             <defs>
-                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                <!-- Área fixa: em % do tamanho, uma linha reta vertical (largura 0) sumia, como a do Vigor. -->
+                <filter id="glow" filterUnits="userSpaceOnUse" x="-800" y="-800" width="1600" height="1600">
                     <feGaussianBlur stdDeviation="6" result="b" />
                     <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>

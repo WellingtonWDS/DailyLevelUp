@@ -35,6 +35,24 @@ test("Hoje leva à árvore, que desbloqueia e refaz", async () => {
         await page.locator('[data-unlock="VIGOR_1"]').click();
         await page.locator("#toast-container").getByText("Habilidade desbloqueada.").waitFor();
         await page.locator('[data-node="VIGOR_1"][data-state="unlocked"]').waitFor();
+        // A ligação acesa do Vigor é vertical (largura ~0): desenha o SVG numa imagem e confere
+        // que o pixel no meio da linha está pintado de vermelho.
+        const rgb = await page.evaluate(async () => {
+            const svg = document.querySelector("[data-tree]");
+            const line = svg.querySelector('line[stroke="#ef4444"][filter]');
+            const [x1, y1, x2, y2] = ["x1", "y1", "x2", "y2"].map((k) => Number(line.getAttribute(k)));
+            const [vx, vy, vw, vh] = svg.getAttribute("viewBox").split(" ").map(Number);
+            const size = 800;
+            const img = new Image();
+            img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+            await img.decode();
+            const canvas = Object.assign(document.createElement("canvas"), { width: size, height: size });
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, size, size);
+            const [px, py] = [((x1 + x2) / 2 - vx) / vw * size, ((y1 + y2) / 2 - vy) / vh * size];
+            return [...ctx.getImageData(Math.round(px), Math.round(py), 1, 1).data];
+        });
+        assert.ok(rgb[0] > 150 && rgb[1] < 120, `a linha do Vigor aparece (pixel ${rgb})`);
         assert.equal(await page.locator('[data-node="VIGOR_S1"]').getAttribute("data-state"), "locked", "atributo ainda no nível 1");
         await page.locator("#skills-points").getByText("2 PH livres").waitFor();
 
