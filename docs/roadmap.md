@@ -100,21 +100,26 @@ Regras em [`personagem.md`](personagem.md); banco na migração `003_personagem.
   concluir tarefas, recorrentes e personagem. Chave por pessoa, gerada e revogada no Perfil ›
   Conta (migração `004_conector_claude.sql`); chama a API como a própria pessoa.
 
-## Versão 1.2 — Laço diário ⏳
+## Versão 1.2 — Laço diário 🔜
 
-O que faz a pessoa abrir o app amanhã.
+O que faz a pessoa abrir o app amanhã. Banco na migração `005_laco_diario.sql`.
 
-- **Meta diária** escolhida no guia inicial (Leve 20 · Regular 50 · Intensa 100 XP). Cumprir a
-  meta é o que conta o dia na sequência.
-- **Tela "Hoje"** como página inicial: personagem, meta, missões, tarefas do dia e sequência.
-  O dashboard atual vira "Estatísticas".
-- **Missões diárias**: 3 por dia, uma sempre no atributo mais fraco; renovam à meia-noite.
-- **Baú do dia** ao completar as 3 missões (ouro, escudo ou item; sorteio no servidor).
-- **Expedição**: o personagem junta ouro enquanto a pessoa está fora; teto de 12 h; rende mais
-  quanto melhor a consistência (meta de ontem e sequência).
-- **Ouro** como segunda moeda (os pontos continuam só para recompensas da vida real).
-- **Lembretes**: app instalável (PWA) com notificação no horário escolhido, e e-mail pelo n8n
-  para quem preferir; aviso noturno se a sequência estiver em risco.
+- **Meta diária** ✅ Leve 10 · Regular 25 · Intensa 50 XP (iguais aos pesos das tarefas),
+  escolhida na criação do personagem e na tela Hoje. A sequência passa a contar só com a meta
+  cumprida; contas antigas começam na Leve, que equivale à regra anterior (uma tarefa no prazo).
+- **Tela "Hoje"** ✅ como página inicial: personagem, meta, missões com o baú, expedição e as
+  tarefas de hoje e atrasadas, com "Concluir" direto. O dashboard virou "Estatísticas".
+- **Missões diárias** ✅ 3 por dia, a 1ª sempre no atributo mais fraco, as outras de tipos
+  diferentes; dão **só ouro** (o XP continua vindo só das tarefas); renovam à meia-noite.
+- **Baú do dia** ✅ com as 3 missões: ouro (30 a 60) ou 1 escudo; sorteio no banco.
+- **Expedição** ✅ ouro por hora = 5 × (1 + 0,02 × nível) × consistência (0,5 · 1,0 · 1,2 · 1,4),
+  teto de 12 h, coleta na tela Hoje.
+- **Ouro** ✅ como segunda moeda (os pontos continuam só para recompensas da vida real). A loja
+  do jogo vem na 1.4.
+- **Conector do Claude** ✅ o `resumo_do_dia` inclui meta, missões, baú, ouro e expedição.
+- **Lembretes** ⏳ segunda etapa: app instalável (PWA) com notificação no horário escolhido,
+  e-mail pelo n8n e aviso noturno se a sequência estiver em risco.
+- Testes: 10 no banco e 5 no navegador.
 
 ## Versão 1.3 — Árvore de habilidades ⏳
 

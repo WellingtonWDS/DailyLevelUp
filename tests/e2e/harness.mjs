@@ -40,6 +40,7 @@ export function newState() {
         character: CHARACTER(),
         taskAttributes: {},
         connectorKeys: [],
+        day: DAY(),
         nextId: 100,
         calls: [],
         fail: new Set(),   // nomes de RPC que devem responder erro 500
@@ -50,6 +51,18 @@ export function newState() {
 
 const ATTRS = ["VIGOR", "INTELLECT", "SPIRIT", "CHARISMA", "DISCIPLINE"];
 const attributes = (levels = {}) => ATTRS.map((attribute) => ({ attribute, xp: 0, level: levels[attribute] ?? 1, level_xp: 0, next_level_xp: 20 }));
+
+export const DAY = () => ({
+    today: new Date().toISOString().slice(0, 10), goal: "LEVE", goal_xp: 10, goal_progress: 0, goal_met: false,
+    missions: [
+        { slot: 1, title: "Conclua 1 tarefa de Carisma", kind: "ATTRIBUTE_TASK", attribute: "CHARISMA", target: 1, gold: 20, progress: 0, completed: false },
+        { slot: 2, title: "Conclua 2 tarefas", kind: "TASKS_COUNT", target: 2, gold: 15, progress: 1, completed: false },
+        { slot: 3, title: "Ganhe 40 XP em tarefas", kind: "XP_EARNED", target: 40, gold: 15, progress: 10, completed: false }
+    ],
+    chest: { available: false, opened: null },
+    expedition: { gold_ready: 25, hours: 5.5, cap_hours: 12, gold_per_hour: 5.3, multiplier: 1, reason: "Meta cumprida ontem" },
+    gold: 40, current_streak: 4
+});
 
 export const CHARACTER = () => ({
     name: "Thor", appearance: { skin: "media", hair: "curto", hairColor: "preto", tunic: "verde" }, focus: ["VIGOR"],
@@ -106,6 +119,23 @@ function rpcHandlers(state) {
         set_task_attribute: (p) => {
             state.taskAttributes[p.p_task_id] = p.p_attribute;
             return [{ task_id: p.p_task_id, attribute: p.p_attribute }];
+        },
+        today: () => [state.day],
+        set_daily_goal: (p) => {
+            const xp = { LEVE: 10, REGULAR: 25, INTENSA: 50 }[p.p_goal];
+            Object.assign(state.day, { goal: p.p_goal, goal_xp: xp, goal_met: state.day.goal_progress >= xp });
+            return [{ goal: p.p_goal, goal_xp: xp }];
+        },
+        collect_expedition: () => {
+            const got = state.day.expedition.gold_ready;
+            state.day.gold += got;
+            state.day.expedition = { ...state.day.expedition, gold_ready: 0, hours: 0 };
+            return [{ gold_collected: got, gold: state.day.gold, hours: 5.5, multiplier: 1, reason: "Meta cumprida ontem" }];
+        },
+        open_daily_chest: () => {
+            state.day.gold += 45;
+            state.day.chest = { available: false, opened: { chest_date: state.day.today, reward_type: "GOLD", amount: 45 } };
+            return [{ reward_type: "GOLD", amount: 45, gold: state.day.gold, available_shields: 1 }];
         },
         connector_keys: () => state.connectorKeys,
         create_connector_key: (p) => {

@@ -201,7 +201,7 @@ O personagem sai em **expedição** sozinho e junta ouro e materiais enquanto a 
 
 | Recurso | Como ganha | Para que serve |
 |---|---|---|
-| **XP** | tarefas e missões | nível geral e nível dos atributos |
+| **XP** | tarefas | nível geral e nível dos atributos |
 | **Pontos** (já existe) | tarefas | recompensas da **vida real** que a pessoa cadastra |
 | **Ouro** | expedição, missões, baú | loja do jogo: visual, escudo extra, recuperar sequência, refazer a árvore |
 | **Pontos de habilidade** | níveis, marcos, conquistas | árvore de habilidades |
@@ -219,12 +219,14 @@ podem ser compradas com ouro da expedição, só com esforço real.
 4. **Noite**: se a meta ainda não foi cumprida, um único aviso ("sua sequência de 12 dias está
    em risco"). Coleta a expedição de novo.
 
-**Meta diária** (escolhida no guia inicial, pode mudar): Leve 20 XP · Regular 50 XP ·
-Intensa 100 XP. A Leve se cumpre com uma tarefa fácil, em menos de 2 minutos.
+**Meta diária** (escolhida na criação do personagem, pode mudar na tela Hoje): Leve 10 XP ·
+Regular 25 XP · Intensa 50 XP, os mesmos valores das tarefas simples, moderadas e complexas.
+A Leve se cumpre com uma tarefa simples. Quem nunca escolheu fica na Leve.
 
 **Missões diárias**: 3 por dia, sorteadas de um catálogo e renovadas à meia-noite no fuso da
 pessoa. Pelo menos uma sempre ligada ao atributo mais fraco (incentiva equilíbrio).
 Exemplos: "conclua 3 tarefas", "conclua uma tarefa de Espírito", "cumpra a meta antes das 12h".
+As missões dão **só ouro**: o XP vem só das tarefas reais.
 
 ## 8. A história da evolução
 

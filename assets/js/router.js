@@ -42,6 +42,9 @@ export function registerRoute(name, route) {
 
 }
 
+/** Página inicial: a tela Hoje (versão 1.2). */
+export const DEFAULT_ROUTE = "today";
+
 /**
  * Obtém a rota atual pela URL.
  */
@@ -49,7 +52,7 @@ export function getCurrentRoute() {
 
     return window.location.hash
         .replace("#", "")
-        .trim() || "dashboard";
+        .trim() || DEFAULT_ROUTE;
 
 }
 
@@ -215,12 +218,12 @@ export async function renderRoute(
 
     const route =
         routes.get(routeName) ||
-        routes.get("dashboard");
+        routes.get(DEFAULT_ROUTE);
 
     if (!route) {
 
         throw new Error(
-            "A rota padrão dashboard não foi registrada."
+            `A rota padrão ${DEFAULT_ROUTE} não foi registrada.`
         );
 
     }
@@ -228,7 +231,7 @@ export async function renderRoute(
     const resolvedRouteName =
         routes.has(routeName)
             ? routeName
-            : "dashboard";
+            : DEFAULT_ROUTE;
 
     updateNavigation(
         resolvedRouteName
@@ -379,7 +382,7 @@ export async function navigateTo(
     const targetRoute =
         routes.has(routeName)
             ? routeName
-            : "dashboard";
+            : DEFAULT_ROUTE;
 
     if (
         getCurrentRoute() ===

@@ -53,7 +53,10 @@ export const TOOLS = [
             annotations: { readOnlyHint: true }
         },
         async run(api) {
-            const [dashboard, streak, tasks] = await Promise.all([api.rpc("dashboard"), api.rpc("streak_summary"), tasksWithArea(api)]);
+            const [dashboard, streak, tasks, day] = await Promise.all([
+                api.rpc("dashboard"), api.rpc("streak_summary"), tasksWithArea(api),
+                api.rpc("today").then((rows) => rows[0]).catch(() => null) // banco sem a migração 005
+            ]);
             const d = dashboard[0] ?? {}, s = streak[0] ?? {};
             const today = todayInBrasilia();
             const pending = tasks.filter((t) => t.status === "PENDING");
@@ -63,7 +66,14 @@ export const TOOLS = [
                 sequencia_dias: s.current_streak ?? 0, recorde_dias: s.longest_streak ?? 0, escudos: s.available_shields ?? 0,
                 atrasadas: pending.filter((t) => t.is_overdue).map(slimTask),
                 vencem_hoje: pending.filter((t) => !t.is_overdue && String(t.due_date).slice(0, 10) === today).map(slimTask),
-                pendentes_total: pending.length
+                pendentes_total: pending.length,
+                ...(day && {
+                    meta: { nivel: day.goal.toLowerCase(), xp_meta: day.goal_xp, xp_hoje: day.goal_progress, cumprida: day.goal_met },
+                    missoes: (day.missions ?? []).map((m) => ({ titulo: m.title, progresso: `${m.progress}/${m.target}`, ouro: m.gold, cumprida: m.completed })),
+                    bau_disponivel: Boolean(day.chest?.available),
+                    ouro: day.gold,
+                    expedicao: { ouro_para_coletar: day.expedition?.gold_ready, horas_fora: Number(day.expedition?.hours), teto_horas: day.expedition?.cap_hours }
+                })
             });
         }
     },

@@ -101,7 +101,7 @@
           class="nav-active-bg flex items-center gap-3 px-3 py-2.5
                  text-gray-400 rounded-lg transition"
           aria-current="page"
-          data-page="dashboard"
+          data-page="today"
           data-onboarding-target="nav-dashboard-desktop"
         >
           <span
@@ -123,7 +123,25 @@
                   <path d="M9 21v-7h6v7"></path>
               </svg>
           </span>
-          <span class="text-sm">Dashboard</span>
+          <span class="text-sm">Hoje</span>
+        </a>
+
+        <a
+          href="#dashboard"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
+                 text-gray-400 hover:bg-[#2A2A2A] transition"
+          data-page="dashboard"
+        >
+          <span class="flex items-center justify-center" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                  <path d="M4 20V10"></path>
+                  <path d="M10 20V4"></path>
+                  <path d="M16 20v-7"></path>
+                  <path d="M22 20H2"></path>
+              </svg>
+          </span>
+          <span class="text-sm">Estatísticas</span>
         </a>
 
         <a
@@ -389,11 +407,11 @@
         <div>
 
           <h1 id="page-title" class="text-xl md:text-2xl font-bold">
-            Dashboard
+            Hoje
           </h1>
 
           <p id="page-subtitle" class="text-gray-400 text-sm">
-            Sua visão geral de progresso
+            Sua meta, suas missões e o que vence hoje
           </p>
 
         </div>
@@ -433,7 +451,7 @@
 
       <a
         href="./dashboard.html"
-        data-page="dashboard"
+        data-page="today"
         data-onboarding-target="nav-dashboard-mobile"
         class="flex flex-col items-center
                gap-0.5 px-3
@@ -458,7 +476,7 @@
                 <path d="M9 21v-7h6v7"></path>
             </svg>
         </span>
-        <span class="text-[10px]">Dashboard</span>
+        <span class="text-[10px]">Hoje</span>
       </a>
 
       <a

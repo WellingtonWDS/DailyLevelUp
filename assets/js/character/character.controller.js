@@ -14,6 +14,7 @@ import { escapeHtml } from "../shared/format.js";
 import { ATTRIBUTES } from "./attributes.js";
 import { APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, RANKS } from "./parts.js";
 import { renderCharacter } from "./character.ui.js";
+import { GOALS, setDailyGoal } from "../services/today.service.js";
 
 const MODAL_ID = "character-creation-modal";
 
@@ -151,6 +152,21 @@ function creationTemplate(character) {
                     <div class="grid gap-2 sm:grid-cols-2">${focus}</div>
                 </fieldset>
 
+                ${editing ? "" : `
+                <fieldset class="mt-5">
+                    <legend class="text-sm font-semibold">Meta diária</legend>
+                    <p class="mb-3 text-xs text-gray-500">Quanto XP por dia faz o dia contar na sequência. Dá para mudar na tela Hoje.</p>
+                    <div class="grid gap-2 sm:grid-cols-3">
+                        ${GOALS.map((g) => `
+                        <label class="relative cursor-pointer rounded-xl border border-[#3A3A3A] bg-[#252525] p-3 transition
+                                      has-[:checked]:border-purple-500 has-[:checked]:bg-purple-500/10">
+                            <input type="radio" name="character-goal" value="${g.key}" class="sr-only" ${g.key === "LEVE" ? "checked" : ""}>
+                            <span class="block text-sm font-medium">${g.label} · ${g.xp} XP</span>
+                            <span class="block text-[11px] text-gray-500">${g.hint}</span>
+                        </label>`).join("")}
+                    </div>
+                </fieldset>`}
+
                 <p id="character-creation-error" class="mt-4 hidden rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert"></p>
 
                 <div class="mt-5 flex gap-2">
@@ -175,7 +191,8 @@ function readForm(form) {
     return {
         name: form.querySelector("#character-name").value.trim(),
         appearance: { skin: pick("skin"), hair: pick("hair"), hairColor: pick("hairColor"), tunic: pick("tunic") },
-        focus: [...form.querySelectorAll('input[name="character-focus"]:checked')].map((i) => i.value)
+        focus: [...form.querySelectorAll('input[name="character-focus"]:checked')].map((i) => i.value),
+        goal: form.querySelector('input[name="character-goal"]:checked')?.value ?? null
     };
 
 }
@@ -251,6 +268,9 @@ function openCharacterForm(character = null) {
 
             try {
                 const response = character ? await updateCharacter(data) : await createCharacter(data);
+
+                // A meta é à parte: se falhar (banco sem a migração 005), fica na Leve.
+                if (response.success && data.goal) await setDailyGoal(data.goal).catch(() => null);
 
                 if (!response.success) {
                     showError(response.data?.message || "Não foi possível salvar o personagem.");

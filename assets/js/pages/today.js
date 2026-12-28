@@ -1,0 +1,312 @@
+/**
+ * ============================================================
+ * Daily Level Up
+ * Tela "Hoje": página inicial do laço diário
+ * ============================================================
+ *
+ * Personagem, meta do dia, expedição, missões com o baú e as tarefas de hoje.
+ * Sem a migração 005 no banco, mostra o painel antigo (Estatísticas).
+ */
+
+import { getToday, setDailyGoal, openDailyChest, collectExpedition, GOALS } from "../services/today.service.js";
+import { getTasks, completeTask } from "../services/tasks.service.js";
+import { refreshCharacter } from "../character/character.controller.js";
+import { renderCharacter } from "../character/character.ui.js";
+import { RANKS } from "../character/parts.js";
+import { attributeBadge } from "../ui/attribute.ui.js";
+import { confirmAction } from "../ui/confirm.ui.js";
+import { showCompletionFeedback } from "../ui/completion.ui.js";
+import { showErrorToast, showSuccessToast } from "../ui/toast.ui.js";
+import { escapeHtml, formatNumber, formatDateTime } from "../shared/format.js";
+import { initDashboardPage } from "./dashboard.js";
+
+const CARD = "rounded-2xl border border-[#2A2A2A] bg-[#1E1E1E] p-5";
+const BUTTON = "rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold transition hover:bg-purple-500 disabled:opacity-50";
+
+let root = null;
+let events = null;
+
+const bar = (value, max, color = "bg-purple-500") => {
+    const percent = Math.min(100, Math.round((Number(value) / Math.max(1, Number(max))) * 100));
+    return `
+        <div class="h-2 overflow-hidden rounded-full bg-[#2A2A2A]" role="progressbar"
+             aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.min(value, max)}">
+            <div class="h-full rounded-full ${color}" style="width:${percent}%"></div>
+        </div>
+    `;
+};
+
+function heroCard(character, day) {
+
+    const rank = RANKS[character?.rank] ?? RANKS.NOVATO;
+    const who = character
+        ? `<p class="text-lg font-bold">${escapeHtml(character.name)}</p>
+           <p class="text-sm text-purple-300">${rank.label} · nível ${character.current_level}</p>`
+        : `<p class="text-lg font-bold">Seu dia</p>`;
+
+    return `
+        <article class="${CARD} flex items-center gap-4" id="today-hero">
+            ${character ? `<canvas class="h-24 w-24 flex-shrink-0 [image-rendering:pixelated]" aria-hidden="true"></canvas>` : ""}
+            <div class="min-w-0 flex-1">
+                ${who}
+                <div class="mt-2 flex flex-wrap gap-2 text-xs">
+                    <span class="rounded-full border border-orange-500/30 bg-orange-500/10 px-2 py-1 text-orange-300">🔥 ${day.current_streak} ${day.current_streak === 1 ? "dia" : "dias"}</span>
+                    <span class="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-2 py-1 text-yellow-300" data-today-gold>🪙 ${formatNumber(day.gold ?? 0)} de ouro</span>
+                </div>
+            </div>
+        </article>
+    `;
+
+}
+
+function goalCard(day) {
+
+    const options = GOALS.map((g) => `
+        <button type="button" data-goal="${g.key}" aria-pressed="${g.key === day.goal}"
+                class="rounded-lg border px-3 py-1.5 text-xs transition ${g.key === day.goal
+                    ? "border-purple-500 bg-purple-500/10 text-purple-200"
+                    : "border-[#3A3A3A] text-gray-400 hover:border-purple-500/50"}"
+                title="${g.xp} XP · ${g.hint}">
+            ${g.label} · ${g.xp} XP
+        </button>
+    `).join("");
+
+    return `
+        <article class="${CARD}" id="today-goal">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="font-semibold">Meta do dia</h2>
+                <span class="text-sm ${day.goal_met ? "text-green-400" : "text-gray-400"}">
+                    ${day.goal_met ? "✅ Cumprida" : `${day.goal_progress} / ${day.goal_xp} XP`}
+                </span>
+            </div>
+            <div class="mt-3">${bar(day.goal_progress, day.goal_xp, day.goal_met ? "bg-green-500" : "bg-purple-500")}</div>
+            <p class="mt-2 text-xs text-gray-500">
+                ${day.goal_met
+                    ? "O dia já conta na sequência."
+                    : "Cumpra a meta para o dia contar na sequência."}
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Escolher a meta diária">${options}</div>
+        </article>
+    `;
+
+}
+
+function expeditionCard(e) {
+
+    const ready = Number(e.gold_ready);
+    const hours = Number(e.hours);
+    const full = hours >= e.cap_hours;
+
+    return `
+        <article class="${CARD}" id="today-expedition">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="font-semibold">🗺️ Expedição</h2>
+                <span class="text-xs text-gray-400">${formatNumber(e.gold_per_hour)} de ouro por hora</span>
+            </div>
+            <p class="mt-2 text-sm text-gray-300">
+                ${full
+                    ? "O personagem voltou com a bolsa cheia: 12 horas é o máximo."
+                    : `Fora há ${hours < 1 ? "menos de 1 hora" : `${Math.floor(hours)} h`} de 12 h.`}
+            </p>
+            <div class="mt-3">${bar(hours, e.cap_hours, "bg-yellow-500")}</div>
+            <p class="mt-2 text-xs text-gray-500">${escapeHtml(e.reason)} (×${String(e.multiplier).replace(".", ",")}).</p>
+            <button type="button" data-collect class="${BUTTON} mt-3" ${ready < 1 ? "disabled" : ""}>
+                ${ready < 1 ? "Ainda juntando ouro" : `Coletar ${formatNumber(ready)} de ouro`}
+            </button>
+        </article>
+    `;
+
+}
+
+function missionsCard(day) {
+
+    const missions = (day.missions ?? []).map((m) => `
+        <li data-mission="${m.slot}" class="${m.completed ? "opacity-70" : ""}">
+            <div class="flex items-center justify-between gap-3 text-sm">
+                <span>${m.completed ? "✅" : "⬜"} ${escapeHtml(m.title)}</span>
+                <span class="flex-shrink-0 text-xs text-yellow-300">🪙 ${m.gold}</span>
+            </div>
+            <div class="mt-1.5">${bar(m.progress, m.target, m.completed ? "bg-green-500" : "bg-purple-500")}</div>
+            <p class="mt-1 text-[11px] text-gray-500">${m.progress} / ${m.target}</p>
+        </li>
+    `).join("");
+
+    const opened = day.chest?.opened;
+    const chest = opened
+        ? `<p class="text-sm text-gray-300">Baú aberto: ${opened.reward_type === "SHIELD" ? "🛡️ 1 escudo" : `🪙 ${opened.amount} de ouro`}.</p>`
+        : day.chest?.available
+            ? `<button type="button" data-chest class="${BUTTON} w-full">🎁 Abrir o baú do dia</button>`
+            : `<p class="text-xs text-gray-500">🎁 Cumpra as 3 missões para abrir o baú do dia.</p>`;
+
+    return `
+        <article class="${CARD}" id="today-missions">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="font-semibold">Missões de hoje</h2>
+                <span class="text-xs text-gray-500">renovam à meia-noite</span>
+            </div>
+            <ul class="mt-4 space-y-4">${missions}</ul>
+            <div class="mt-4 border-t border-[#2A2A2A] pt-4">${chest}</div>
+        </article>
+    `;
+
+}
+
+function tasksCard(tasks, today) {
+
+    const list = tasks
+        .filter((t) => t.status === "PENDING" && (t.is_overdue || String(t.due_date).slice(0, 10) <= today))
+        .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+
+    const items = list.map((t) => `
+        <li class="flex items-center justify-between gap-3 rounded-xl border border-[#2A2A2A] px-3 py-2" data-today-task="${t.task_id}">
+            <span class="min-w-0">
+                <span class="block truncate text-sm text-gray-200">${escapeHtml(t.title)}</span>
+                <span class="mt-1 flex flex-wrap items-center gap-2 text-[11px] ${t.is_overdue ? "text-red-300" : "text-gray-500"}">
+                    ${t.is_overdue ? "Atrasada · " : ""}${formatDateTime(t.due_date)} · +${t.xp_reward} XP
+                    ${attributeBadge(t.attribute)}
+                </span>
+            </span>
+            <button type="button" data-complete="${t.task_id}"
+                    class="flex-shrink-0 rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-1.5 text-xs text-green-300 transition hover:bg-green-500/20">
+                Concluir
+            </button>
+        </li>
+    `).join("");
+
+    return `
+        <article class="${CARD}" id="today-tasks">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="font-semibold">Tarefas de hoje</h2>
+                <a href="#tasks" class="text-xs text-purple-300 hover:underline">Todas as tarefas</a>
+            </div>
+            <ul class="mt-4 space-y-2">
+                ${items || `<li class="text-sm text-gray-500">Nada vence hoje. <a href="#tasks" class="text-purple-300 hover:underline">Crie uma tarefa</a> para cumprir a meta.</li>`}
+            </ul>
+        </article>
+    `;
+
+}
+
+async function render() {
+
+    if (!root?.isConnected) return;
+
+    const [day, tasks, character] = await Promise.all([getToday(), getTasks(), refreshCharacter()]);
+
+    if (day.success && !day.available) {
+        await initDashboardPage(root);
+        return;
+    }
+
+    if (!day.success || !day.data) {
+        root.innerHTML = `
+            <div class="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300" role="alert">
+                ${escapeHtml(day.data?.message || "Não foi possível carregar o seu dia.")}
+                <button type="button" data-retry class="ml-2 underline">Tentar de novo</button>
+            </div>
+        `;
+        root.querySelector("[data-retry]").addEventListener("click", render);
+        return;
+    }
+
+    const d = day.data;
+
+    root.innerHTML = `
+        <div class="grid gap-5 lg:grid-cols-2">
+            <div class="space-y-5">
+                ${heroCard(character, d)}
+                ${goalCard(d)}
+                ${tasksCard(tasks.success ? tasks.data : [], d.today)}
+            </div>
+            <div class="space-y-5">
+                ${missionsCard(d)}
+                ${expeditionCard(d.expedition)}
+                <a href="#dashboard" class="block text-center text-sm text-purple-300 hover:underline">Ver estatísticas</a>
+            </div>
+        </div>
+    `;
+
+    const canvas = root.querySelector("#today-hero canvas");
+    if (canvas) renderCharacter(canvas, { appearance: character.appearance, framing: "bust", scale: 2 });
+
+}
+
+async function act(button, action) {
+    if (button) button.disabled = true;
+    try {
+        await action();
+    } catch (error) {
+        console.error("Erro na tela Hoje:", error);
+        showErrorToast("Ocorreu um erro inesperado. Tente de novo.");
+    } finally {
+        await render();
+    }
+}
+
+function bindEvents() {
+
+    // A área da página é a mesma em todas as telas: tira o ouvinte da visita anterior.
+    events?.abort();
+    events = new AbortController();
+
+    root.addEventListener("click", (event) => {
+
+        const goal = event.target.closest("[data-goal]");
+        if (goal) {
+            act(null, async () => {
+                const r = await setDailyGoal(goal.dataset.goal);
+                if (!r.success) showErrorToast(r.data?.message || "Não foi possível mudar a meta.");
+            });
+            return;
+        }
+
+        const collect = event.target.closest("[data-collect]");
+        if (collect) {
+            act(collect, async () => {
+                const r = await collectExpedition();
+                if (!r.success) return showErrorToast(r.data?.message || "Não foi possível coletar.");
+                showSuccessToast(`O personagem voltou com ${r.data.gold_collected} de ouro.`, "Expedição");
+            });
+            return;
+        }
+
+        const chest = event.target.closest("[data-chest]");
+        if (chest) {
+            act(chest, async () => {
+                const r = await openDailyChest();
+                if (!r.success) return showErrorToast(r.data?.message || "Não foi possível abrir o baú.");
+                showSuccessToast(r.data.reward_type === "SHIELD"
+                    ? "Você ganhou 1 escudo de sequência."
+                    : `Você ganhou ${r.data.amount} de ouro.`, "Baú do dia");
+            });
+            return;
+        }
+
+        const complete = event.target.closest("[data-complete]");
+        if (complete) {
+            const title = complete.closest("li")?.querySelector("span span")?.textContent ?? "";
+            act(complete, async () => {
+                const confirmed = await confirmAction({
+                    title: "Concluir tarefa", message: `Deseja concluir a tarefa "${title}"?`,
+                    confirmText: "Concluir", icon: "check", variant: "success"
+                });
+                if (!confirmed) return;
+                const r = await completeTask(Number(complete.dataset.complete));
+                if (!r.success) return showErrorToast(r.data?.message || "Não foi possível concluir a tarefa.");
+                await showCompletionFeedback(r.data);
+            });
+        }
+
+    }, { signal: events.signal });
+
+}
+
+export async function initTodayPage(container) {
+
+    root = container;
+    root.innerHTML = `<div class="flex min-h-48 items-center justify-center text-sm text-gray-500">Carregando o seu dia...</div>`;
+    bindEvents();
+    await render();
+
+}
+

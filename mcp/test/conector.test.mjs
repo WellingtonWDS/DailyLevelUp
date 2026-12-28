@@ -28,6 +28,9 @@ const tasks = [
 const handlers = {
     connector_resolve: ({ p_key }, claims) => (claims.purpose === "connector" && p_key === KEY ? [{ user_id: 7 }] : []),
     dashboard: () => [{ current_level: 13, current_xp: 900, xp_remaining: 300, total_points: 80, title_name: "Aventureiro" }],
+    today: () => [{ goal: "REGULAR", goal_xp: 25, goal_progress: 10, goal_met: false, gold: 40,
+        missions: [{ title: "Conclua 2 tarefas", progress: 1, target: 2, gold: 15, completed: false }],
+        chest: { available: false }, expedition: { gold_ready: 25, hours: 5.5, cap_hours: 12 } }],
     streak_summary: () => [{ current_streak: 4, longest_streak: 9, available_shields: 1 }],
     tasks: () => tasks,
     task_attributes: () => [{ task_id: 1, attribute: "INTELLECT" }],
@@ -113,6 +116,9 @@ test("resumo do dia separa o que vence hoje e o atrasado", async () => {
     assert.deepEqual(data.vencem_hoje.map((t) => [t.tarefa_id, t.area]), [[1, "intelecto"]]);
     assert.deepEqual(data.atrasadas.map((t) => t.tarefa_id), [2]);
     assert.equal(data.pendentes_total, 2);
+    assert.deepEqual(data.meta, { nivel: "regular", xp_meta: 25, xp_hoje: 10, cumprida: false });
+    assert.deepEqual(data.missoes, [{ titulo: "Conclua 2 tarefas", progresso: "1/2", ouro: 15, cumprida: false }]);
+    assert.equal(data.expedicao.ouro_para_coletar, 25);
     await client.close();
 });
 

@@ -28,7 +28,7 @@ test("login: erro fica na tela; acerto abre o painel", async () => {
 
         await page.click("#login-btn");
         await page.waitForURL(/dashboard\.html/);
-        await page.getByText("Bem-vindo de volta, ana").waitFor();
+        await page.getByRole("heading", { name: "Meta do dia" }).waitFor(); // a página inicial é a tela Hoje
         assert.deepEqual(app.errors, []);
     } finally { await app.close(); }
 });

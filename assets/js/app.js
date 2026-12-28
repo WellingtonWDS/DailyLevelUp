@@ -21,6 +21,10 @@ import {
 } from "./pages/dashboard.js";
 
 import {
+    initTodayPage
+} from "./pages/today.js";
+
+import {
     initTasksPage
 } from "./pages/tasks.js";
 
@@ -91,9 +95,27 @@ function renderPlaceholder(
 function registerApplicationRoutes() {
 
     registerRoute(
+        "today",
+        {
+            title: "Hoje",
+
+            subtitle:
+                "Sua meta, suas missões e o que vence hoje",
+
+            render: async (container) => {
+
+                await initTodayPage(
+                    container
+                );
+
+            }
+        }
+    );
+
+    registerRoute(
         "dashboard",
         {
-            title: "Dashboard",
+            title: "Estatísticas",
 
             subtitle:
                 "Sua visão geral de progresso",
