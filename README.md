@@ -71,7 +71,8 @@ assets/
     ui/                    monta o HTML de cada tela e componentes (toast, modal, ícones)
     onboarding/            guia inicial (passos, configuração e controle)
 n8n/                       fluxos de login, cadastro e troca de senha, prontos para importar
-database/migrations/       mudanças no banco, numeradas e na ordem de aplicar
+database/migrations/       mudanças no banco, numeradas e na ordem de aplicar (001 = estrutura atual)
+database/configuracao.sql  níveis, pesos, conquistas e demais dados do jogo (para o banco de teste)
 docs/                      roadmap e integração com o n8n
 tests/
   helpers/browser.mjs      localStorage, window e fetch simulados para rodar no Node
@@ -117,6 +118,7 @@ do banco identificam a pessoa pelo `sub`. Detalhes dos fluxos em [`docs/n8n.md`]
 ```bash
 npm test            # unitários
 npm run test:e2e    # no navegador (Chromium via Playwright), com a API simulada
+npm run test:db     # funções do banco num PostgreSQL de teste (precisa do psql e de um servidor)
 npm run check       # os dois e o CSS
 ```
 
@@ -129,4 +131,10 @@ Os de **navegador** abrem o app de verdade com a API simulada: login, sessão ve
 minha senha, logout, criar e concluir tarefa, resgatar recompensa, o guia completo, celular e
 desktop sem rolagem lateral, e as telas com a API lenta, fora do ar e sem dados.
 
-Tudo roda no GitHub Actions a cada push.
+Os do **banco** criam o banco `dlu_test` do zero (estrutura, configuração e migrações) e chamam
+as funções como o app chama: XP, pontos e nível por tarefa, limite diário de XP, sequência,
+escudo cobrindo o dia perdido, bônus de sequência, resgate de recompensa e as consultas do login
+seguro. A conexão vem das variáveis do psql (`PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`); nunca
+aponte para o banco da VPS (o teste apaga e recria o `dlu_test`).
+
+Tudo roda no GitHub Actions a cada push (o do banco num PostgreSQL 17, como o da VPS).

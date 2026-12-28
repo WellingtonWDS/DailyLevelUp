@@ -51,7 +51,7 @@ Objetivo: uma aplicação estável, funcional e compreensível para quem acabou 
 | Manual da Guilda (Ajuda) | ✅ |
 | Revisão de UX, responsividade e consistência visual | ✅ celular e desktop sem rolagem lateral, percentuais no padrão brasileiro, botão flutuante sem cobrir o último card |
 | Estados de carregamento, vazio e erro em todas as telas | ✅ conferidos por teste no navegador (API lenta, fora do ar e sem dados) |
-| Testes de regressão dos fluxos principais | ✅ 47 unitários e 12 no navegador (Playwright), no GitHub Actions |
+| Testes de regressão dos fluxos principais | ✅ 47 unitários, 12 no navegador (Playwright) e 12 no banco, no GitHub Actions |
 
 ### Base técnica
 
@@ -62,10 +62,11 @@ Objetivo: uma aplicação estável, funcional e compreensível para quem acabou 
 | Login sem revelar quais e-mails têm conta | ✅ |
 | Testes no GitHub Actions a cada push | ✅ |
 | **Banco versionado**: estrutura atual em `database/migrations/001_base.sql`; daqui em diante, uma migração numerada por entrega, aplicada na VPS com os três comandos de `docs/n8n.md` | ✅ (falta exportar também as permissões, `GRANT`, que não vieram na exportação) |
-| Testes das funções do banco (PostgreSQL + PostgREST em Docker), começando por XP, sequência e escudo | ⏳ |
+| Testes das funções do banco, começando por XP, sequência e escudo | ✅ 12 testes em `tests/db` (PostgreSQL 17 no GitHub Actions) |
 | Limite de tentativas de login (por e-mail e IP) | ✅ no fluxo e na migração `002_login_seguro.sql` (aplicada em 18/12/2026) |
 | "Esqueci minha senha" (código por e-mail via n8n) | ✅ tela, fluxos e migração (aplicada); 🔜 criar a credencial SMTP e importar (`docs/n8n.md`) |
-| Fuso horário salvo na conta ("hoje" e "meia-noite" da pessoa) | ⏳ pré-requisito da 1.2. A coluna `users.timezone` já existe (padrão `America/Sao_Paulo`), mas as funções de sequência, tarefas recorrentes e dashboard usam `CURRENT_DATE`, o dia do servidor |
+| "Hoje" e "meia-noite" no horário de Brasília | ✅ o banco da VPS usa `America/Sao_Paulo`, e as funções usam o dia do banco |
+| Fuso horário por conta (para quem mora fora de Brasília) | ⏳ só quando houver usuários em outro fuso. A coluna `users.timezone` já existe, mas as funções ainda não a usam |
 
 ---
 
