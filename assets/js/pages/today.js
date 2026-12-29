@@ -246,7 +246,7 @@ async function render() {
     const d = day.data;
 
     root.innerHTML = `
-        <div class="grid gap-5 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div class="space-y-5">
                 ${recoveryCard(recovery?.data)}
                 ${heroCard(character, d, skills?.data, points)}

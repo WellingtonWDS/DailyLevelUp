@@ -113,3 +113,16 @@ test("Recompensas com catálogo vazio ainda mostra o saldo de pontos", async () 
         assert.deepEqual(app.errors, []);
     } finally { await app.close(); }
 });
+
+test("celular: título longo sem espaços não cria rolagem lateral na tela Hoje", async () => {
+    const state = newState();
+    state.tasks[0].title = "Revisar_https://exemplo.com/um-endereco-bem-comprido-sem-nenhum-espaco-no-meio";
+    const app = await openApp(server, state, { viewport: { width: 360, height: 800 } });
+    try {
+        const { page } = app;
+        await page.goto(`${server.url}/dashboard.html#today`);
+        await page.locator("#today-tasks").getByText("Revisar_", { exact: false }).waitFor();
+        const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+        assert.equal(scroll, width);
+    } finally { await app.close(); }
+});
