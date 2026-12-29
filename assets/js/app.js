@@ -30,6 +30,7 @@ import {
 
 import { initJourneyPage } from "./pages/journey.js";
 import { initTeamsPage } from "./pages/teams.js";
+import { initArmoryPage } from "./pages/armory.js";
 
 import {
     initTasksPage
@@ -188,6 +189,12 @@ function registerApplicationRoutes() {
         }
     );
 
+
+    registerRoute("armory", {
+        title: "Arsenal",
+        subtitle: "Loja, equipamentos e a mochila do seu herói",
+        render: (container) => initArmoryPage(container)
+    });
 
     registerRoute("journey", {
         title: "Jornada",

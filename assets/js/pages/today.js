@@ -71,6 +71,7 @@ function heroCard(character, day, skills, points) {
                         🌳 Árvore de habilidades${skills.points.available > 0 ? ` · ${skills.points.available} PH livres` : ""}</a>` : ""}
                     <a href="#journey" class="text-purple-300 hover:underline" data-today-journey>📜 Sua jornada</a>
                     <a href="#teams" class="text-purple-300 hover:underline" data-today-teams>👥 Time e amigos</a>
+                    <a href="#armory" class="text-purple-300 hover:underline" data-today-armory>⚔️ Arsenal</a>
                 </div>
             </div>
         </article>

@@ -47,6 +47,7 @@ export function newState() {
         team: null,
         friends: FRIENDS(),
         challenges: CHALLENGES(),
+        armory: ARMORY(),
         rankingCalls: [],
         league: { joined: false, standings: [] },
         push: { public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U", enabled: true, reminder_hour: 19, night_warning: true, devices: 0 },
@@ -120,6 +121,20 @@ export const TEAM = () => ({
     ],
     week: { week_start: "2026-12-28", ends: "2027-01-03", boss_name: "Kraken do Celular", boss_hp: 300, damage: 200, defeated: false,
             mission_target: 10, tasks: 10, mission_done: true }
+});
+
+const ITEM = (key, slot, name, extra) => ({ key, slot, name, rarity: "COMUM", source: "SHOP", price: null, req_rank: null, req_attribute: null,
+    req_level: null, boss_name: null, effect: null, effect_value: 0, owned: false, new: false, ...extra });
+export const ARMORY = () => ({
+    gold: 100, gear: {},
+    items: [
+        ITEM("capuz_marrom", "elmo", "Capuz de viajante", { price: 40, owned: true }),
+        ITEM("elmo_ferro", "elmo", "Elmo de ferro", { rarity: "RARO", price: 150, effect: "ATTR_XP_VIGOR", effect_value: 3 }),
+        ITEM("elmo_alado", "elmo", "Elmo alado", { rarity: "EPICO", source: "RANK", req_rank: "AVENTUREIRO", effect: "ATTR_XP_DISCIPLINE", effect_value: 4 }),
+        ITEM("capa_vermelha", "capa", "Capa vermelha", { price: 80, effect: "ATTR_XP_VIGOR", effect_value: 2 }),
+        ITEM("capa_dourada", "capa", "Capa dourada", { rarity: "EPICO", source: "CHEST", effect: "CHEST_GOLD", effect_value: 5, owned: true, new: true }),
+        ITEM("aura_spirit", "aura", "Aura do espírito", { rarity: "EPICO", source: "ATTRIBUTE", req_attribute: "SPIRIT", req_level: 10, effect: "ATTR_XP_SPIRIT", effect_value: 5 })
+    ]
 });
 
 export const CHALLENGES = () => [
@@ -216,6 +231,20 @@ function rpcHandlers(state) {
         journey: () => [state.journey],
         team: () => (state.team ? [state.team] : []),
         challenges: () => state.challenges,
+        armory: () => [state.armory],
+        buy_item: (p) => {
+            const it = state.armory.items.find((i) => i.key === p.p_item_key);
+            state.armory.gold -= it.price;
+            it.owned = true;
+            return [{ item_key: it.key, gold: state.armory.gold }];
+        },
+        equip: (p) => {
+            const gear = { ...state.armory.gear };
+            if (p.p_item_key) gear[p.p_slot] = p.p_item_key; else delete gear[p.p_slot];
+            state.armory.gear = gear;
+            if (state.character) state.character.appearance = { ...state.character.appearance, gear };
+            return [{ gear }];
+        },
         rankings: (p) => {
             state.rankingCalls.push(`${p.p_board}:${p.p_scope}`);
             if (p.p_scope === "GLOBAL") return [

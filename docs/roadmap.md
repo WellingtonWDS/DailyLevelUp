@@ -159,15 +159,23 @@ personagem na tela Hoje.
   da outra), tela cheia de subir de nível e sons sintetizados. Respeitam "reduzir movimento" do
   sistema; o som pode ser desligado no HUD.
 
-## Versão 1.4 — Loja, equipamentos e conquistas ⏳
+## Versão 1.4 — Arsenal: loja e equipamentos ✅
 
-- **Loja do jogo** (ouro): peças de visual, escudo extra, recuperação de sequência, refazer
-  a árvore, temas do app.
-- **Equipamentos** (elmo, ombreiras, peitoral, braçadeiras, luvas, cinto, pernas, botas, capa,
-  arma, escudo, aura) que **aparecem no personagem** em todas as telas; liberados por loja,
-  patente, nível de atributo, baú e conquistas raras. Variantes de cor por paleta.
-- **Inventário e tela de equipar**, com prévia do personagem antes de confirmar e separação
-  entre item equipado e item mostrado.
+Banco na migração `014_arsenal.sql`; tela Arsenal; desenhos em `assets/js/character/equipment.js`.
+
+- **34 equipamentos em 6 espaços** (elmo, peitoral, capa, arma, escudo, aura) que **aparecem no
+  personagem em todas as telas**, inclusive nos retratos da Jornada e para amigos e time.
+- **Como se ganha**: loja (ouro), patente (Aprendiz, Aventureiro, Veterano, Mestre, Lenda), nível
+  10 de cada atributo (as auras), chance de 15% no baú do dia e um item exclusivo de cada chefão
+  derrotado com o time. Todo item ganho entra no Diário do herói.
+- **Pequeno bônus**: a maioria dá +2 a +5% de XP num atributo ou de ouro (baú, missões,
+  expedição). Itens equipados somam até +10% por efeito, além do teto da árvore. O XP principal,
+  que conta para liga e desafios, não muda.
+- **Tela Arsenal**: abas por espaço, prévia do item no personagem antes de comprar ou equipar,
+  itens novos marcados.
+
+## Versão 1.6 — Conquistas e recompensas ligadas à progressão ⏳
+
 - **Conquistas**: catálogo maior, categorias por atributo, conquistas secretas e recompensas
   ligadas aos marcos (PH, peças exclusivas, títulos).
 - **Recompensas da vida real** (já existem) ligadas à progressão: recompensas que só aparecem

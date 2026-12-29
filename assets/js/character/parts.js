@@ -10,6 +10,7 @@
  */
 
 import { part, compose, newGrid, OUTLINE, SIZE } from "./pixel.js";
+import { gearEquipment } from "./equipment.js";
 
 // ------------------------------------------------------------ paletas (escuro, base, claro)
 
@@ -191,7 +192,8 @@ export function checkEquipment(equipment = []) {
 
 /**
  * Monta o personagem 64×64 e devolve a grade de cores.
- * `breathe` 0/1 desce a parte de cima 1 px; `blink` fecha os olhos.
+ * `breathe` 0/1 desce a parte de cima 1 px; `blink` fecha os olhos. Os itens de
+ * `appearance.gear` (equipment.js) entram junto com `equipment`.
  */
 export function buildCharacter({ appearance, breathe = 0, blink = false, equipment = [] } = {}) {
 
@@ -204,11 +206,13 @@ export function buildCharacter({ appearance, breathe = 0, blink = false, equipme
     const b = breathe ? 1 : 0;
     const layers = baseLayers(pieces, b);
     const hidden = new Set();
+    const glow = [];
 
-    for (const item of checkEquipment(equipment)) {
+    for (const item of checkEquipment([...gearEquipment(appearance?.gear), ...equipment])) {
         for (const name of item.hides ?? []) hidden.add(name);
         const drawn = item.draw({ b, lower: 0 }) ?? {};
         for (const [name, content] of Object.entries(drawn)) {
+            if (name === "under") { glow.push(...content); continue; }
             if (!SLOTS[item.slot].includes(name)) throw new Error(`${item.slot} não desenha na camada ${name}`);
             layers[name].parts.push(...(content.parts ?? []).map((p) => (LOWER_LAYERS.has(name) ? Object.assign(p, { dy: 0 }) : p)));
             layers[name].details.push(...(content.details ?? []));
@@ -231,7 +235,7 @@ export function buildCharacter({ appearance, breathe = 0, blink = false, equipme
         for (const y of [60, 61]) if (((x - 32) / 14.5) ** 2 + ((y - 60.5) / 1.6) ** 2 <= 1) under.push([x, y, "rgba(0,0,0,0.35)"]);
     }
 
-    return compose(parts, details, under);
+    return compose(parts, details, [...under, ...glow]);
 
 }
 
