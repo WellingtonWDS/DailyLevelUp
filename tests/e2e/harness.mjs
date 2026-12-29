@@ -43,6 +43,7 @@ export function newState() {
         connectorKeys: [],
         day: DAY(),
         skills: SKILLS(),
+        journey: JOURNEY(),
         push: { public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U", enabled: true, reminder_hour: 19, night_warning: true, devices: 0 },
         recovery: { available: false, reason: "Não há sequência quebrada ontem para recuperar.", missed_date: null, lost_streak: 0, cost: 300, gold: 40 },
         nextId: 100,
@@ -101,6 +102,22 @@ export const CHARACTER = () => ({
     current_level: 3, current_xp: 120, rank: "NOVATO"
 });
 
+export const JOURNEY = () => ({
+    day_one: { appearance: CHARACTER().appearance, level: 1, rank: "NOVATO", attributes: attributes() },
+    now: { appearance: CHARACTER().appearance, name: "Thor", level: 6, rank: "APRENDIZ", attributes: attributes({ VIGOR: 4, INTELLECT: 3 }) },
+    stats: { tasks_completed: 42, active_days: 18, longest_streak: 9, current_streak: 4, achievements: 5, days_since_start: 30 },
+    journal: [
+        { kind: "RANK", title: "Virou Aprendiz", at: new Date().toISOString() },
+        { kind: "STREAK", title: "🔥 Sequência de 7 dias", at: new Date(Date.now() - 3 * 864e5).toISOString() },
+        { kind: "CHARACTER", title: "Thor começou a jornada", at: new Date(Date.now() - 30 * 864e5).toISOString() }
+    ],
+    snapshots: [
+        { month: "2026-11-01", appearance: CHARACTER().appearance, level: 2, rank: "NOVATO", attributes: attributes(), stats: { tasks_completed: 8, current_streak: 2 } },
+        { month: "2026-12-01", appearance: CHARACTER().appearance, level: 6, rank: "APRENDIZ", attributes: attributes({ VIGOR: 4 }), stats: { tasks_completed: 40, current_streak: 4 } }
+    ],
+    year: { year: 2026, tasks_completed: 42, xp: 900, active_days: 18, levels_gained: 5, achievements: 5, top_attribute: "VIGOR", best_month: 12 }
+});
+
 function rpcHandlers(state) {
     const today = new Date().toISOString().slice(0, 10);
     return {
@@ -151,6 +168,7 @@ function rpcHandlers(state) {
             return [{ task_id: p.p_task_id, attribute: p.p_attribute }];
         },
         today: () => [state.day],
+        journey: () => [state.journey],
         push_config: () => [state.push],
         set_reminders: (p) => {
             Object.assign(state.push, { enabled: p.p_enabled, reminder_hour: p.p_reminder_hour, night_warning: p.p_night_warning });

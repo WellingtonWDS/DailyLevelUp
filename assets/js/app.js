@@ -28,6 +28,8 @@ import {
     initSkillsPage
 } from "./pages/skills.js";
 
+import { initJourneyPage } from "./pages/journey.js";
+
 import {
     initTasksPage
 } from "./pages/tasks.js";
@@ -221,6 +223,12 @@ function registerApplicationRoutes() {
         }
     );
 
+
+    registerRoute("journey", {
+        title: "Jornada",
+        subtitle: "A história da sua evolução",
+        render: (container) => initJourneyPage(container)
+    });
 
     registerRoute(
         "profile",

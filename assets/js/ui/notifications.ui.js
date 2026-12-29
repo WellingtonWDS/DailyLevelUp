@@ -50,6 +50,9 @@ function body(config, subscribed) {
             <label class="flex items-center gap-2 text-sm text-gray-300">
                 <input type="checkbox" name="night" ${config.night_warning ? "checked" : ""} class="h-4 w-4 accent-purple-500"> Aviso das 21 h
             </label>
+            ${config.weekly_summary === undefined ? "" : `<label class="flex items-center gap-2 text-sm text-gray-300">
+                <input type="checkbox" name="weekly" ${config.weekly_summary ? "checked" : ""} class="h-4 w-4 accent-purple-500"> Resumo da semana (domingo)
+            </label>`}
             <div class="sm:col-span-3">
                 <button type="submit" class="rounded-lg border border-game-edge2 px-4 py-2 text-sm text-gray-200 hover:border-purple-500/50 disabled:opacity-60">Salvar preferências</button>
                 <span class="ml-2 text-xs text-gray-500">${config.devices} ${config.devices === 1 ? "aparelho inscrito" : "aparelhos inscritos"}</span>
@@ -111,7 +114,7 @@ export async function initNotificationsSection(container) {
         event.preventDefault();
         const form = event.target;
         act(form.querySelector("button[type=submit]"), async () => {
-            const r = await setReminders({ enabled: form.enabled.checked, hour: Number(form.hour.value), nightWarning: form.night.checked });
+            const r = await setReminders({ enabled: form.enabled.checked, hour: Number(form.hour.value), nightWarning: form.night.checked, weeklySummary: form.weekly?.checked });
             if (!r.success) return showErrorToast(r.data?.message || "Não foi possível salvar.");
             showSuccessToast("Preferências salvas.", "Notificações");
         });

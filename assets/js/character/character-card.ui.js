@@ -27,10 +27,10 @@ export function radarPoints(levels, scaleMax) {
     });
 }
 
-const levelsOf = (attributes = []) =>
+export const levelsOf = (attributes = []) =>
     ATTRIBUTES.map((a) => Number(attributes.find((x) => x.attribute === a.key)?.level ?? 1));
 
-function radarSvg(today, dayOne) {
+export function radarSvg(today, dayOne) {
 
     const scaleMax = Math.max(5, ...today, ...dayOne);
     const polygon = (points) => points.map((p) => p.join(",")).join(" ");

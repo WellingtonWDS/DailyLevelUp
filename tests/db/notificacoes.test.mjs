@@ -18,7 +18,7 @@ const fila = (hora) => sql(`SELECT * FROM game.push_due_users((CURRENT_DATE + TI
 test("inscrever, configurar e remover o aparelho", () => {
     const ana = createUser("n_ana");
     let c = config(ana);
-    assert.deepEqual(c, { public_key: "PUBKEY-de-teste", enabled: true, reminder_hour: 19, night_warning: true, devices: 0 });
+    assert.deepEqual(c, { public_key: "PUBKEY-de-teste", enabled: true, reminder_hour: 19, night_warning: true, devices: 0, weekly_summary: true });
 
     assert.equal(inscrever(ana, 1).devices, 1);
     assert.equal(inscrever(ana, 1).devices, 1, "o mesmo aparelho não duplica");
@@ -30,7 +30,7 @@ test("inscrever, configurar e remover o aparelho", () => {
     assert.equal(config(ana).devices, 0);
     assert.equal(config(bia).devices, 1);
 
-    assert.deepEqual(sql("SELECT * FROM api.set_reminders(true, 8, false)", { userId: ana })[0], { enabled: true, reminder_hour: 8, night_warning: false });
+    assert.deepEqual(sql("SELECT * FROM api.set_reminders(true, 8, false)", { userId: ana })[0], { enabled: true, reminder_hour: 8, night_warning: false, weekly_summary: true });
     assert.throws(() => sql("SELECT * FROM api.set_reminders(true, 22, true)", { userId: ana }), /entre 6 h e 20 h/);
     assert.equal(sql(`SELECT * FROM api.delete_push_subscription('${ENDPOINT(1)}')`, { userId: bia })[0].devices, 0);
     assert.throws(() => sql("SELECT * FROM api.push_config()"), /./, "sem login não lê");

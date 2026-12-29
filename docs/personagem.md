@@ -257,6 +257,10 @@ As missões dão **só ouro**: o XP vem só das tarefas reais.
 - **Retrato do mês**: no dia 1 de cada mês o sistema guarda a ficha; dá para navegar mês a mês.
 - **Aniversário da conta** e **retrospectiva do ano**: resumo para compartilhar.
 
+Feito na versão 1.5 (tela Jornada, migração 010), com a **volta por cima**: depois de 3 dias
+ou mais fora, o dia da volta dá XP de atributo em dobro e missões com ouro em dobro. O
+aniversário da conta e o botão de compartilhar ficam para depois.
+
 ## 9. Cuidados
 
 - **Gentil por padrão.** Faltar um dia custa a sequência (com escudo e recuperação como saída),

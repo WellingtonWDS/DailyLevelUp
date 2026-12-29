@@ -52,7 +52,10 @@ export async function disablePush() {
     return firstRow(await rpc("delete_push_subscription", { p_endpoint: endpoint }), "A API não confirmou a remoção.");
 }
 
-export async function setReminders({ enabled, hour, nightWarning }) {
-    return firstRow(await rpc("set_reminders", { p_enabled: enabled, p_reminder_hour: hour, p_night_warning: nightWarning }),
+// `weeklySummary` só vai quando a tela o mostra (banco com a migração 010).
+export async function setReminders({ enabled, hour, nightWarning, weeklySummary }) {
+    const params = { p_enabled: enabled, p_reminder_hour: hour, p_night_warning: nightWarning };
+    if (weeklySummary !== undefined) params.p_weekly_summary = weeklySummary;
+    return firstRow(await rpc("set_reminders", params),
         "A API não confirmou os lembretes.");
 }

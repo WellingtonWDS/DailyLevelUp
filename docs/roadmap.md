@@ -174,14 +174,20 @@ personagem na tela Hoje.
   a partir de um nível ou de um atributo ("massagem" liberada em Vigor 15).
 - Melhor apresentação de conquistas bloqueadas e desbloqueadas, com progresso de cada uma.
 
-## Versão 1.5 — A história da evolução ⏳
+## Versão 1.5 — A história da evolução ✅
+
+Banco na migração `010_jornada.sql`; tela nova **Jornada** (no celular, no lugar de Times).
 
 - **Antes × hoje**: retrato do dia 1 ao lado do personagem atual, radar sobreposto e números
-  (tarefas, dias ativos, maior sequência).
-- **Diário do herói**: linha do tempo automática dos marcos.
-- **Retrato do mês** guardado todo dia 1, navegável mês a mês.
-- **Volta por cima**: quem passou 3 dias ou mais fora ganha uma missão de retorno com XP em dobro.
-- **Resumo semanal** por e-mail (n8n) e **retrospectiva do ano** em dezembro, para compartilhar.
+  (tarefas, dias com atividade, maior sequência, conquistas).
+- **Diário do herói**: linha do tempo automática dos marcos (níveis, patentes, atributo de 5 em
+  5 níveis, sequências de 7/14/30/60/100/180/365 dias, conquistas, habilidades notáveis,
+  recompensas, recuperações e voltas). O passado com data guardada entra na migração.
+- **Retrato do mês**: guardado no primeiro acesso de cada mês, navegável mês a mês.
+- **Volta por cima**: no primeiro dia depois de 3 dias ou mais fora, o XP de atributo vale em
+  dobro e as missões do dia pagam o dobro de ouro. O XP geral e o nível seguem só pelo peso.
+- **Resumo semanal** por notificação no celular, domingo a partir das 18 h (desligável em
+  Perfil › Conta), e **retrospectiva do ano** na Jornada.
 
 ## Versão 2.0 — Times e social ⏳
 

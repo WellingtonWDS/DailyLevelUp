@@ -64,12 +64,26 @@ function heroCard(character, day, skills, points) {
                     ${points === null ? "" : `<a href="#rewards" class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-sky-300 hover:bg-sky-500/20" data-today-points
                           title="Pontos: vêm só de tarefas concluídas e compram as recompensas da vida real.">⭐ ${formatNumber(points)} pontos</a>`}
                 </div>
-                ${skills ? `<a href="#skills" class="mt-2 inline-block text-xs text-purple-300 hover:underline" data-today-skills>
-                    🌳 Árvore de habilidades${skills.points.available > 0 ? ` · ${skills.points.available} PH livres` : ""}</a>` : ""}
+                <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                    ${skills ? `<a href="#skills" class="text-purple-300 hover:underline" data-today-skills>
+                        🌳 Árvore de habilidades${skills.points.available > 0 ? ` · ${skills.points.available} PH livres` : ""}</a>` : ""}
+                    <a href="#journey" class="text-purple-300 hover:underline" data-today-journey>📜 Sua jornada</a>
+                </div>
             </div>
         </article>
     `;
 
+}
+
+// Volta por cima (migração 010): 3+ dias fora, hoje vale em dobro.
+function comebackCard(day) {
+    if (!day.comeback) return "";
+    return `
+        <article class="${CARD} border-orange-500/40 bg-gradient-to-r from-orange-500/15 to-transparent" id="today-comeback">
+            <p class="font-bold text-orange-200">💥 Volta por cima!</p>
+            <p class="mt-1 text-sm text-gray-300">${day.comeback.days_away} dias fora. Hoje o XP de atributo vale em dobro e as missões pagam o dobro de ouro.</p>
+        </article>
+    `;
 }
 
 function goalCard(day) {
@@ -249,6 +263,7 @@ async function render() {
         <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div class="space-y-5">
                 ${recoveryCard(recovery?.data)}
+                ${comebackCard(d)}
                 ${heroCard(character, d, skills?.data, points)}
                 ${goalCard(d)}
                 ${tasksCard(tasks.success ? tasks.data : [], d.today)}
