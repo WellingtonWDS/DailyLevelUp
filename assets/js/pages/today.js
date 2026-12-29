@@ -23,7 +23,7 @@ import { showErrorToast, showSuccessToast } from "../ui/toast.ui.js";
 import { escapeHtml, formatNumber, formatDateTime } from "../shared/format.js";
 import { initDashboardPage } from "./dashboard.js";
 import { getTeam } from "../services/social.service.js";
-import { bossBlock } from "../ui/boss.ui.js";
+import { bossBlock, paintBosses } from "../ui/boss.ui.js";
 
 const CARD = "rounded-2xl border border-game-edge bg-game-panel p-5";
 const BUTTON = "rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold transition hover:bg-purple-500 disabled:opacity-50";
@@ -275,7 +275,7 @@ async function render() {
                 ${missionsCard(d)}
                 ${team?.data ? `<a href="#teams" class="${CARD} block hover:border-purple-500/50" id="today-boss">
                     <p class="mb-3 text-xs uppercase tracking-wide text-gray-400">Chefão do ${escapeHtml(team.data.team_name)}</p>
-                    ${bossBlock(team.data.week)}
+                    ${bossBlock(team.data.week, { scale: 1 })}
                 </a>` : ""}
                 ${expeditionCard(d.expedition)}
                 <a href="#dashboard" class="block text-center text-sm text-purple-300 hover:underline">Ver estatísticas</a>
@@ -283,6 +283,7 @@ async function render() {
         </div>
     `;
 
+    paintBosses(root);
     const canvas = root.querySelector("#today-hero canvas");
     if (canvas) renderCharacter(canvas, { appearance: character.appearance, framing: "bust", scale: 2 });
 

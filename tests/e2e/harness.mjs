@@ -46,6 +46,8 @@ export function newState() {
         journey: JOURNEY(),
         team: null,
         friends: FRIENDS(),
+        challenges: CHALLENGES(),
+        league: { joined: false, standings: [] },
         push: { public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U", enabled: true, reminder_hour: 19, night_warning: true, devices: 0 },
         recovery: { available: false, reason: "Não há sequência quebrada ontem para recuperar.", missed_date: null, lost_streak: 0, cost: 300, gold: 40 },
         nextId: 100,
@@ -117,6 +119,23 @@ export const TEAM = () => ({
     ],
     week: { week_start: "2026-12-28", ends: "2027-01-03", boss_name: "Kraken do Celular", boss_hp: 300, damage: 200, defeated: false,
             mission_target: 10, tasks: 10, mission_done: true }
+});
+
+export const CHALLENGES = () => [
+    { challenge_id: 7, opponent_id: 3, opponent_name: "Bia", mine: false, stake: 20, status: "PENDING", ends_at: null, my_tasks: 0, their_tasks: 0, won: null },
+    { challenge_id: 5, opponent_id: 2, opponent_name: "Ana", mine: true, stake: 0, status: "DONE", ends_at: "2026-12-20T10:00:00", my_tasks: 9, their_tasks: 6, won: true }
+];
+
+export const LEAGUE = () => ({
+    joined: true, tier: "PRATA", week_start: "2026-12-28", ends: "2027-01-03", promote: 2, demote: 1,
+    standings: [
+        { position: 1, name: "Kai", rank: "AVENTUREIRO", xp: 420, is_me: false },
+        { position: 2, name: "Thor", rank: "NOVATO", xp: 310, is_me: true },
+        { position: 3, name: "Mira", rank: "APRENDIZ", xp: 180, is_me: false },
+        { position: 4, name: "Aventureiro", rank: "NOVATO", xp: 90, is_me: false },
+        { position: 5, name: "Zé", rank: "NOVATO", xp: 0, is_me: false }
+    ],
+    last_result: { week_start: "2026-12-21", tier: "BRONZE", position: 1, result: "UP" }
 });
 
 export const FRIENDS = () => ({
@@ -195,6 +214,21 @@ function rpcHandlers(state) {
         today: () => [state.day],
         journey: () => [state.journey],
         team: () => (state.team ? [state.team] : []),
+        challenges: () => state.challenges,
+        league: () => [state.league],
+        join_league: () => { state.league = LEAGUE(); return [{ joined: true }]; },
+        leave_league: () => { state.league = { joined: false, standings: [] }; return [{ joined: false }]; },
+        challenge_friend: (p) => {
+            state.challenges.unshift({ challenge_id: 50, opponent_id: p.p_user_id, opponent_name: "Bia", mine: true, stake: p.p_stake,
+                                       status: "PENDING", ends_at: null, my_tasks: 0, their_tasks: 0, won: null });
+            return [{ challenge_id: 50, status: "PENDING" }];
+        },
+        respond_challenge: (p) => {
+            const c = state.challenges.find((x) => x.challenge_id === p.p_challenge_id);
+            Object.assign(c, p.p_accept ? { status: "ACTIVE", ends_at: "2027-01-05T10:00:00" } : { status: "DECLINED" });
+            state.challenges = state.challenges.filter((x) => x.status !== "DECLINED");
+            return [{ challenge_id: c.challenge_id, status: c.status }];
+        },
         friends: () => [state.friends],
         create_team: (p) => {
             state.team = { ...TEAM(), team_name: p.p_name, members: [TEAM().members[0]] };

@@ -15,7 +15,7 @@ test("sem time: entrar pelo código mostra o chefão e os membros; parabéns só
         await page.getByRole("heading", { name: "Seu time" }).waitFor();
 
         await page.getByLabel("Código de convite").fill("k7qm2x");
-        await page.getByRole("button", { name: "Entrar" }).click();
+        await page.getByRole("button", { name: "Entrar", exact: true }).click();
         await page.getByRole("heading", { name: "Guilda do Café" }).waitFor();
 
         assert.match(await page.locator("#team-card [data-boss-hp]").innerText(), /100 \/ 300/);
@@ -81,6 +81,60 @@ test("tarefa relâmpago avisa que vale metade e não conta para o time", async (
         await page.locator('[data-complete="1"]').click();
         await page.locator("#confirm-modal-confirm").click();
         await page.locator("#toast-container").getByText(/menos de 5 minutos/).waitFor();
+        assert.deepEqual(app.errors, []);
+    } finally { await app.close(); }
+});
+
+test("chefão aparece desenhado (128×128 em 2×) e cinza quando derrotado", async () => {
+    const state = newState();
+    state.team = TEAM();
+    const app = await openApp(server, state);
+    try {
+        const { page } = app;
+        await page.goto(`${server.url}/dashboard.html#teams`);
+        const art = page.locator("#team-card canvas[data-boss-art]");
+        await art.waitFor();
+        const info = await art.evaluate((c) => {
+            const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+            let painted = 0;
+            for (let i = 3; i < d.length; i += 4) if (d[i]) painted++;
+            return { w: c.width, h: c.height, painted, label: c.getAttribute("aria-label") };
+        });
+        assert.deepEqual([info.w, info.h], [256, 256]);
+        assert.ok(info.painted > 256 * 256 * 0.2, "o desenho ocupa boa parte do quadro");
+        assert.equal(info.label, "Kraken do Celular");
+
+        state.team.week.defeated = true;
+        await page.reload();
+        await page.locator("#team-card canvas[data-boss-art][data-defeated=true]").waitFor();
+        assert.deepEqual(app.errors, []);
+    } finally { await app.close(); }
+});
+
+test("desafios: aceitar o convite e lançar um novo; liga: entrar, ver a tabela e sair", async () => {
+    const app = await openApp(server, newState());
+    try {
+        const { page } = app;
+        await page.goto(`${server.url}/dashboard.html#teams`);
+        await page.getByRole("heading", { name: "⚔️ Desafios" }).waitFor();
+        assert.match(await page.locator("#challenges-card").innerText(), /Venceu contra Ana \(9 × 6\)/);
+
+        await page.locator('[data-accept-challenge="7"]').click();
+        await page.locator('[data-challenge="7"] [data-score]').waitFor();
+
+        await page.getByLabel("Aposta em ouro").fill("30");
+        await page.getByRole("button", { name: "Desafiar" }).click();
+        await page.getByText("Esperando Bia aceitar · 🪙 30 cada").waitFor();
+
+        await page.getByRole("button", { name: "Entrar na liga" }).click();
+        await page.locator("#league-card [data-tier]").getByText("Prata").waitFor();
+        assert.equal(await page.locator("#league-card li").count(), 5);
+        assert.match(await page.locator("#league-card [data-me]").innerText(), /Thor[\s\S]*310 XP/);
+        assert.match(await page.locator("[data-last-result]").innerText(), /1º lugar, subiu/);
+
+        await page.getByRole("button", { name: "Sair da liga" }).click();
+        await page.locator("#confirm-modal-confirm").click();
+        await page.getByRole("button", { name: "Entrar na liga" }).waitFor();
         assert.deepEqual(app.errors, []);
     } finally { await app.close(); }
 });

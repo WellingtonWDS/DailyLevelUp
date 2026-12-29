@@ -92,6 +92,10 @@ button.bg-purple-600:active:not(:disabled), a.bg-purple-600:active {
     box-shadow: inset 3px 0 0 #a855f7;
 }
 
+/* Chefão respirando, devagar. */
+@keyframes boss-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.boss-idle { animation: boss-idle 2.4s steps(2, end) infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-    .xp-fill::after, .juice-rays, .hud-bump, .juice-shake { animation: none; }
+    .xp-fill::after, .juice-rays, .hud-bump, .juice-shake, .boss-idle { animation: none; }
 }

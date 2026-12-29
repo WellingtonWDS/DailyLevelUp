@@ -16,15 +16,15 @@ export const newGrid = (width = SIZE, height = width) =>
     Array.from({ length: height }, () => Array(width).fill(null));
 
 /** Peça desenhada com retângulos, elipses e polígonos. `dy` desloca na respiração. */
-export function part(ramp, { shadow = 2, dy = 0 } = {}) {
+export function part(ramp, { shadow = 2, dy = 0, size = SIZE, volume = false } = {}) {
 
-    const mask = newGrid();
+    const mask = newGrid(size);
     const set = (x, y) => {
-        if (x >= 0 && y >= 0 && x < SIZE && y < SIZE) mask[y][x] = true;
+        if (x >= 0 && y >= 0 && x < size && y < size) mask[y][x] = true;
     };
 
     const p = {
-        ramp, mask, shadow, dy,
+        ramp, mask, shadow, dy, volume,
 
         rect(x0, y0, x1, y1) {
             for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y);
@@ -42,8 +42,8 @@ export function part(ramp, { shadow = 2, dy = 0 } = {}) {
 
         // Polígono preenchido (regra par-ímpar no centro do pixel).
         poly(points) {
-            for (let y = 0; y < SIZE; y++) {
-                for (let x = 0; x < SIZE; x++) {
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
                     let inside = false;
                     for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
                         const [xi, yi] = points[i], [xj, yj] = points[j];
@@ -57,8 +57,8 @@ export function part(ramp, { shadow = 2, dy = 0 } = {}) {
         },
 
         erase(x0, y0, x1, y1) {
-            for (let y = Math.max(y0, 0); y <= Math.min(y1, SIZE - 1); y++) {
-                for (let x = Math.max(x0, 0); x <= Math.min(x1, SIZE - 1); x++) mask[y][x] = null;
+            for (let y = Math.max(y0, 0); y <= Math.min(y1, size - 1); y++) {
+                for (let x = Math.max(x0, 0); x <= Math.min(x1, size - 1); x++) mask[y][x] = null;
             }
             return p;
         }
@@ -71,15 +71,49 @@ export function part(ramp, { shadow = 2, dy = 0 } = {}) {
 /** Borda direita e de baixo escurecem; borda esquerda e de cima clareiam. */
 export function shade(p) {
 
-    const out = newGrid();
+    const size = p.mask.length;
+    const out = newGrid(size);
     const has = (x, y) => p.mask[y]?.[x] === true;
 
-    for (let y = 0; y < SIZE; y++) {
-        for (let x = 0; x < SIZE; x++) {
+    if (p.volume) return shadeVolume(p, size, has);
+
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
             if (!has(x, y)) continue;
             let dark = !has(x, y + 1);
             for (let k = 1; k <= p.shadow; k++) if (!has(x + k, y)) dark = true;
             const tone = dark ? 0 : (!has(x - 1, y) || !has(x, y - 1)) ? 2 : 1;
+            out[y][x] = p.ramp[tone];
+        }
+    }
+
+    return out;
+
+}
+
+/**
+ * Sombreamento de volume (chefões, que têm áreas grandes): a luz vem de um ponto acima e à
+ * esquerda do centro da peça; entre um tom e outro, um xadrez (dithering) suaviza a passagem.
+ */
+function shadeVolume(p, size, has) {
+
+    const out = newGrid(size);
+    let x0 = size, y0 = size, x1 = 0, y1 = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        if (!has(x, y)) continue;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+    const lx = x0 + w * 0.3, ly = y0 + h * 0.28;
+
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            if (!has(x, y)) continue;
+            const t = Math.hypot((x - lx) / w, (y - ly) / h);
+            const checker = (x + y) % 2 === 0;
+            let tone = t < 0.22 ? 2 : t < 0.3 ? (checker ? 2 : 1) : t < 0.58 ? 1 : t < 0.68 ? (checker ? 1 : 0) : 0;
+            if (!has(x, y + 1) || !has(x + 1, y)) tone = 0;
+            else if ((!has(x - 1, y) || !has(x, y - 1)) && tone > 0) tone = 2;
             out[y][x] = p.ramp[tone];
         }
     }
@@ -94,7 +128,8 @@ export function shade(p) {
  */
 export function compose(parts, details = [], under = []) {
 
-    const img = newGrid();
+    const SIZE = parts[0]?.mask.length ?? 64; // o personagem tem 64; o chefão, 128
+    const img = newGrid(SIZE);
 
     for (const p of parts) {
         const px = shade(p);

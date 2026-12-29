@@ -203,11 +203,21 @@ Banco na migração `011_social.sql`; a tela Times deixou de ser "em construçã
 - **Privacidade**: amigos e colegas de time veem personagem, patente, nível, sequência e
   conquistas; quem não é nem um nem outro não vê nada. Tarefas e recompensas nunca aparecem.
 
-## Versão 2.1 — Desafios e ligas ⏳
+## Versão 2.1 — Desafios, ligas e chefões desenhados ✅
 
-- **Desafios** entre amigos ("quem cumpre mais tarefas em 7 dias"). Tarefa relâmpago não conta.
-- **Ligas semanais** (Bronze → Prata → Ouro → Diamante) em grupos de 30 com XP parecido. Só
-  fazem sentido com bastante gente usando o app.
+Banco na migração `012_desafios_ligas.sql`; tudo na tela Times.
+
+- **Desafios** entre amigos: quem concluir mais tarefas em 7 dias, com aposta de 0 a 100 de ouro
+  que os dois cobrem. O vencedor leva tudo e o empate devolve; convite sem resposta em 3 dias
+  devolve a aposta. Tarefa relâmpago não conta. O resultado entra no Diário do herói.
+- **Ligas semanais** opcionais (Bronze → Prata → Ouro → Diamante): grupos de até 30 da mesma
+  divisão disputam o XP da semana. Os 20% de cima sobem, os 20% de baixo descem (só em grupos de
+  5 ou mais) e o pódio ganha 30, 20 e 10 de ouro. Desconhecidos veem só o nome do personagem, a
+  patente e o XP da semana.
+- **Chefões em pixel art** de 128×128 (o dobro do personagem em cada lado), com sombreamento de
+  volume: Dragão da Procrastinação, Hidra das Distrações, Golem da Preguiça, Kraken do Celular,
+  Lich do Amanhã Eu Faço e Quimera do Cansaço. Ficam cinza quando derrotados.
+- Para depois: separar os grupos da liga por faixa de XP quando houver muita gente.
 
 ## Contínuo — Medir e ajustar ⏳
 
