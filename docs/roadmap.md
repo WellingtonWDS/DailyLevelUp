@@ -219,6 +219,17 @@ Banco na migração `012_desafios_ligas.sql`; tudo na tela Times.
   Lich do Amanhã Eu Faço e Quimera do Cansaço. Ficam cinza quando derrotados.
 - Para depois: separar os grupos da liga por faixa de XP quando houver muita gente.
 
+## Versão 2.2 — Rankings ✅
+
+Banco na migração `013_rankings.sql`; card na tela Times.
+
+- Dez rankings: XP da semana, XP do mês, nível, sequência atual, maior sequência e um por atributo.
+- Duas abas: **Amigos e time** (você, amigos aceitos e colegas de time) e **Geral** (só quem
+  entrou na liga, que já aceitou aparecer para desconhecidos). Cada linha mostra só o nome do
+  personagem, a patente e o número; mostra o top 50 e a sua posição se você estiver fora dele.
+- Sem ouro: chegar ao top 3 (em grupo de 3 ou mais) entra uma vez no Diário do herói.
+- Para depois: com muita gente na liga, guardar o ranking geral calculado em vez de calcular a cada abertura.
+
 ## Contínuo — Medir e ajustar ⏳
 
 Começa junto com a 1.2 e acompanha todas as versões.

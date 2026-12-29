@@ -8,10 +8,11 @@
 import {
     getTeam, getFriends, createTeam, joinTeam, leaveTeam, kickMember, newTeamCode,
     requestFriend, respondFriend, removeFriend, cheer,
-    getChallenges, getLeague, challengeFriend, respondChallenge, cancelChallenge, joinLeague, leaveLeague
+    getChallenges, getLeague, getRankings, challengeFriend, respondChallenge, cancelChallenge, joinLeague, leaveLeague
 } from "../services/social.service.js";
 import { renderCharacter } from "../character/character.ui.js";
 import { RANKS } from "../character/parts.js";
+import { ATTRIBUTES } from "../character/attributes.js";
 import { bossBlock, paintBosses } from "../ui/boss.ui.js";
 import { confirmAction } from "../ui/confirm.ui.js";
 import { showErrorToast, showSuccessToast } from "../ui/toast.ui.js";
@@ -223,6 +224,63 @@ function leagueCard(l) {
         </article>`;
 }
 
+const BOARDS = [
+    { key: "XP_WEEK", label: "⚡ XP da semana", unit: "XP" },
+    { key: "XP_MONTH", label: "📅 XP do mês", unit: "XP" },
+    { key: "LEVEL", label: "⭐ Nível", unit: "nível" },
+    { key: "STREAK", label: "🔥 Sequência atual", unit: "dias" },
+    { key: "STREAK_BEST", label: "🏅 Maior sequência", unit: "dias" },
+    ...ATTRIBUTES.map((a) => ({ key: `ATTR_${a.key}`, label: `${a.emoji} ${a.label}`, unit: "nível" }))
+];
+const MEDAL = ["🥇", "🥈", "🥉"];
+const ranking = { board: "XP_WEEK", scope: "FRIENDS" };
+
+function rankingRows(rows, board) {
+    if (!rows.length) return `<p class="mt-4 text-sm text-gray-400">Ninguém por aqui ainda.</p>`;
+    return `
+        <ol class="mt-4 space-y-1 text-sm">
+            ${rows.map((p, i) => `
+                ${i && p.place - rows[i - 1].place > 1 ? `<li class="text-center text-xs text-gray-500" aria-hidden="true">⋯</li>` : ""}
+                <li class="flex items-center gap-3 rounded-lg px-3 py-1.5 ${p.is_me ? "bg-purple-500/15" : "bg-game-raise"}" ${p.is_me ? "data-me" : ""}>
+                    <span class="w-7 text-right font-bold text-gray-400">${MEDAL[p.place - 1] ?? p.place}</span>
+                    <span class="min-w-0 flex-1 truncate">${escapeHtml(p.name)}${p.is_me ? " (você)" : ""}
+                        <span class="text-xs text-gray-500">${(RANKS[p.rank] ?? RANKS.NOVATO).label}</span></span>
+                    <span class="font-mono text-xs text-purple-200">${formatNumber(p.value)} ${board.unit}</span>
+                </li>`).join("")}
+        </ol>`;
+}
+
+async function renderRankings() {
+    const box = root?.querySelector("#rankings-card [data-rankings]");
+    if (!box) return;
+    const board = BOARDS.find((b) => b.key === ranking.board);
+    const r = await getRankings(ranking.board, ranking.scope);
+    if (!box.isConnected) return;
+    if (r.success && !r.available) return root.querySelector("#rankings-card").remove();
+    const me = r.data?.find((p) => p.is_me);
+    box.innerHTML = !r.success ? `<p class="mt-4 text-sm text-red-300">Não foi possível carregar o ranking.</p>`
+        : `${me ? `<p class="mt-3 text-xs text-gray-400" data-my-place>Você está em ${me.place}º de ${me.total}.</p>`
+                : ranking.scope === "GLOBAL" ? `<p class="mt-3 text-xs text-gray-400">Entre na liga para aparecer no ranking geral.</p>` : ""}
+           ${rankingRows(r.data, board)}`;
+}
+
+function rankingsCard() {
+    const tab = (scope, label) => `<button type="button" data-scope="${scope}" aria-pressed="${ranking.scope === scope}"
+        class="rounded-lg px-3 py-1.5 text-xs ${ranking.scope === scope ? "bg-purple-600 text-white" : "border border-game-edge2 text-gray-300"}">${label}</button>`;
+    return `
+        <article class="${CARD}" id="rankings-card">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-semibold">🏆 Rankings</h2>
+                <div class="flex gap-1">${tab("FRIENDS", "Amigos e time")}${tab("GLOBAL", "Geral")}</div>
+            </div>
+            <select data-board aria-label="Qual ranking" class="mt-3 w-full rounded-lg border border-game-edge2 bg-game-raise px-3 py-2 text-sm text-white">
+                ${BOARDS.map((b) => `<option value="${b.key}" ${b.key === ranking.board ? "selected" : ""}>${b.label}</option>`).join("")}
+            </select>
+            <div data-rankings><p class="mt-4 text-sm text-gray-400">Carregando…</p></div>
+            <p class="mt-3 text-xs text-gray-500">No geral aparece só quem entrou na liga, com nome do personagem, patente e o número.</p>
+        </article>`;
+}
+
 async function render() {
     if (!root?.isConnected) return;
     const [team, friends, challenges, league] = await Promise.all([getTeam(), getFriends(), getChallenges(), getLeague()]);
@@ -247,7 +305,10 @@ async function render() {
                 ${friendsCard(friends.data)}
                 ${challenges.success && challenges.available ? challengesCard(challenges.data, friends.data.friends) : ""}
             </div>
+            <div class="lg:col-span-2">${rankingsCard()}</div>
         </div>`;
+
+    renderRankings();
 
     paintBosses(root);
 
@@ -287,11 +348,26 @@ export async function initTeamsPage(container) {
             (r) => (r.data.status === "ACCEPTED" ? "Agora vocês são amigos." : "Pedido enviado."));
     }, { signal });
 
+    root.addEventListener("change", (event) => {
+        if (!event.target.matches("[data-board]")) return;
+        ranking.board = event.target.value;
+        renderRankings();
+    }, { signal });
+
     root.addEventListener("click", async (event) => {
         const el = event.target.closest("button");
         if (!el) return;
         const d = el.dataset;
         if ("retry" in d) return render();
+        if (d.scope) {
+            ranking.scope = d.scope;
+            root.querySelectorAll("[data-scope]").forEach((b) => {
+                const on = b.dataset.scope === d.scope;
+                b.setAttribute("aria-pressed", on);
+                b.className = `rounded-lg px-3 py-1.5 text-xs ${on ? "bg-purple-600 text-white" : "border border-game-edge2 text-gray-300"}`;
+            });
+            return renderRankings();
+        }
         if (d.cheer) return act(el, () => cheer(Number(d.cheer)), "Parabéns enviado 👏");
         if (d.accept) return act(el, () => respondFriend(Number(d.accept), true), "Amizade aceita.");
         if (d.decline) return act(el, () => respondFriend(Number(d.decline), false));

@@ -47,6 +47,7 @@ export function newState() {
         team: null,
         friends: FRIENDS(),
         challenges: CHALLENGES(),
+        rankingCalls: [],
         league: { joined: false, standings: [] },
         push: { public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U", enabled: true, reminder_hour: 19, night_warning: true, devices: 0 },
         recovery: { available: false, reason: "Não há sequência quebrada ontem para recuperar.", missed_date: null, lost_streak: 0, cost: 300, gold: 40 },
@@ -215,6 +216,18 @@ function rpcHandlers(state) {
         journey: () => [state.journey],
         team: () => (state.team ? [state.team] : []),
         challenges: () => state.challenges,
+        rankings: (p) => {
+            state.rankingCalls.push(`${p.p_board}:${p.p_scope}`);
+            if (p.p_scope === "GLOBAL") return [
+                { place: 1, name: "Kai", rank: "AVENTUREIRO", value: 900, is_me: false, total: 40 },
+                { place: 2, name: "Mira", rank: "APRENDIZ", value: 850, is_me: false, total: 40 },
+                { place: 12, name: "Thor", rank: "NOVATO", value: 120, is_me: true, total: 40 }
+            ];
+            return [
+                { place: 1, name: "Thor", rank: "NOVATO", value: 310, is_me: true, total: 2 },
+                { place: 2, name: "Bia", rank: "NOVATO", value: 150, is_me: false, total: 2 }
+            ];
+        },
         league: () => [state.league],
         join_league: () => { state.league = LEAGUE(); return [{ joined: true }]; },
         leave_league: () => { state.league = { joined: false, standings: [] }; return [{ joined: false }]; },

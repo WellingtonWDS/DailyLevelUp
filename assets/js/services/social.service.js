@@ -44,3 +44,11 @@ export const respondChallenge = async (id, accept) => firstRow(await rpc("respon
 export const cancelChallenge = async (id) => firstRow(await rpc("cancel_challenge", { p_challenge_id: id }), "A API não confirmou.");
 export const joinLeague = async () => firstRow(await rpc("join_league"), "A API não confirmou.");
 export const leaveLeague = async () => firstRow(await rpc("leave_league"), "A API não confirmou.");
+
+/** Ranking `board` na aba `scope` (FRIENDS ou GLOBAL); `available` false sem a migração 013. */
+export async function getRankings(board, scope) {
+    const response = await rpc("rankings", { p_board: board, p_scope: scope });
+    if (response.status === 404) return { success: true, status: 404, available: false, data: [] };
+    if (!response.success) return response;
+    return { success: true, status: response.status, available: true, data: Array.isArray(response.data) ? response.data : [] };
+}

@@ -138,3 +138,28 @@ test("desafios: aceitar o convite e lançar um novo; liga: entrar, ver a tabela 
         assert.deepEqual(app.errors, []);
     } finally { await app.close(); }
 });
+
+test("rankings: troca de ranking e de aba sem recarregar a página; some sem a migração", async () => {
+    const state = newState();
+    const app = await openApp(server, state);
+    try {
+        const { page } = app;
+        await page.goto(`${server.url}/dashboard.html#teams`);
+        await page.locator("#rankings-card [data-me]").getByText("Thor").waitFor();
+        assert.match(await page.locator("[data-my-place]").innerText(), /1º de 2/);
+
+        await page.getByLabel("Qual ranking").selectOption("ATTR_SPIRIT");
+        await page.getByRole("button", { name: "Geral" }).click();
+        await page.locator("[data-my-place]").getByText("12º de 40").waitFor();
+        assert.equal(await page.locator("#rankings-card li[aria-hidden]").count(), 1, "reticências antes da sua posição");
+        assert.deepEqual(state.rankingCalls.slice(-2), ["ATTR_SPIRIT:FRIENDS", "ATTR_SPIRIT:GLOBAL"]);
+        assert.equal(await page.getByRole("button", { name: "Geral" }).getAttribute("aria-pressed"), "true");
+
+        state.missing.add("rankings");
+        await page.reload();
+        await page.getByRole("heading", { name: "Amigos" }).waitFor();
+        await page.waitForTimeout(300);
+        assert.equal(await page.locator("#rankings-card").count(), 0);
+        assert.deepEqual(app.errors, []);
+    } finally { await app.close(); }
+});
