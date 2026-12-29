@@ -1,7 +1,7 @@
 // Migração 010: diário do herói, retrato do mês, volta por cima, tela Jornada e resumo semanal.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { resetDatabase, sql, exec, createUser } from "./db.mjs";
+import { resetDatabase, sql, exec, createUser, aged } from "./db.mjs";
 
 before(() => resetDatabase());
 
@@ -9,6 +9,7 @@ const LOOK = `'{"skin":"clara","hair":"longo","hairColor":"ruivo","tunic":"azul"
 const personagem = (userId, nome) => sql(`SELECT * FROM api.create_character('${nome}', ${LOOK}, ARRAY['VIGOR'])`, { userId });
 const tarefa = (userId, attribute = "INTELLECT") => {
     const id = sql("SELECT * FROM api.create_task('Tarefa', NULL, 1, (NOW() + INTERVAL '1 day')::timestamp)", { userId })[0].task_id;
+    aged(id);
     sql(`SELECT * FROM api.set_task_attribute(${id}, '${attribute}')`, { userId });
     return id;
 };

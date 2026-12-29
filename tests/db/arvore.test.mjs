@@ -1,7 +1,7 @@
 // Árvore de habilidades (migração 006): PH, nós, efeitos, refazer, marcos e recuperar a sequência.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { resetDatabase, sql, exec, createUser } from "./db.mjs";
+import { resetDatabase, sql, exec, createUser, aged } from "./db.mjs";
 
 before(resetDatabase);
 
@@ -21,6 +21,7 @@ const hoje = (userId) => sql("SELECT * FROM api.today()", { userId })[0];
 const setGold = (userId, gold) => exec(`INSERT INTO user_gold (user_id, gold) VALUES (${userId}, ${gold}) ON CONFLICT (user_id) DO UPDATE SET gold = ${gold}`);
 const tarefa = (userId, attribute) => {
     const id = sql(`SELECT * FROM api.create_task('Treino', NULL, 1, (NOW() + INTERVAL '1 day')::timestamp)`, { userId })[0].task_id;
+    aged(id);
     sql(`SELECT * FROM api.set_task_attribute(${id}, '${attribute}')`, { userId });
     return id;
 };
@@ -52,7 +53,8 @@ test("desbloquear: nó ligado antes, nível do atributo, nós que ainda não exi
     assert.equal(node(t, "VIGOR_1").unlocked, true);
     assert.equal(node(t, "VIGOR_S1").can_unlock, false);
     assert.equal(node(t, "SPIRIT_1").can_unlock, true);
-    assert.equal(node(t, "CHARISMA_3").coming_soon, "Chega com os Times");
+    assert.equal(node(t, "INTELLECT_3").coming_soon, "Chega quando o baú der XP");
+    assert.equal(node(t, "CHARISMA_3").coming_soon, null, "011: o nó de time vale");
     assert.deepEqual(node(t, "VIGOR_A1"), { ...node(t, "VIGOR_A1"), parent: "VIGOR_S1", path: "A", notable: false });
     assert.deepEqual(t.bonuses, [{ effect: "ATTR_XP_VIGOR", value: 5, cap: 25 }]);
     for (const a of ["VIGOR", "INTELLECT", "SPIRIT", "CHARISMA", "DISCIPLINE"]) {

@@ -28,7 +28,7 @@ const EFFECT_LABEL = {
     ALL_ATTR_XP: "XP em todos os atributos", FIRST_TASK_XP: "XP de atributo na 1ª tarefa do dia",
     EXPEDITION_GOLD: "ouro da expedição", EXPEDITION_HOURS: "horas a mais no teto da expedição",
     RECOVERY_DISCOUNT: "desconto para recuperar a sequência", MISSION_GOLD: "ouro das missões",
-    CHEST_GOLD: "ouro do baú"
+    CHEST_GOLD: "ouro do baú", BOSS_DAMAGE: "dano no chefão do time"
 };
 
 let root = null;

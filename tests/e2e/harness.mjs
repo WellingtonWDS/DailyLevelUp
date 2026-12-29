@@ -44,6 +44,8 @@ export function newState() {
         day: DAY(),
         skills: SKILLS(),
         journey: JOURNEY(),
+        team: null,
+        friends: FRIENDS(),
         push: { public_key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U", enabled: true, reminder_hour: 19, night_warning: true, devices: 0 },
         recovery: { available: false, reason: "Não há sequência quebrada ontem para recuperar.", missed_date: null, lost_streak: 0, cost: 300, gold: 40 },
         nextId: 100,
@@ -102,6 +104,28 @@ export const CHARACTER = () => ({
     current_level: 3, current_xp: 120, rank: "NOVATO"
 });
 
+const PERSON = (user_id, username, name, extra = {}) => ({
+    user_id, username, name, appearance: CHARACTER().appearance, level: 4, rank: "NOVATO", current_streak: 3, achievements: 2,
+    cheered_today: false, ...extra
+});
+
+export const TEAM = () => ({
+    team_id: 1, team_name: "Guilda do Café", invite_code: "K7QM2X", is_leader: true, max_members: 10,
+    members: [
+        PERSON(1, "thor", "Thor", { role: "LEADER", is_me: true, damage: 120, tasks: 6 }),
+        PERSON(2, "ana", "Ana", { role: "MEMBER", is_me: false, damage: 80, tasks: 4 })
+    ],
+    week: { week_start: "2026-12-28", ends: "2027-01-03", boss_name: "Kraken do Celular", boss_hp: 300, damage: 200, defeated: false,
+            mission_target: 10, tasks: 10, mission_done: true }
+});
+
+export const FRIENDS = () => ({
+    friends: [PERSON(3, "bia", "Bia")],
+    incoming: [{ user_id: 4, username: "lia" }],
+    outgoing: [],
+    cheers: [{ from: "Bia", at: new Date().toISOString() }]
+});
+
 export const JOURNEY = () => ({
     day_one: { appearance: CHARACTER().appearance, level: 1, rank: "NOVATO", attributes: attributes() },
     now: { appearance: CHARACTER().appearance, name: "Thor", level: 6, rank: "APRENDIZ", attributes: attributes({ VIGOR: 4, INTELLECT: 3 }) },
@@ -142,7 +166,8 @@ function rpcHandlers(state) {
             const focus = state.character?.focus?.includes(attribute) ?? false;
             return [{
                 task_id: task.task_id, xp_awarded: 10, base_xp_reward: 10, points_awarded: 5, leveled_up: false, current_level: 3, achievements_unlocked: [], completed_at: new Date().toISOString(),
-                attribute, attribute_xp_awarded: focus ? 11 : 10, focus_bonus: focus, attribute_xp: 30, attribute_level: 2, attribute_leveled_up: true
+                attribute, attribute_xp_awarded: focus ? 11 : 10, focus_bonus: focus, attribute_xp: 30, attribute_level: 2, attribute_leveled_up: true,
+                quick_task: state.quickTask ?? false, attribute_capped: false
             }];
         },
         redeem_reward: (p) => {
@@ -169,6 +194,31 @@ function rpcHandlers(state) {
         },
         today: () => [state.day],
         journey: () => [state.journey],
+        team: () => (state.team ? [state.team] : []),
+        friends: () => [state.friends],
+        create_team: (p) => {
+            state.team = { ...TEAM(), team_name: p.p_name, members: [TEAM().members[0]] };
+            return [{ team_id: 1, team_name: p.p_name, invite_code: state.team.invite_code }];
+        },
+        join_team: (p) => (p.p_code.toUpperCase() === "K7QM2X" ? (state.team = TEAM(), [{ team_id: 1, team_name: "Guilda do Café" }]) : []),
+        leave_team: () => { state.team = null; return [{ left_team: true }]; },
+        cheer: (p) => {
+            for (const list of [state.friends.friends, state.team?.members ?? []]) {
+                const person = list.find((x) => x.user_id === p.p_user_id);
+                if (person) person.cheered_today = true;
+            }
+            return [{ user_id: p.p_user_id, sent: true }];
+        },
+        request_friend: (p) => {
+            state.friends.outgoing.push({ user_id: 99, username: p.p_username });
+            return [{ user_id: 99, status: "PENDING" }];
+        },
+        respond_friend: (p) => {
+            const req = state.friends.incoming.find((x) => x.user_id === p.p_user_id);
+            state.friends.incoming = state.friends.incoming.filter((x) => x !== req);
+            if (p.p_accept) state.friends.friends.push(PERSON(req.user_id, req.username, "Lia"));
+            return [{ user_id: p.p_user_id, status: p.p_accept ? "ACCEPTED" : "DECLINED" }];
+        },
         push_config: () => [state.push],
         set_reminders: (p) => {
             Object.assign(state.push, { enabled: p.p_enabled, reminder_hour: p.p_reminder_hour, night_warning: p.p_night_warning });

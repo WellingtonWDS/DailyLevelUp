@@ -22,6 +22,8 @@ import { PROGRESS_EVENT } from "../ui/hud.ui.js";
 import { showErrorToast, showSuccessToast } from "../ui/toast.ui.js";
 import { escapeHtml, formatNumber, formatDateTime } from "../shared/format.js";
 import { initDashboardPage } from "./dashboard.js";
+import { getTeam } from "../services/social.service.js";
+import { bossBlock } from "../ui/boss.ui.js";
 
 const CARD = "rounded-2xl border border-game-edge bg-game-panel p-5";
 const BUTTON = "rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold transition hover:bg-purple-500 disabled:opacity-50";
@@ -68,6 +70,7 @@ function heroCard(character, day, skills, points) {
                     ${skills ? `<a href="#skills" class="text-purple-300 hover:underline" data-today-skills>
                         🌳 Árvore de habilidades${skills.points.available > 0 ? ` · ${skills.points.available} PH livres` : ""}</a>` : ""}
                     <a href="#journey" class="text-purple-300 hover:underline" data-today-journey>📜 Sua jornada</a>
+                    <a href="#teams" class="text-purple-300 hover:underline" data-today-teams>👥 Time e amigos</a>
                 </div>
             </div>
         </article>
@@ -235,10 +238,10 @@ async function render() {
 
     if (!root?.isConnected) return;
 
-    const [day, tasks, character, skills, recovery, points] = await Promise.all([
+    const [day, tasks, character, skills, recovery, points, team] = await Promise.all([
         getToday(), getTasks(), refreshCharacter(),
         getSkillTree().catch(() => null), getStreakRecovery().catch(() => null), // sem a 006, somem
-        getPoints().catch(() => null)
+        getPoints().catch(() => null), getTeam().catch(() => null)                // sem a 011, some
     ]);
 
     if (day.success && !day.available) {
@@ -270,6 +273,10 @@ async function render() {
             </div>
             <div class="space-y-5">
                 ${missionsCard(d)}
+                ${team?.data ? `<a href="#teams" class="${CARD} block hover:border-purple-500/50" id="today-boss">
+                    <p class="mb-3 text-xs uppercase tracking-wide text-gray-400">Chefão do ${escapeHtml(team.data.team_name)}</p>
+                    ${bossBlock(team.data.week)}
+                </a>` : ""}
                 ${expeditionCard(d.expedition)}
                 <a href="#dashboard" class="block text-center text-sm text-purple-300 hover:underline">Ver estatísticas</a>
             </div>

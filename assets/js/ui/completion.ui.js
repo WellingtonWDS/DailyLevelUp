@@ -49,6 +49,15 @@ export async function showCompletionFeedback(completion) {
         window.setTimeout(() => showAchievementUnlockedToast(achievement), index * 700);
     });
 
+    if (completion.quick_task) {
+        showWarningToast("Tarefa criada e concluída em menos de 5 minutos vale metade do XP e não conta para o time.", "Tarefa relâmpago");
+    }
+
+    if (completion.attribute_capped) {
+        const attribute = getAttribute(completion.attribute);
+        showWarningToast(`${attribute.emoji} ${attribute.label} já ganhou os 150 XP de hoje. O resto não conta.`, "Teto do atributo");
+    }
+
     if (completion.xp_awarded < completion.base_xp_reward) {
         showWarningToast("Parte do XP não foi concedida porque você atingiu o limite diário.", "Limite diário de XP");
     }

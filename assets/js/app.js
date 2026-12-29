@@ -29,6 +29,7 @@ import {
 } from "./pages/skills.js";
 
 import { initJourneyPage } from "./pages/journey.js";
+import { initTeamsPage } from "./pages/teams.js";
 
 import {
     initTasksPage
@@ -64,39 +65,6 @@ import {
 import {
     initializeCharacter
 } from "./character/character.controller.js";
-
-/**
- * Renderiza uma página ainda não implementada.
- */
-function renderPlaceholder(
-    container,
-    title
-) {
-
-    container.innerHTML = `
-        <div
-            class="min-h-[55vh]
-                   flex items-center justify-center"
-        >
-            <div class="text-center">
-
-                <p class="mb-3 text-5xl">
-                    🚧
-                </p>
-
-                <h2 class="text-lg font-semibold">
-                    ${title}
-                </h2>
-
-                <p class="mt-1 text-sm text-gray-500">
-                    Este módulo ainda está em construção.
-                </p>
-
-            </div>
-        </div>
-    `;
-
-}
 
 /**
  * Registra as páginas disponíveis.
@@ -187,14 +155,11 @@ function registerApplicationRoutes() {
             title: "Times",
 
             subtitle:
-                "Colabore e evolua com outras pessoas",
+                "Seu time, o chefão da semana e seus amigos",
 
             render: async (container) => {
 
-                renderPlaceholder(
-                    container,
-                    "Times"
-                );
+                await initTeamsPage(container);
 
             }
         }

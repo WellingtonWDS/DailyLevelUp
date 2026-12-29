@@ -385,7 +385,9 @@ BEGIN
 END
 $$;
 
-CREATE OR REPLACE FUNCTION api.complete_task(p_task_id integer)
+-- Some antes de recriar: as migrações seguintes mudam as colunas (011), e assim a 003 pode rodar de novo.
+DROP FUNCTION IF EXISTS api.complete_task(integer);
+CREATE FUNCTION api.complete_task(p_task_id integer)
     RETURNS TABLE(task_id integer, title character varying, status character varying,
                   completed_at timestamp without time zone, weight_name character varying,
                   base_xp_reward integer, base_points_reward integer, streak_days integer,

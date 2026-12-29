@@ -59,6 +59,12 @@ export function exec(command) {
     psql(["-d", DB, "-c", command]);
 }
 
+/** Tarefa criada há 1 hora, para não cair na regra da tarefa relâmpago (migração 011). */
+export function aged(taskId) {
+    exec(`UPDATE active_tasks SET created_at = LOCALTIMESTAMP - INTERVAL '1 hour' WHERE task_id = ${taskId}`);
+    return taskId;
+}
+
 /** Cria um usuário e devolve o id. */
 export function createUser(username) {
     return sql(`INSERT INTO users (username, email, password_hash) VALUES ('${username}', '${username}@teste.local', 'x') RETURNING user_id`)[0].user_id;

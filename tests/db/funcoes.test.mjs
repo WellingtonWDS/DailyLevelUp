@@ -3,13 +3,16 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resetDatabase, sql, raw, exec, createUser } from "./db.mjs";
+import { resetDatabase, sql, raw, exec, createUser, aged } from "./db.mjs";
 
 before(resetDatabase);
 
 const SIMPLES = 1, COMPLEXA = 3;
-const novaTarefa = (userId, weight = SIMPLES, title = "Ler um capítulo") =>
-    sql(`SELECT * FROM api.create_task('${title}', NULL, ${weight}, (NOW() + INTERVAL '1 day')::timestamp)`, { userId })[0];
+const novaTarefa = (userId, weight = SIMPLES, title = "Ler um capítulo") => {
+    const row = sql(`SELECT * FROM api.create_task('${title}', NULL, ${weight}, (NOW() + INTERVAL '1 day')::timestamp)`, { userId })[0];
+    aged(row.task_id);
+    return row;
+};
 const concluir = (userId, taskId) => sql(`SELECT * FROM api.complete_task(${taskId})`, { userId })[0];
 const resumo = (userId) => sql("SELECT * FROM api.streak_summary()", { userId })[0];
 const dashboard = (userId) => sql("SELECT * FROM api.dashboard()", { userId })[0];

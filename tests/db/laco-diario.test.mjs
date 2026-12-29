@@ -1,13 +1,13 @@
 // Laço diário (migração 005): meta, sequência pela meta, missões, baú, expedição e ouro.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { resetDatabase, sql, exec, createUser } from "./db.mjs";
+import { resetDatabase, sql, exec, createUser, aged } from "./db.mjs";
 
 before(resetDatabase);
 
 const SIMPLES = 1, MODERADA = 2;
 const tarefa = (userId, weight = SIMPLES, prazo = "NOW() + INTERVAL '1 day'") =>
-    sql(`SELECT * FROM api.create_task('Tarefa de teste', NULL, ${weight}, (${prazo})::timestamp)`, { userId })[0].task_id;
+    aged(sql(`SELECT * FROM api.create_task('Tarefa de teste', NULL, ${weight}, (${prazo})::timestamp)`, { userId })[0].task_id);
 const concluir = (userId, taskId) => sql(`SELECT * FROM api.complete_task(${taskId})`, { userId })[0];
 const hoje = (userId) => sql("SELECT * FROM api.today()", { userId })[0];
 const meta = (userId, goal) => sql(`SELECT * FROM api.set_daily_goal('${goal}')`, { userId })[0];

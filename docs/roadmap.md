@@ -189,19 +189,25 @@ Banco na migração `010_jornada.sql`; tela nova **Jornada** (no celular, no lug
 - **Resumo semanal** por notificação no celular, domingo a partir das 18 h (desligável em
   Perfil › Conta), e **retrospectiva do ano** na Jornada.
 
-## Versão 2.0 — Times e social ⏳
+## Versão 2.0 — Times e amigos ✅
 
-O menu Times já existe como "em construção".
+Banco na migração `011_social.sql`; a tela Times deixou de ser "em construção".
 
-- **Antes de abrir a parte social**: limites contra trapaça (teto diário de XP por atributo,
-  XP menor para tarefa criada e concluída em menos de 5 minutos). Enquanto o jogo é só da
-  pessoa, trapacear só engana a si mesma; com comparação, passa a afetar os outros.
-- **Times** de até 10 pessoas: missão coletiva semanal e **chefão** que perde vida com as
-  tarefas de todos; o ramo Carisma dá bônus de time.
-- **Amigos**: adicionar por nome de usuário, ver o personagem, mandar "parabéns".
-- **Desafios** entre amigos ("quem cumpre mais tarefas em 7 dias").
-- **Ligas semanais** (Bronze → Prata → Ouro → Diamante) em grupos de 30 com XP parecido.
-- **Privacidade**: perfil privado por padrão; tarefas e recompensas nunca ficam visíveis.
+- **Anti-trapaça**: tarefa avulsa criada e concluída em menos de 5 minutos dá metade do XP e não
+  conta para o time; cada atributo ganha no máximo 150 XP por dia.
+- **Times** de até 10 pessoas, com entrada por **código de convite** de 6 letras (o líder troca o
+  código e tira gente). Toda semana há um **chefão** (o XP das tarefas é o dano) e uma
+  **missão coletiva** (5 tarefas por pessoa). Derrotar o chefão dá 60 de ouro e a missão dá 30 a
+  quem ajudou. O nó "Carisma 3" da árvore passou a valer: +5% de dano no chefão.
+- **Amigos** por nome de usuário (pedido e aceite) e **parabéns** uma vez por dia.
+- **Privacidade**: amigos e colegas de time veem personagem, patente, nível, sequência e
+  conquistas; quem não é nem um nem outro não vê nada. Tarefas e recompensas nunca aparecem.
+
+## Versão 2.1 — Desafios e ligas ⏳
+
+- **Desafios** entre amigos ("quem cumpre mais tarefas em 7 dias"). Tarefa relâmpago não conta.
+- **Ligas semanais** (Bronze → Prata → Ouro → Diamante) em grupos de 30 com XP parecido. Só
+  fazem sentido com bastante gente usando o app.
 
 ## Contínuo — Medir e ajustar ⏳
 

@@ -2,7 +2,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resetDatabase, sql, exec, createUser } from "./db.mjs";
+import { resetDatabase, sql, exec, createUser, aged } from "./db.mjs";
 
 before(resetDatabase);
 
@@ -10,7 +10,7 @@ const APARENCIA = `'{"skin":"media","hair":"curto","hairColor":"preto","tunic":"
 const criar = (userId, foco = "ARRAY['VIGOR']", nome = "Thor", aparencia = APARENCIA) =>
     sql(`SELECT * FROM api.create_character('${nome}', ${aparencia}, ${foco})`, { userId })[0];
 const tarefa = (userId, peso = 1) =>
-    sql(`SELECT * FROM api.create_task('Correr 5 km', NULL, ${peso}, (NOW() + INTERVAL '1 day')::timestamp)`, { userId })[0].task_id;
+    aged(sql(`SELECT * FROM api.create_task('Correr 5 km', NULL, ${peso}, (NOW() + INTERVAL '1 day')::timestamp)`, { userId })[0].task_id);
 const concluir = (userId, taskId) => sql(`SELECT * FROM api.complete_task(${taskId})`, { userId })[0];
 const area = (userId, taskId, attr) => sql(`SELECT * FROM api.set_task_attribute(${taskId}, '${attr}')`, { userId });
 const atributo = (userId, key) => sql("SELECT * FROM api.character()", { userId })[0].attributes.find((a) => a.attribute === key);
