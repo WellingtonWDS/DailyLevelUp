@@ -108,7 +108,7 @@ export const JOURNEY = () => ({
     stats: { tasks_completed: 42, active_days: 18, longest_streak: 9, current_streak: 4, achievements: 5, days_since_start: 30 },
     journal: [
         { kind: "RANK", title: "Virou Aprendiz", at: new Date().toISOString() },
-        { kind: "STREAK", title: "🔥 Sequência de 7 dias", at: new Date(Date.now() - 3 * 864e5).toISOString() },
+        { kind: "STREAK", title: "Sequência de 7 dias", at: new Date(Date.now() - 3 * 864e5).toISOString() },
         { kind: "CHARACTER", title: "Thor começou a jornada", at: new Date(Date.now() - 30 * 864e5).toISOString() }
     ],
     snapshots: [

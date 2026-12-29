@@ -130,7 +130,7 @@ DECLARE
 BEGIN
     FOREACH m IN ARRAY game.journal_streak_marks() LOOP
         IF NEW.current_streak >= m AND (TG_OP = 'INSERT' OR OLD.current_streak < m) THEN
-            PERFORM game.journal(NEW.user_id, 'STREAK', m::text, format('🔥 Sequência de %s dias', m));
+            PERFORM game.journal(NEW.user_id, 'STREAK', m::text, format('Sequência de %s dias', m));
         END IF;
     END LOOP;
     RETURN NEW;
@@ -147,19 +147,19 @@ BEGIN
         PERFORM game.journal(NEW.user_id, 'CHARACTER', '1', format('%s começou a jornada', NEW.name), NEW.created_at);
     WHEN 'user_achievements' THEN
         PERFORM game.journal(NEW.user_id, 'ACHIEVEMENT', NEW.achievement_id::text,
-            '🏆 Conquista: ' || (SELECT a.title FROM public.achievements a WHERE a.achievement_id = NEW.achievement_id),
+            'Conquista: ' || (SELECT a.title FROM public.achievements a WHERE a.achievement_id = NEW.achievement_id),
             COALESCE(NEW.achieved_at, NOW()));
     WHEN 'user_skills' THEN
         IF (SELECT n.notable FROM public.skill_nodes n WHERE n.node_key = NEW.node_key) THEN
             PERFORM game.journal(NEW.user_id, 'SKILL', NEW.node_key,
-                '🌳 Habilidade: ' || (SELECT n.title FROM public.skill_nodes n WHERE n.node_key = NEW.node_key), NEW.unlocked_at);
+                'Habilidade: ' || (SELECT n.title FROM public.skill_nodes n WHERE n.node_key = NEW.node_key), NEW.unlocked_at);
         END IF;
     WHEN 'user_rewards' THEN
         PERFORM game.journal(NEW.user_id, 'REWARD', NEW.user_reward_id::text,
-            '🎁 Resgatou: ' || (SELECT r.title FROM public.rewards r WHERE r.reward_id = NEW.reward_id),
+            'Resgatou: ' || (SELECT r.title FROM public.rewards r WHERE r.reward_id = NEW.reward_id),
             COALESCE(NEW.purchased_at, NOW()));
     WHEN 'streak_recoveries' THEN
-        PERFORM game.journal(NEW.user_id, 'RECOVERY', NEW.recovered_date::text, '🔥 Recuperou a sequência', NEW.created_at);
+        PERFORM game.journal(NEW.user_id, 'RECOVERY', NEW.recovered_date::text, 'Recuperou a sequência', NEW.created_at);
     END CASE;
     RETURN NEW;
 END
@@ -196,16 +196,16 @@ SELECT u.user_id, 'ACCOUNT', '1', 'Criou a conta', u.created_at FROM public.user
 UNION ALL
 SELECT c.user_id, 'CHARACTER', '1', format('%s começou a jornada', c.name), c.created_at FROM public.characters c
 UNION ALL
-SELECT ua.user_id, 'ACHIEVEMENT', ua.achievement_id::text, '🏆 Conquista: ' || a.title, COALESCE(ua.achieved_at, NOW())
+SELECT ua.user_id, 'ACHIEVEMENT', ua.achievement_id::text, 'Conquista: ' || a.title, COALESCE(ua.achieved_at, NOW())
 FROM public.user_achievements ua JOIN public.achievements a ON a.achievement_id = ua.achievement_id
 UNION ALL
-SELECT us.user_id, 'SKILL', us.node_key, '🌳 Habilidade: ' || n.title, us.unlocked_at
+SELECT us.user_id, 'SKILL', us.node_key, 'Habilidade: ' || n.title, us.unlocked_at
 FROM public.user_skills us JOIN public.skill_nodes n ON n.node_key = us.node_key WHERE n.notable
 UNION ALL
-SELECT ur.user_id, 'REWARD', ur.user_reward_id::text, '🎁 Resgatou: ' || r.title, COALESCE(ur.purchased_at, NOW())
+SELECT ur.user_id, 'REWARD', ur.user_reward_id::text, 'Resgatou: ' || r.title, COALESCE(ur.purchased_at, NOW())
 FROM public.user_rewards ur JOIN public.rewards r ON r.reward_id = ur.reward_id
 UNION ALL
-SELECT sr.user_id, 'RECOVERY', sr.recovered_date::text, '🔥 Recuperou a sequência', sr.created_at FROM public.streak_recoveries sr
+SELECT sr.user_id, 'RECOVERY', sr.recovered_date::text, 'Recuperou a sequência', sr.created_at FROM public.streak_recoveries sr
 UNION ALL
 -- Níveis: a primeira vez que o XP acumulado passou do mínimo de cada nível.
 SELECT x.user_id, 'LEVEL', l.level_number::text, format('Chegou ao nível %s', l.level_number), MIN(x.created_at)
@@ -216,7 +216,7 @@ WHERE x.created_at IS NOT NULL
 GROUP BY x.user_id, l.level_number
 UNION ALL
 -- Sequências: o dia em que cada trecho de dias seguidos bateu cada marco (o primeiro).
-SELECT s.user_id, 'STREAK', m::text, format('🔥 Sequência de %s dias', m), MIN(s.run_start + m - 1)::timestamptz
+SELECT s.user_id, 'STREAK', m::text, format('Sequência de %s dias', m), MIN(s.run_start + m - 1)::timestamptz
 FROM (
     SELECT d.user_id, MIN(d.activity_date) AS run_start, COUNT(*) AS run_length
     FROM (SELECT usd.user_id, usd.activity_date,
@@ -330,7 +330,7 @@ BEGIN
     -- Volta por cima: o dobro em cima de tudo, só no XP do atributo.
     v_gain := ROUND(COALESCE(r.xp_awarded, 0) * (1 + v_bonus) * CASE WHEN v_comeback IS NOT NULL THEN 2 ELSE 1 END)::integer;
     IF v_comeback IS NOT NULL THEN
-        PERFORM game.journal(v_user_id, 'COMEBACK', CURRENT_DATE::text, format('💥 Volta por cima depois de %s dias fora', v_comeback));
+        PERFORM game.journal(v_user_id, 'COMEBACK', CURRENT_DATE::text, format('Volta por cima depois de %s dias fora', v_comeback));
     END IF;
 
     SELECT COALESCE(ca.xp, 0) INTO v_before
