@@ -35,6 +35,7 @@ function personRow(p, { extra = "", actions = "" } = {}) {
                 : `<span class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-game-raise text-lg">🙂</span>`}
             <div class="min-w-0 flex-1">
                 <p class="truncate text-sm font-semibold">${escapeHtml(p.name)} <span class="font-normal text-gray-500">@${escapeHtml(p.username)}</span></p>
+                ${p.appearance?.title ? `<p class="truncate text-[11px] text-yellow-200">🏷️ ${escapeHtml(p.appearance.title)}</p>` : ""}
                 <p class="text-xs text-gray-400">${rank.label} · nível ${p.level} · 🔥 ${p.current_streak} · 🏆 ${p.achievements}${extra}</p>
             </div>
             <div class="flex flex-shrink-0 gap-1">${actions}</div>

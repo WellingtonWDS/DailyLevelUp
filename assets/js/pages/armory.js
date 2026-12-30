@@ -37,6 +37,7 @@ function howToGet(item) {
     if (item.source === "RANK") return `Libera na patente ${RANKS[item.req_rank]?.label ?? item.req_rank}`;
     if (item.source === "ATTRIBUTE") return `Libera com ${getAttribute(item.req_attribute).label} ${item.req_level}`;
     if (item.source === "CHEST") return "Chance no baú do dia";
+    if (item.source === "ACHIEVEMENT") return "Prêmio de conquista";
     return `Derrote o ${item.boss_name} com o time`;
 }
 

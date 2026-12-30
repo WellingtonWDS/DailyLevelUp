@@ -51,6 +51,7 @@ function heroCard(character, day, skills, points) {
     const rank = RANKS[character?.rank] ?? RANKS.NOVATO;
     const who = character
         ? `<p class="text-lg font-bold">${escapeHtml(character.name)}</p>
+           ${character.appearance?.title ? `<p class="text-xs text-yellow-200" data-hero-title>🏷️ ${escapeHtml(character.appearance.title)}</p>` : ""}
            <p class="text-sm text-purple-300">${rank.label} · nível ${character.current_level}</p>`
         : `<p class="text-lg font-bold">Seu dia</p>`;
 

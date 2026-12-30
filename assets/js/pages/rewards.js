@@ -13,7 +13,10 @@ import {
     deleteReward,
     hideReward,
     restoreReward,
-    redeemReward
+    redeemReward,
+    getRewardLocks,
+    setRewardAttribute,
+    withAttributeLock
 } from "../services/rewards.service.js";
 
 import {
@@ -557,6 +560,7 @@ function synchronizeUserPoints(
                 can_redeem:
                     reward.is_active === true &&
                     reward.meets_level_requirement === true &&
+                    reward.attribute_locked !== true &&
                     newPoints >= reward.points_cost
             })
         );
@@ -574,8 +578,8 @@ async function loadRewards(elements) {
 
     showRewardsLoading(elements);
 
-    const response =
-        await getRewards();
+    const [response, locks] =
+        await Promise.all([getRewards(), getRewardLocks()]);
 
     if (!response.success) {
 
@@ -589,7 +593,7 @@ async function loadRewards(elements) {
     }
 
     rewardsCache =
-        response.data;
+        response.data.map((reward) => withAttributeLock(reward, locks));
 
     renderFilteredRewards(elements);
 
@@ -631,15 +635,19 @@ async function handleSaveReward(formData) {
                 );
 
         if (!response.success) {
-
-            showRewardFormError(
-                rewardModalElements,
-                response.data?.message
-            );
-
+            showRewardFormError(rewardModalElements, response.data?.message);
             return;
-
         }
+
+        // O atributo exigido é gravado à parte (migração 015).
+        if (formData.requiredAttribute || isEditing) {
+            const lock = await setRewardAttribute(response.data.reward_id, formData.requiredAttribute, formData.requiredAttributeLevel);
+            if (!lock.success && lock.status !== 404) {
+                showRewardFormError(rewardModalElements, lock.data?.message);
+                return;
+            }
+        }
+        response.data = withAttributeLock(response.data, await getRewardLocks());
 
         if (isEditing) {
 

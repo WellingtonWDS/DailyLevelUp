@@ -136,7 +136,14 @@ const CAPA = {
     capa_verde: cape(R.verde),
     capa_roxa: cape(R.roxo),
     capa_dourada: cape(R.ouro),
-    capa_lich: cape(R.lich, { torn: true })
+    capa_lich: cape(R.lich, { torn: true }),
+    // Conquista "Persistente": manto escuro com barra dourada.
+    capa_persistencia: (ctx) => {
+        const c = cape(R.lich)(ctx);
+        c.capaTras.details.push(...[18, 22, 26, 30, 34, 38, 42, 46].map((x) => [x, 56 + ctx.b, R.ouro[2]]), ...[17, 47].map((x) => [x, 57 + ctx.b, R.ouro[1]]));
+        c.capaFrente.details.push([30, 32 + ctx.b, GEM_PURPLE], [34, 32 + ctx.b, GEM_PURPLE]);
+        return c;
+    }
 };
 
 // ------------------------------------------------------------ arma (mão do lado esquerdo da tela)
@@ -165,6 +172,17 @@ const ARMA = {
         maoPrincipal: {
             parts: [part(R.madeira, { dy: b, shadow: 1 }).rect(20, 15, 21, 58), part(R.orbe, { dy: b, shadow: 1 }).ellipse(20.5, 11.5, 3, 3)],
             details: [[19, 10, "#ffffff"]].map(([x, y, c]) => [x, y + b, c])
+        }
+    }),
+    // Conquista "Duelista": florete fino com guarda em arco.
+    espada_duelista: ({ b }) => ({
+        maoPrincipal: {
+            parts: [
+                part(R.metal, { dy: b, shadow: 0 }).rect(20, 16, 20, 41),
+                part(R.ouro, { dy: b, shadow: 1 }).rect(17, 42, 24, 42).rect(17, 43, 17, 47).rect(24, 43, 24, 45),
+                part(R.cabo, { dy: b, shadow: 0 }).rect(20, 43, 21, 48)
+            ],
+            details: [[20, 15, R.metal[2]], [20, 49, GEM_RED], [21, 49, GEM_RED]].map(([x, y, c]) => [x, y + b, c])
         }
     }),
     tridente_kraken: ({ b }) => ({
@@ -206,6 +224,16 @@ const ESCUDO = {
         }
         return { maoSecundaria: { parts: [part(R.escama, { dy: b, shadow: 2 }).ellipse(46, 43, 5.5, 7.5)], details: scales } };
     },
+    // Conquista "Caçador de Chefões": escudo de osso com olho do chefe.
+    escudo_cacador: ({ b }) => ({
+        maoSecundaria: {
+            parts: [part(R.osso, { dy: b, shadow: 2 }).poly(kite)],
+            details: [
+                ...[42, 44, 46, 48, 50].map((x) => [x, 36 + b, R.osso[0]]),
+                ...[[45, 41], [46, 41], [47, 41], [45, 42], [47, 42], [45, 43], [46, 43], [47, 43]].map(dot(b, GEM_RED)), [46, 42 + b, "#1a0a0a"]
+            ]
+        }
+    }),
     livro: ({ b }) => ({
         maoSecundaria: {
             parts: [part(R.roxo, { dy: b, shadow: 1 }).rect(41, 39, 48, 49), part(R.papel, { dy: b, shadow: 0 }).rect(49, 40, 50, 48)],
@@ -236,7 +264,13 @@ const AURA = {
     aura_spirit: aura("#a855f7", "#ecd8ff"),
     aura_charisma: aura("#f59e0b", "#fff0c8"),
     aura_discipline: aura("#22c55e", "#d4ffe0"),
-    aura_quimera: aura("#c4b5fd", "#ffffff")
+    aura_quimera: aura("#c4b5fd", "#ffffff"),
+    // Conquista "Fênix": chama laranja com faíscas que sobem.
+    aura_fenix: (ctx) => {
+        const a = aura("#f97316", "#fff3a0")(ctx);
+        a.auraFrente.details.push(...[[22, 6], [32, 3], [42, 6], [27, 10], [37, 10]].map(([x, y]) => [x, y + ctx.b, "#ffd24a"]));
+        return a;
+    }
 };
 
 // ------------------------------------------------------------ catálogo

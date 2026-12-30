@@ -9,6 +9,7 @@ import {
 } from "../ui/icons.ui.js"
 
 import { getElement } from "../shared/dom.js";
+import { getCurrentCharacter } from "../character/character.controller.js";
 import { escapeHtml, formatNumber, formatDateTime, clampPercentage, formatPercent } from "../shared/format.js";
 
 const RARITY_STYLES = {
@@ -492,8 +493,29 @@ function createAchievementRewards(
     }
 
 
+    if (achievement.title_reward) {
+        rewards.push(`<span class="inline-flex items-center rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2 py-1 text-[11px] text-yellow-200"
+            data-title-reward>🏷️ Título “${escapeHtml(achievement.title_reward)}”</span>`);
+    }
+
+    if (achievement.item_name) {
+        rewards.push(`<span class="inline-flex items-center rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-1 text-[11px] text-sky-200"
+            data-item-reward>⚔️ ${escapeHtml(achievement.item_name)}</span>`);
+    }
+
     return rewards.join("");
 
+}
+
+/** Usar ou tirar o título de uma conquista liberada. */
+function createTitleAction(achievement) {
+    if (!achievement.is_unlocked || !achievement.title_reward) return "";
+    const inUse = getCurrentCharacter()?.appearance?.title === achievement.title_reward;
+    return `
+        <button type="button" data-action="use-title" data-title="${inUse ? "" : escapeHtml(achievement.title_reward)}"
+                class="mt-3 w-full rounded-lg border border-yellow-400/40 px-4 py-2 text-sm text-yellow-200 hover:bg-yellow-400/10">
+            ${inUse ? "✅ Título em uso · tirar" : "Usar o título"}
+        </button>`;
 }
 
 function createAchievementCard(achievement) {
@@ -615,7 +637,9 @@ function createAchievementCard(achievement) {
                                    leading-relaxed
                                    text-gray-400"
                         >
-                            ${description || "Sem descrição."}
+                            ${achievement.secret && !achievement.is_unlocked
+                                ? `<span class="italic" data-hint>🔒 Secreta. Dica: ${escapeHtml(achievement.hint || "continue jogando...")}</span>`
+                                : description || "Sem descrição."}
                         </p>
 
                     </div>
@@ -682,6 +706,7 @@ function createAchievementCard(achievement) {
             ${unlockedDate}
             ${claimedDate}
             ${action}
+            ${createTitleAction(achievement)}
 
         </article>
     `;
@@ -729,6 +754,12 @@ export function bindAchievementActions(
     elements.list.addEventListener(
         "click",
         (event) => {
+            const titleButton = event.target.closest("[data-action='use-title']");
+            if (titleButton && typeof handlers.onTitle === "function") {
+                handlers.onTitle(titleButton.dataset.title || null, titleButton);
+                return;
+            }
+
             const button = event.target.closest(
                 "[data-action='claim-achievement'][data-achievement-id]"
             );

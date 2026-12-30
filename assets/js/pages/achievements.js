@@ -7,8 +7,10 @@
 
 import {
     getAchievements,
-    claimAchievement
+    claimAchievement,
+    setTitle
 } from "../services/achievements.service.js";
+import { refreshCharacter } from "../character/character.controller.js";
 
 import {
     getAchievementsElements,
@@ -842,7 +844,19 @@ function setupAchievementsEvents(elements) {
         elements,
         {
             onClaim:
-                handleClaimAchievement
+                handleClaimAchievement,
+            onTitle: async (title, button) => {
+                button.disabled = true;
+                const r = await setTitle(title);
+                if (!r.success) {
+                    showErrorToast(r.data?.message || "Não foi possível trocar o título.");
+                    button.disabled = false;
+                    return;
+                }
+                await refreshCharacter();
+                showSuccessToast(title ? `Agora você é “${title}”.` : "Título tirado.");
+                renderFilteredAchievements(elements);
+            }
         }
     );
 

@@ -185,7 +185,19 @@ function rpcHandlers(state) {
         consistency_calendar: () => [{ start_date: "2026-11-01", end_date: today, days: [] }],
         tasks: () => state.tasks,
         recurrent_tasks: () => [],
-        achievements: () => [],
+        achievements: () => state.achievements ?? [],
+        set_title: (p) => {
+            const look = { ...state.character.appearance };
+            if (p.p_title) look.title = p.p_title; else delete look.title;
+            state.character = { ...state.character, appearance: look };
+            return [{ title: p.p_title }];
+        },
+        reward_locks: () => state.rewardLocks ?? [],
+        set_reward_attribute: (p) => {
+            state.rewardLocks = (state.rewardLocks ?? []).filter((l) => l.reward_id !== p.p_reward_id);
+            if (p.p_attribute) state.rewardLocks.push({ reward_id: p.p_reward_id, required_attribute: p.p_attribute, required_attribute_level: p.p_level, current_level: 1 });
+            return [{ reward_id: p.p_reward_id, required_attribute: p.p_attribute, required_attribute_level: p.p_level }];
+        },
         rewards: () => state.rewards.map((r) => ({ ...r, user_points: state.points, has_enough_points: state.points >= r.points_cost, can_redeem: state.points >= r.points_cost })),
         hidden_rewards: () => [],
         create_task: (p) => {

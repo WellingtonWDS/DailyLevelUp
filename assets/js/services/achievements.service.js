@@ -6,6 +6,7 @@
  */
 
 import { rpc } from "../api.js";
+import { firstRow } from "../shared/normalize.js";
 
 
 /**
@@ -320,4 +321,8 @@ export async function claimAchievement(
             )
     };
 
+}
+/** Usa o título de uma conquista liberada no personagem (nulo tira). Migração 015. */
+export async function setTitle(title) {
+    return firstRow(await rpc("set_title", { p_title: title }), "A API não confirmou o título.");
 }

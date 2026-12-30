@@ -99,6 +99,7 @@ export function renderCharacterCard(container, character, { onEdit } = {}) {
                 <div class="flex flex-col items-center gap-2">
                     <canvas class="h-[240px] w-[240px] [image-rendering:pixelated]" aria-label="${escapeHtml(character.name)}, ${rank.label}"></canvas>
                     <h2 class="text-lg font-bold">${escapeHtml(character.name)}</h2>
+                    ${character.appearance?.title ? `<p class="text-xs text-yellow-200" data-hero-title>🏷️ ${escapeHtml(character.appearance.title)}</p>` : ""}
                     <p class="text-sm text-purple-300" data-rank="${character.rank}">${rank.label} · nível ${character.current_level}</p>
                     <p class="text-center text-[11px] text-gray-500">
                         ${nextRank ? `Próxima patente: ${nextRank.label} no nível ${nextRank.level}.` : "Patente máxima."}

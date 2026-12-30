@@ -18,7 +18,7 @@ const darOuro = (userId, g) => exec(`INSERT INTO user_gold (user_id, gold) VALUE
 
 test("loja: compra com ouro, equipa no espaço certo e a edição da aparência mantém o equipamento", () => {
     const ana = heroi("a_ana");
-    assert.equal(arsenal(ana).items.length, 34);
+    assert.equal(arsenal(ana).items.filter((i) => i.source !== "ACHIEVEMENT").length, 34);
 
     darOuro(ana, 100);
     assert.throws(() => como(ana, "SELECT * FROM api.buy_item('elmo_ferro')"), /insuficiente/);

@@ -10,6 +10,7 @@ import{
 } from "../ui/icons.ui.js"
 
 
+import { ATTRIBUTES, getAttribute } from "../character/attributes.js";
 import { getElement } from "../shared/dom.js";
 import { escapeHtml, formatNumber, formatDateTime } from "../shared/format.js";
 
@@ -270,7 +271,15 @@ function createRewardCard(reward) {
     let statusText;
     let statusClasses;
 
-    if (!reward.meets_level_requirement) {
+    if (reward.attribute_locked) {
+
+        statusText =
+            `Libera com ${getAttribute(reward.required_attribute).label} ${reward.required_attribute_level} (você: ${reward.attribute_current})`;
+
+        statusClasses =
+            "border-amber-500/30 bg-amber-500/10 text-amber-300";
+
+    } else if (!reward.meets_level_requirement) {
 
         statusText =
             `Requer nível ${reward.minimum_level}`;
@@ -777,6 +786,20 @@ export function getRewardModalTemplate() {
 
                     </div>
 
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="reward-form-attribute" class="mb-1 block text-xs text-gray-400">Libera com o atributo</label>
+                            <select id="reward-form-attribute" class="w-full rounded-lg border border-game-edge2 bg-game-raise px-3 py-2.5 text-sm text-white">
+                                <option value="">Nenhum</option>
+                                ${ATTRIBUTES.map((a) => `<option value="${a.key}">${a.emoji} ${a.label}</option>`).join("")}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reward-form-attribute-level" class="mb-1 block text-xs text-gray-400">no nível</label>
+                            <input type="number" id="reward-form-attribute-level" min="1" max="100" value="10" class="w-full rounded-lg border border-game-edge2 bg-game-raise px-3 py-2.5 text-sm text-white">
+                        </div>
+                    </div>
+
                     <div
                         class="grid grid-cols-1
                                gap-3 sm:grid-cols-2"
@@ -904,6 +927,12 @@ export function getRewardModalElements() {
         minimumLevel:
             getElement("reward-form-level"),
 
+        attribute:
+            getElement("reward-form-attribute"),
+
+        attributeLevel:
+            getElement("reward-form-attribute-level"),
+
         category:
             getElement("reward-form-category"),
 
@@ -946,6 +975,9 @@ export function openRewardModal(
         elements.minimumLevel.value =
             reward.minimum_level || 1;
 
+        elements.attribute.value = reward.required_attribute || "";
+        elements.attributeLevel.value = reward.required_attribute_level || 10;
+
         elements.category.value =
             reward.category || "";
 
@@ -959,6 +991,8 @@ export function openRewardModal(
 
         elements.rewardId.value = "";
         elements.minimumLevel.value = 1;
+        elements.attribute.value = "";
+        elements.attributeLevel.value = 10;
 
     }
 
@@ -1003,6 +1037,12 @@ export function getRewardFormData(elements) {
 
         minimumLevel:
             Number(elements.minimumLevel.value || 1),
+
+        requiredAttribute:
+            elements.attribute.value || null,
+
+        requiredAttributeLevel:
+            Number(elements.attributeLevel.value || 0),
 
         category:
             elements.category.value.trim(),

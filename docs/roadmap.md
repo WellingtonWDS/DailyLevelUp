@@ -174,13 +174,21 @@ Banco na migração `014_arsenal.sql`; tela Arsenal; desenhos em `assets/js/char
 - **Tela Arsenal**: abas por espaço, prévia do item no personagem antes de comprar ou equipar,
   itens novos marcados.
 
-## Versão 1.6 — Conquistas e recompensas ligadas à progressão ⏳
+## Versão 1.6 — Conquistas e recompensas ligadas à progressão ✅
 
-- **Conquistas**: catálogo maior, categorias por atributo, conquistas secretas e recompensas
-  ligadas aos marcos (PH, peças exclusivas, títulos).
-- **Recompensas da vida real** (já existem) ligadas à progressão: recompensas que só aparecem
-  a partir de um nível ou de um atributo ("massagem" liberada em Vigor 15).
-- Melhor apresentação de conquistas bloqueadas e desbloqueadas, com progresso de cada uma.
+Banco na migração `015_conquistas.sql`.
+
+- **Todas as conquistas liberam**: cada tipo de requisito tem uma conta no banco
+  (`game.achievement_progress`), e abrir a tela de conquistas libera o que já foi cumprido.
+  As que dependiam de "CUSTOM" passaram a ter tipo próprio. "Velocista" (tarefa em menos de
+  1 minuto) saiu, porque premiava o que o anti-trapaça corta.
+- **Conquistas novas**: 4 por atributo (níveis 5, 10, 20 e 30), árvore, arsenal, desafios e liga.
+- **Secretas**: aparecem como "???" com uma dica até serem liberadas.
+- **Títulos**: conquistas grandes dão um título, que a pessoa escolhe e aparece sob o nome do
+  personagem (Hoje, Perfil, amigos e time).
+- **Itens exclusivos**: Fênix, Persistente, Caçador de Chefões e Duelista dão uma peça do arsenal.
+- **Recompensas da vida real** podem exigir nível de atributo ("massagem" em Vigor 15): o card
+  mostra o cadeado e o nível atual, e o banco recusa o resgate antes da hora.
 
 ## Versão 1.5 — A história da evolução ✅
 

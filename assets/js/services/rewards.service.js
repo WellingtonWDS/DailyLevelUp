@@ -74,3 +74,28 @@ export function restoreReward(rewardId) {
 export function redeemReward(rewardId) {
     return rewardAction("redeem_reward", rewardId, "A API não retornou os dados do resgate.");
 }
+
+/** Recompensas que exigem nível de atributo (migração 015). Sem a migração, lista vazia. */
+export async function getRewardLocks() {
+    const response = await rpc("reward_locks");
+    return response.success && Array.isArray(response.data) ? response.data : [];
+}
+
+export const setRewardAttribute = async (rewardId, attribute, level) =>
+    firstRow(await rpc("set_reward_attribute", { p_reward_id: rewardId, p_attribute: attribute, p_level: attribute ? level : null }),
+        "A API não confirmou o atributo.");
+
+/** Junta a trava de atributo na recompensa: cadeado, nível atual e se dá para resgatar. */
+export function withAttributeLock(reward, locks) {
+    const lock = locks.find((l) => l.reward_id === reward.reward_id);
+    if (!lock) return { ...reward, required_attribute: null, required_attribute_level: null, attribute_locked: false };
+    const locked = lock.current_level < lock.required_attribute_level;
+    return {
+        ...reward,
+        required_attribute: lock.required_attribute,
+        required_attribute_level: lock.required_attribute_level,
+        attribute_current: lock.current_level,
+        attribute_locked: locked,
+        can_redeem: reward.can_redeem === true && !locked
+    };
+}
