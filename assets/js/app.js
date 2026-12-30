@@ -12,6 +12,7 @@ import {
 } from "./auth.js";
 
 import {
+    getCurrentRoute,
     registerRoute,
     startRouter
 } from "./router.js";
@@ -25,6 +26,7 @@ import {
 } from "./ui/logout.ui.js";
 
 import { initializeHud } from "./ui/hud.ui.js";
+import { initializeNavigation } from "./ui/nav.ui.js";
 import { registerPwa } from "./pwa.js";
 
 import {
@@ -142,10 +144,10 @@ async function initApplication() {
     await startRouter();
 
     /*
-     * Indicador de recompensas pendentes e personagem (quem ainda não tem cria antes do guia),
-     * juntos: um não depende do outro.
+     * Indicadores (conquistas pendentes, PH livres) e personagem (quem ainda não tem cria antes
+     * do guia), juntos: um não depende do outro.
      */
-    await Promise.all([refreshAchievementBadges(), initializeCharacter()]);
+    await Promise.all([refreshAchievementBadges(), initializeCharacter(), initializeNavigation(getCurrentRoute())]);
 
     /*
      * O Guia Inicial só é consultado depois que

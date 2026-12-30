@@ -90,7 +90,7 @@ function draw() {
                     <span class="text-sm text-yellow-300" data-gold>🪙 ${formatNumber(state.gold)}</span>
                 </div>
                 <div class="mt-3 flex justify-center">
-                    <canvas data-hero width="240" height="240" class="w-60 [image-rendering:pixelated]" role="img" aria-label="Prévia do personagem"></canvas>
+                    <canvas data-hero width="240" height="240" class="w-40 sm:w-60 [image-rendering:pixelated]" role="img" aria-label="Prévia do personagem"></canvas>
                 </div>
                 <div class="mt-3 rounded-xl bg-game-raise p-3" data-action>${actionFor(chosen)}</div>
                 <ul class="mt-4 space-y-1 text-xs text-gray-400">

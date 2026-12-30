@@ -1032,10 +1032,12 @@ function renderDashboard(data) {
     }
 
 
+    // Mesma conta da barra do topo: o XP dentro do nível atual (os totais ficam nos cartões abaixo)
+    const levelXp = Number(data.current_level_xp ?? 0);
     setText(
         "xp-label",
-        `${formatNumber(data.current_xp)} / ` +
-        `${formatNumber(data.next_level_xp)} XP`
+        `${formatNumber(Math.max(Number(data.current_xp ?? 0) - levelXp, 0))} / ` +
+        `${formatNumber(Math.max(Number(data.next_level_xp ?? 0) - levelXp, 1))} XP no nível`
     );
 
 

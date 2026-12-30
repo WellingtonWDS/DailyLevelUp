@@ -49,12 +49,35 @@ test("Hoje: volta por cima e atalho; no celular Jornada fica no lugar de Times",
         await page.locator("#today-comeback").waitFor();
         assert.match(await page.locator("#today-comeback").innerText(), /4 dias fora/);
 
-        const nav = page.locator('nav a[data-page="journey"]:visible');
-        assert.equal(await nav.count(), 1);
-        assert.equal(await page.locator('a[data-page="teams"]:visible').count(), 0);
+        // No celular a Jornada fica no menu "Mais" (a barra tem Hoje, Tarefas, Recompensas, Perfil e Mais)
+        assert.equal(await page.locator('nav a[data-page="journey"]:visible').count(), 0);
+        assert.equal(await page.locator("[data-more-menu]:visible").count(), 1);
 
         await page.locator("[data-today-journey]").click();
         await page.getByRole("heading", { name: "Antes × hoje" }).waitFor();
+        assert.deepEqual(app.errors, []);
+    } finally { await app.close(); }
+});
+
+test("Celular: o menu Mais leva às telas fora da barra, destaca-se nelas e mostra os PH livres", async () => {
+    const state = newState();
+    const app = await openApp(server, state, { viewport: { width: 390, height: 800 } });
+    try {
+        const { page } = app;
+        await page.goto(`${server.url}/dashboard.html#today`);
+        await page.locator("[data-more-menu]").waitFor();
+        await page.locator("[data-more-badge]:not(.hidden)").waitFor();
+
+        for (const [label, title] of [["Times", "Times"], ["Ajuda", "Ajuda"], ["Habilidades", "Habilidades"]]) {
+            await page.locator("[data-more-menu]").click();
+            await page.locator("#action-sheet-content").getByRole("button", { name: new RegExp(`^${label}`) }).click();
+            await page.locator("#page-title", { hasText: title }).waitFor();
+            assert.match(await page.locator("[data-more-menu]").getAttribute("class"), /nav-active/);
+        }
+
+        await page.locator('nav a[data-page="tasks"]:visible').click();
+        await page.locator("#page-title", { hasText: "Tarefas" }).waitFor();
+        assert.doesNotMatch(await page.locator("[data-more-menu]").getAttribute("class"), /nav-active/);
         assert.deepEqual(app.errors, []);
     } finally { await app.close(); }
 });

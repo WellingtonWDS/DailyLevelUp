@@ -48,6 +48,7 @@
   <link rel="modulepreload" href="./assets/js/shared/format.js">
   <link rel="modulepreload" href="./assets/js/shared/normalize.js">
   <link rel="modulepreload" href="./assets/js/ui/achievement-badges.ui.js">
+  <link rel="modulepreload" href="./assets/js/ui/action-sheet.ui.js">
   <link rel="modulepreload" href="./assets/js/ui/attribute.ui.js">
   <link rel="modulepreload" href="./assets/js/ui/boss.ui.js">
   <link rel="modulepreload" href="./assets/js/ui/completion.ui.js">
@@ -57,11 +58,12 @@
   <link rel="modulepreload" href="./assets/js/ui/icons.ui.js">
   <link rel="modulepreload" href="./assets/js/ui/juice.ui.js">
   <link rel="modulepreload" href="./assets/js/ui/logout.ui.js">
+  <link rel="modulepreload" href="./assets/js/ui/nav.ui.js">
   <link rel="modulepreload" href="./assets/js/ui/onboarding-tour.ui.js">
   <link rel="modulepreload" href="./assets/js/ui/toast.ui.js">
   <script>
     (function () {
-      var pages = {"skills":["./assets/js/pages/skills.js"],"tasks":["./assets/js/pages/recurrent-tasks.js","./assets/js/pages/tasks.js","./assets/js/services/recurrent-tasks.service.js","./assets/js/ui/action-sheet.ui.js","./assets/js/ui/recurrent-tasks.ui.js","./assets/js/ui/tasks.ui.js"],"teams":["./assets/js/pages/teams.js"],"rewards":["./assets/js/pages/rewards.js","./assets/js/services/rewards.service.js","./assets/js/ui/action-sheet.ui.js","./assets/js/ui/rewards.ui.js"],"armory":["./assets/js/pages/armory.js","./assets/js/services/armory.service.js"],"journey":["./assets/js/character/character-card.ui.js","./assets/js/pages/journey.js","./assets/js/services/journey.service.js"],"profile":["./assets/js/character/character-card.ui.js","./assets/js/pages/achievements.js","./assets/js/pages/profile/account.tab.js","./assets/js/pages/profile/achievements.tab.js","./assets/js/pages/profile/overview.tab.js","./assets/js/pages/profile/profile.page.js","./assets/js/pages/profile/profile.utils.js","./assets/js/pages/profile/progression.tab.js","./assets/js/services/connector.service.js","./assets/js/services/consistency-calendar.service.js","./assets/js/services/notifications.service.js","./assets/js/ui/achievements.ui.js","./assets/js/ui/connector.ui.js","./assets/js/ui/notifications.ui.js"],"help":["./assets/js/pages/help.js"]};
+      var pages = {"skills":["./assets/js/pages/skills.js"],"tasks":["./assets/js/pages/recurrent-tasks.js","./assets/js/pages/tasks.js","./assets/js/services/recurrent-tasks.service.js","./assets/js/ui/recurrent-tasks.ui.js","./assets/js/ui/tasks.ui.js"],"teams":["./assets/js/pages/teams.js"],"rewards":["./assets/js/pages/rewards.js","./assets/js/services/rewards.service.js","./assets/js/ui/rewards.ui.js"],"armory":["./assets/js/pages/armory.js","./assets/js/services/armory.service.js"],"journey":["./assets/js/character/character-card.ui.js","./assets/js/pages/journey.js","./assets/js/services/journey.service.js"],"profile":["./assets/js/character/character-card.ui.js","./assets/js/pages/achievements.js","./assets/js/pages/profile/account.tab.js","./assets/js/pages/profile/achievements.tab.js","./assets/js/pages/profile/overview.tab.js","./assets/js/pages/profile/profile.page.js","./assets/js/pages/profile/profile.utils.js","./assets/js/pages/profile/progression.tab.js","./assets/js/services/connector.service.js","./assets/js/services/consistency-calendar.service.js","./assets/js/services/notifications.service.js","./assets/js/ui/achievements.ui.js","./assets/js/ui/connector.ui.js","./assets/js/ui/notifications.ui.js"],"help":["./assets/js/pages/help.js"]};
       var route = location.hash.replace("#", "").trim() || "today";
       (pages[route] || []).forEach(function (href) {
         var link = document.createElement("link");
@@ -142,7 +144,7 @@
              h-screen flex-shrink-0"
     >
 
-      <div class="flex items-center gap-2 mb-8">
+      <div class="flex items-center gap-2 mb-6">
 
         <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-fuchsia-600 text-xl shadow-[0_3px_0_#4c1d95]" aria-hidden="true">
           ⚡
@@ -155,7 +157,7 @@
       </div>
 
       <nav
-        class="space-y-1 flex-1"
+        class="space-y-1 flex-1 overflow-y-auto"
         aria-label="Navegação principal"
       >
 
@@ -187,24 +189,6 @@
               </svg>
           </span>
           <span class="text-sm">Hoje</span>
-        </a>
-
-        <a
-          href="#dashboard"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-game-raise transition"
-          data-page="dashboard"
-        >
-          <span class="flex items-center justify-center" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                  <path d="M4 20V10"></path>
-                  <path d="M10 20V4"></path>
-                  <path d="M16 20v-7"></path>
-                  <path d="M22 20H2"></path>
-              </svg>
-          </span>
-          <span class="text-sm">Estatísticas</span>
         </a>
 
         <a
@@ -246,67 +230,6 @@
         </a>
 
         <a
-          href="#journey"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-game-raise transition"
-          data-page="journey"
-        >
-          <span class="flex items-center justify-center" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                  <path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6"></path>
-                  <path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"></path>
-                  <path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h3"></path>
-              </svg>
-          </span>
-          <span class="text-sm">Jornada</span>
-        </a>
-
-        <a
-          href="#teams"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-game-raise transition"
-          data-page="teams"
-        >
-          <span
-              class="flex items-center justify-center"
-              aria-hidden="true"
-          >
-              <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="h-5 w-5"
-              >
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9.5" cy="7" r="3"></circle>
-                  <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16.5 4.2a3 3 0 0 1 0 5.6"></path>
-              </svg>
-          </span>
-          <span class="text-sm">Times</span>
-        </a>
-
-        <a
-          href="#armory"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
-                 text-gray-400 hover:bg-game-raise transition"
-          data-page="armory"
-        >
-          <span class="flex items-center justify-center" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                   stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                  <path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path>
-                  <path d="m13 19 6-6"></path><path d="m16 16 4 4"></path><path d="m19 21 2-2"></path>
-              </svg>
-          </span>
-          <span class="text-sm">Arsenal</span>
-        </a>
-
-        <a
           href="#rewards"
           class="flex items-center gap-3 px-3 py-2.5 rounded-lg
                  text-gray-400 hover:bg-game-raise transition"
@@ -342,6 +265,8 @@
           </span>
           <span class="text-sm">Recompensas</span>
         </a>
+
+        <p class="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-gray-500">Herói</p>
 
         <a
           href="#profile"
@@ -389,6 +314,96 @@
               ></span>
           </span>
 
+        </a>
+
+        <a
+          href="#skills"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
+                 text-gray-400 hover:bg-game-raise transition"
+          data-page="skills"
+        >
+          <span class="flex items-center justify-center" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><circle cx="12" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle><circle cx="12" cy="13" r="2"></circle><path d="M12 7v4"></path><path d="m10.6 14.4-4.2 3.2"></path><path d="m13.4 14.4 4.2 3.2"></path></svg></span>
+          <span class="text-sm flex items-center gap-2">
+              <span>Habilidades</span>
+              <span data-skill-points-badge class="hidden rounded-full bg-yellow-400 px-1.5 text-[10px] font-bold leading-4 text-black"></span>
+          </span>
+        </a>
+
+        <a
+          href="#armory"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
+                 text-gray-400 hover:bg-game-raise transition"
+          data-page="armory"
+        >
+          <span class="flex items-center justify-center" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                  <path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path>
+                  <path d="m13 19 6-6"></path><path d="m16 16 4 4"></path><path d="m19 21 2-2"></path>
+              </svg>
+          </span>
+          <span class="text-sm">Arsenal</span>
+        </a>
+
+        <a
+          href="#journey"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
+                 text-gray-400 hover:bg-game-raise transition"
+          data-page="journey"
+        >
+          <span class="flex items-center justify-center" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2z"></path><path d="M9 4v14"></path><path d="M15 6v14"></path></svg>
+          </span>
+          <span class="text-sm">Jornada</span>
+        </a>
+
+        <a
+          href="#dashboard"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
+                 text-gray-400 hover:bg-game-raise transition"
+          data-page="dashboard"
+        >
+          <span class="flex items-center justify-center" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                  <path d="M4 20V10"></path>
+                  <path d="M10 20V4"></path>
+                  <path d="M16 20v-7"></path>
+                  <path d="M22 20H2"></path>
+              </svg>
+          </span>
+          <span class="text-sm">Estatísticas</span>
+        </a>
+
+        <p class="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-wider text-gray-500">Social</p>
+
+        <a
+          href="#teams"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg
+                 text-gray-400 hover:bg-game-raise transition"
+          data-page="teams"
+        >
+          <span
+              class="flex items-center justify-center"
+              aria-hidden="true"
+          >
+              <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="h-5 w-5"
+              >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9.5" cy="7" r="3"></circle>
+                  <path d="M21 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16.5 4.2a3 3 0 0 1 0 5.6"></path>
+              </svg>
+          </span>
+          <span class="text-sm">Times</span>
         </a>
 
       </nav>
@@ -638,22 +653,6 @@
       </a>
 
       <a
-        href="#journey"
-        data-page="journey"
-        class="flex flex-col items-center gap-0.5
-           text-gray-500 px-3"
-      >
-        <span class="flex items-center justify-center" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                  <path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6"></path>
-                  <path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"></path>
-                  <path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h3"></path>
-              </svg>
-        </span>
-        <span class="text-[10px]">Jornada</span>
-      </a>
-
-      <a
         href="#rewards"
         data-page="rewards"
         data-onboarding-target="nav-rewards-mobile"
@@ -698,7 +697,7 @@
            text-gray-500 px-3"
       >
         <span
-            class="flex items-center justify-center"
+            class="relative flex items-center justify-center"
             aria-hidden="true"
         >
             <svg
@@ -732,6 +731,18 @@
         </span>
         <span class="text-[10px]">Perfil</span>
       </a>
+
+      <button
+        type="button"
+        data-more-menu
+        aria-haspopup="dialog"
+        class="flex flex-col items-center gap-0.5 px-3 text-gray-500"
+      >
+        <span class="relative flex items-center justify-center" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>
+            <span data-more-badge class="hidden absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-yellow-400 ring-2 ring-game-deep"></span>
+        </span>
+        <span class="text-[10px]">Mais</span>
+      </button>
 
     </div>
 

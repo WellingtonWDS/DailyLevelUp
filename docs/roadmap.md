@@ -265,6 +265,18 @@ Banco na migração `017_desempenho.sql`.
   quadro muda (antes refazia o desenho 20 vezes por segundo), e para com a aba em segundo plano.
   Desenhos repetidos (miniaturas do arsenal, listas) são reaproveitados.
 
+## Navegação e interface ✅
+
+- Menu lateral em grupos (dia a dia, Herói, Social), com **Habilidades**, que antes só abria pelo
+  atalho da tela Hoje, e um selo com os PH livres. Jornada ganhou ícone próprio (era o de Tarefas).
+- Celular: a barra tem Hoje, Tarefas, Recompensas, Perfil e **Mais**, que abre Habilidades, Arsenal,
+  Times, Jornada, Estatísticas, Ajuda e Sair (antes Ajuda não tinha caminho no celular, e Times,
+  Arsenal e Estatísticas só pelos atalhos da tela Hoje).
+- Estatísticas mostra o XP do nível como a barra do topo; o selo de conquistas do Perfil no celular
+  fica no ícone (aparecia no canto da barra); "Penalidade -0" virou "Nenhuma"; sem "Sem descrição."
+  nas recompensas; no celular, Recompensas mostra só pontos e disponíveis no topo e o herói do
+  Arsenal é menor, para a loja aparecer na primeira tela.
+
 ## Contínuo — Medir e ajustar ⏳
 
 Começa junto com a 1.2 e acompanha todas as versões.

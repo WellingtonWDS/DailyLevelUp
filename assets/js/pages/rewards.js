@@ -355,7 +355,7 @@ function getRewardsPageTemplate() {
                 </article>
 
                 <article
-                    class="rounded-xl
+                    class="hidden sm:block rounded-xl
                            border border-game-edge
                            bg-game-panel p-4"
                 >
@@ -372,7 +372,7 @@ function getRewardsPageTemplate() {
                 </article>
 
                 <article
-                    class="rounded-xl
+                    class="hidden sm:block rounded-xl
                            border border-game-edge
                            bg-game-panel p-4"
                 >

@@ -10,6 +10,18 @@
 
 const ICON_PATHS = {
 
+    skillTree: `
+        <circle cx="12" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle><circle cx="12" cy="13" r="2"></circle><path d="M12 7v4"></path><path d="m10.6 14.4-4.2 3.2"></path><path d="m13.4 14.4 4.2 3.2"></path>
+    `,
+
+    sword: `
+        <path d="M14.5 17.5 3 6V3h3l11.5 11.5"></path><path d="m13 19 6-6"></path><path d="m16 16 4 4"></path><path d="m19 21 2-2"></path>
+    `,
+
+    map: `
+        <path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2z"></path><path d="M9 4v14"></path><path d="M15 6v14"></path>
+    `,
+
     plus: `
         <path d="M12 5v14"></path>
         <path d="M5 12h14"></path>

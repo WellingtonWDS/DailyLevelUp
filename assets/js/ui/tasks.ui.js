@@ -476,9 +476,9 @@ function createTaskCard(task) {
 
                         <p
                             class="mt-1 text-xs
-                                   font-semibold text-red-400"
+                                   font-semibold ${Number(task.penalty_value) > 0 ? "text-red-400" : "text-gray-500"}"
                         >
-                            -${formatNumber(task.penalty_value)}
+                            ${Number(task.penalty_value) > 0 ? `-${formatNumber(task.penalty_value)}` : "Nenhuma"}
                         </p>
                     </div>
 

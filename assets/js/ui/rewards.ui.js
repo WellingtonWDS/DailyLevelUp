@@ -455,13 +455,13 @@ function createRewardCard(reward) {
                             ${title}
                         </h3>
 
-                        <p
+                        ${description ? `<p
                             class="mt-1 text-xs
                                    leading-relaxed
                                    text-gray-400"
                         >
-                            ${description || "Sem descrição."}
-                        </p>
+                            ${description}
+                        </p>` : ""}
 
                     </div>
 
