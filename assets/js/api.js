@@ -91,5 +91,38 @@ export function post(endpoint, body = {}) {
  * Chama uma função do banco exposta pelo PostgREST em /rpc/<nome>.
  */
 export function rpc(name, params = {}) {
-    return post(`/rpc/${name}`, params);
+    if (!READS.has(name)) {
+        // Qualquer gravação pode mudar o que as leituras mostram: esquece todas.
+        recent.clear();
+        return post(`/rpc/${name}`, params).finally(() => recent.clear()); // e de novo ao terminar
+    }
+
+    // A tela e o HUD pedem os mesmos dados quase juntos: uma leitura igual dentro de
+    // READ_REUSE_MS reaproveita a mesma resposta (ou a mesma chamada ainda em andamento).
+    const key = `${name}:${JSON.stringify(params)}`;
+    const hit = recent.get(key);
+    if (hit && Date.now() - hit.at < READ_REUSE_MS) return hit.promise.then(copy);
+
+    const promise = post(`/rpc/${name}`, params).then((response) => {
+        if (!response.success && recent.get(key)?.promise === promise) recent.delete(key); // erro não fica guardado
+        return response;
+    });
+    recent.set(key, { at: Date.now(), promise });
+    return promise.then(copy);
 }
+
+// Cada tela recebe a sua cópia: uma que reordena a lista não mexe na da outra.
+const copy = (response) => ({ ...response, data: structuredClone(response.data) });
+
+const READ_REUSE_MS = 2000;
+const recent = new Map();
+
+/** Esquece as leituras guardadas (os testes usam entre um caso e outro). */
+export const forgetReads = () => recent.clear();
+
+/** Funções do banco que só leem. Uma que não está aqui nunca é reaproveitada (o seguro). */
+const READS = new Set([
+    "achievements", "armory", "challenges", "character", "connector_keys", "consistency_calendar", "dashboard",
+    "friends", "hidden_rewards", "journey", "league", "onboarding_status", "push_config", "rankings", "recurrent_tasks",
+    "reward_locks", "rewards", "skill_tree", "streak_recovery", "streak_summary", "task_attributes", "tasks", "team", "today"
+]);

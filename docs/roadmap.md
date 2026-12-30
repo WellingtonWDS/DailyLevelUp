@@ -249,6 +249,22 @@ Banco na migração `013_rankings.sql`; card na tela Times.
 - Sem ouro: chegar ao top 3 (em grupo de 3 ou mais) entra uma vez no Diário do herói.
 - Para depois: com muita gente na liga, guardar o ranking geral calculado em vez de calcular a cada abertura.
 
+## Desempenho ✅
+
+Banco na migração `017_desempenho.sql`.
+
+- **Banco**: os 100 níveis de atributo ficam numa tabela fixa (mesmos valores); a árvore caiu de
+  ~190 ms para ~9 ms, e conquistas, jornada, arsenal e personagem ficaram de 2 a 20 vezes mais
+  rápidos. A checagem de conquistas só conta os tipos que ainda têm conquista travada.
+- **Carregamento**: cada página só é baixada quando aberta, e as outras vêm em segundo plano depois
+  da primeira tela. Os módulos da abertura são pré-carregados de uma vez (`npm run preload`, que
+  o CI confere), em vez de serem descobertos em 10 níveis de cascata.
+- **API**: leituras iguais feitas ao mesmo tempo ou com até 2 s de diferença usam a mesma resposta,
+  e qualquer gravação apaga essa memória (a tela Hoje fazia 15 chamadas, agora faz 10).
+- **Fluidez**: o personagem animado monta cada um dos 4 quadros uma vez e só redesenha quando o
+  quadro muda (antes refazia o desenho 20 vezes por segundo), e para com a aba em segundo plano.
+  Desenhos repetidos (miniaturas do arsenal, listas) são reaproveitados.
+
 ## Contínuo — Medir e ajustar ⏳
 
 Começa junto com a 1.2 e acompanha todas as versões.

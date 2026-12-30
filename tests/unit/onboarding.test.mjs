@@ -15,7 +15,7 @@ test("toda etapa aponta para uma rota registrada e um alvo que existe no código
         .map((f) => readFileSync(new URL(`../../assets/js/${f}`, import.meta.url), "utf8")).join("\n");
 
     for (const step of INITIAL_GUIDE_STEPS) {
-        assert.ok(app.includes(`"${step.route}"`), `rota não registrada: ${step.route}`);
+        assert.ok(app.includes(`"${step.route}"`) || new RegExp(`^\\s+${step.route}: \\{`, "m").test(app), `rota não registrada: ${step.route}`);
         assert.ok(sources.includes(`data-onboarding-target="${step.target}"`), `alvo inexistente: ${step.target}`);
         assert.ok(step.title && step.description, `etapa ${step.step} sem texto`);
     }

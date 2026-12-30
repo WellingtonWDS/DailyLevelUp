@@ -17,40 +17,8 @@ import {
 } from "./router.js";
 
 import {
-    initDashboardPage
-} from "./pages/dashboard.js";
-
-import {
-    initTodayPage
-} from "./pages/today.js";
-
-import {
-    initSkillsPage
-} from "./pages/skills.js";
-
-import { initJourneyPage } from "./pages/journey.js";
-import { initTeamsPage } from "./pages/teams.js";
-import { initArmoryPage } from "./pages/armory.js";
-
-import {
-    initTasksPage
-} from "./pages/tasks.js";
-
-import {
-    initProfilePage
-} from "./pages/profile/profile.page.js";
-
-import {
     refreshAchievementBadges
 } from "./services/achievement-badges.service.js";
-
-import {
-    initRewardsPage
-} from "./pages/rewards.js";
-
-import {
-    initHelpPage
-} from "./pages/help.js";
 
 import {
     setupLogout
@@ -68,178 +36,86 @@ import {
 } from "./character/character.controller.js";
 
 /**
- * Registra as páginas disponíveis.
+ * Páginas: cada uma só é baixada quando aberta pela primeira vez (as outras vêm em segundo
+ * plano depois da primeira tela, ver prefetchPages).
  */
-function registerApplicationRoutes() {
-
-    registerRoute(
-        "today",
-        {
-            title: "Hoje",
-
-            subtitle:
-                "Sua meta, suas missões e o que vence hoje",
-
-            render: async (container) => {
-
-                await initTodayPage(
-                    container
-                );
-
-            }
-        }
-    );
-
-    registerRoute(
-        "skills",
-        {
-            title: "Habilidades",
-
-            subtitle:
-                "Gaste seus pontos de habilidade nos 5 ramos",
-
-            render: async (container) => {
-
-                await initSkillsPage(
-                    container
-                );
-
-            }
-        }
-    );
-
-    registerRoute(
-        "dashboard",
-        {
-            title: "Estatísticas",
-
-            subtitle:
-                "Sua visão geral de progresso",
-
-            render: async (container) => {
-
-                await initDashboardPage(
-                    container
-                );
-
-            }
-        }
-    );
-
-
-    registerRoute(
-        "tasks",
-        {
-            title: "Tarefas",
-
-            subtitle:
-                "Gerencie suas tarefas e avance na sua jornada",
-
-            render: async (
-                container,
-                headerAction
-            ) => {
-
-                await initTasksPage(
-                    container,
-                    headerAction
-                );
-
-            }
-        }
-    );
-
-
-    registerRoute(
-        "teams",
-        {
-            title: "Times",
-
-            subtitle:
-                "Seu time, o chefão da semana e seus amigos",
-
-            render: async (container) => {
-
-                await initTeamsPage(container);
-
-            }
-        }
-    );
-
-
-    registerRoute(
-        "rewards",
-        {
-            title: "Recompensas",
-
-            subtitle:
-                "Troque seus pontos por recompensas",
-
-            render: async (
-                container,
-                headerAction
-            ) => {
-
-                await initRewardsPage(
-                    container,
-                    headerAction
-                );
-
-            }
-        }
-    );
-
-
-    registerRoute("armory", {
+const PAGES = {
+    today: {
+        title: "Hoje",
+        subtitle: "Sua meta, suas missões e o que vence hoje",
+        load: () => import("./pages/today.js"),
+        init: (m) => m.initTodayPage
+    },
+    skills: {
+        title: "Habilidades",
+        subtitle: "Gaste seus pontos de habilidade nos 5 ramos",
+        load: () => import("./pages/skills.js"),
+        init: (m) => m.initSkillsPage
+    },
+    dashboard: {
+        title: "Estatísticas",
+        subtitle: "Sua visão geral de progresso",
+        load: () => import("./pages/dashboard.js"),
+        init: (m) => m.initDashboardPage
+    },
+    tasks: {
+        title: "Tarefas",
+        subtitle: "Gerencie suas tarefas e avance na sua jornada",
+        load: () => import("./pages/tasks.js"),
+        init: (m) => m.initTasksPage
+    },
+    teams: {
+        title: "Times",
+        subtitle: "Seu time, o chefão da semana e seus amigos",
+        load: () => import("./pages/teams.js"),
+        init: (m) => m.initTeamsPage
+    },
+    rewards: {
+        title: "Recompensas",
+        subtitle: "Troque seus pontos por recompensas",
+        load: () => import("./pages/rewards.js"),
+        init: (m) => m.initRewardsPage
+    },
+    armory: {
         title: "Arsenal",
         subtitle: "Loja, equipamentos e a mochila do seu herói",
-        render: (container) => initArmoryPage(container)
-    });
-
-    registerRoute("journey", {
+        load: () => import("./pages/armory.js"),
+        init: (m) => m.initArmoryPage
+    },
+    journey: {
         title: "Jornada",
         subtitle: "A história da sua evolução",
-        render: (container) => initJourneyPage(container)
-    });
+        load: () => import("./pages/journey.js"),
+        init: (m) => m.initJourneyPage
+    },
+    profile: {
+        title: "Perfil",
+        subtitle: "Consulte sua evolução, conquistas e preferências",
+        load: () => import("./pages/profile/profile.page.js"),
+        init: (m) => m.initProfilePage
+    },
+    help: {
+        title: "Ajuda",
+        subtitle: "Consulte o Manual da Guilda",
+        load: () => import("./pages/help.js"),
+        init: (m) => m.initHelpPage
+    }
+};
 
-    registerRoute(
-        "profile",
-        {
-            title: "Perfil",
+function registerApplicationRoutes() {
+    for (const [name, page] of Object.entries(PAGES)) {
+        registerRoute(name, {
+            title: page.title,
+            subtitle: page.subtitle,
+            render: async (container, headerAction) => page.init(await page.load())(container, headerAction)
+        });
+    }
+}
 
-            subtitle:
-                "Consulte sua evolução, conquistas e preferências",
-
-            render: async (container) => {
-
-                await initProfilePage(
-                    container
-                );
-
-            }
-        }
-    );
-
-    registerRoute(
-        "help",
-        {
-            title:
-                "Ajuda",
-
-            subtitle:
-                "Consulte o Manual da Guilda",
-
-            render:
-                async (container) => {
-
-                    initHelpPage(
-                        container
-                    );
-
-                }
-        }
-    );
-
+/** Depois da primeira tela, baixa as outras páginas sem pressa: trocar de aba fica instantâneo. */
+function prefetchPages() {
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));
+    idle(() => Object.values(PAGES).forEach((page) => page.load().catch(() => {})));
 }
 
 /**
@@ -266,21 +142,18 @@ async function initApplication() {
     await startRouter();
 
     /*
-     * Carrega o indicador global de recompensas
-     * pendentes após iniciar a aplicação.
+     * Indicador de recompensas pendentes e personagem (quem ainda não tem cria antes do guia),
+     * juntos: um não depende do outro.
      */
-    await refreshAchievementBadges();
-
-    /*
-     * Quem ainda não tem personagem cria antes do guia.
-     */
-    await initializeCharacter();
+    await Promise.all([refreshAchievementBadges(), initializeCharacter()]);
 
     /*
      * O Guia Inicial só é consultado depois que
      * a primeira rota terminou sua renderização.
      */
     await initializeOnboarding();
+
+    prefetchPages();
 
 }
 
