@@ -255,6 +255,8 @@ export function filterAchievements(
 }
 
 function createProgressSection(achievement, rarity) {
+    // Secreta travada: só a dica, sem pista do quanto falta.
+    if (achievement.secret && !achievement.is_unlocked) return "";
     if (achievement.is_unlocked) {
         return `
             <div class="mt-4">
