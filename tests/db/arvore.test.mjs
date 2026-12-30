@@ -32,7 +32,7 @@ test("PH: 1 por nível geral, 1 a cada 5 níveis de atributo, 1 por marco de seq
     setXp(ana, "VIGOR", attrXpForLevel(10));
     exec(`INSERT INTO user_streaks (user_id, current_streak, longest_streak) VALUES (${ana}, 0, 30)`);
     const p = tree(ana).points;
-    assert.deepEqual(p, { from_level: 13, from_attributes: 2, from_milestones: 2, earned: 17, spent: 0, available: 17 });
+    assert.deepEqual(p, { from_level: 13, from_attributes: 2, from_milestones: 2, from_achievements: 0, earned: 17, spent: 0, available: 17 });
     assert.deepEqual(tree(ana).milestones.map((m) => m.reached), [true, true, false, false]);
 });
 
@@ -45,7 +45,6 @@ test("desbloquear: nó ligado antes, nível do atributo, nós que ainda não exi
 
     exec(`UPDATE users SET current_level = 5 WHERE user_id = ${bia}`);
     assert.throws(() => unlock(bia, "VIGOR_S1"), /Vigor no nível 2/);
-    assert.throws(() => unlock(bia, "INTELLECT_2"), /Chega quando der para trocar missões/);
     assert.throws(() => unlock(bia, "NADA"), /Habilidade inválida/);
 
     const t = tree(bia);
@@ -53,7 +52,8 @@ test("desbloquear: nó ligado antes, nível do atributo, nós que ainda não exi
     assert.equal(node(t, "VIGOR_1").unlocked, true);
     assert.equal(node(t, "VIGOR_S1").can_unlock, false);
     assert.equal(node(t, "SPIRIT_1").can_unlock, true);
-    assert.equal(node(t, "INTELLECT_3").coming_soon, "Chega quando o baú der XP");
+    assert.equal(node(t, "INTELLECT_3").coming_soon, null, "016: o nó do baú vale");
+    assert.equal(t.nodes.filter((n) => n.coming_soon).length, 0, "nenhum nó travado à espera de mecânica");
     assert.equal(node(t, "CHARISMA_3").coming_soon, null, "011: o nó de time vale");
     assert.deepEqual(node(t, "VIGOR_A1"), { ...node(t, "VIGOR_A1"), parent: "VIGOR_S1", path: "A", notable: false });
     assert.deepEqual(t.bonuses, [{ effect: "ATTR_XP_VIGOR", value: 5, cap: 25 }]);

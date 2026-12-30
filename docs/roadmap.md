@@ -100,7 +100,7 @@ Regras em [`personagem.md`](personagem.md); banco na migração `003_personagem.
   concluir tarefas, recorrentes e personagem. Chave por pessoa, gerada e revogada no Perfil ›
   Conta (migração `004_conector_claude.sql`); chama a API como a própria pessoa.
 
-## Versão 1.2 — Laço diário 🔜
+## Versão 1.2 — Laço diário ✅
 
 O que faz a pessoa abrir o app amanhã. Banco na migração `005_laco_diario.sql`.
 
@@ -111,7 +111,9 @@ O que faz a pessoa abrir o app amanhã. Banco na migração `005_laco_diario.sql
   tarefas de hoje e atrasadas, com "Concluir" direto. O dashboard virou "Estatísticas".
 - **Missões diárias** ✅ 3 por dia, a 1ª sempre no atributo mais fraco, as outras de tipos
   diferentes; dão **só ouro** (o XP continua vindo só das tarefas); renovam à meia-noite.
-- **Baú do dia** ✅ com as 3 missões: ouro (30 a 60) ou 1 escudo; sorteio no banco.
+  Dá para **trocar** a 2ª ou a 3ª uma vez por dia (016), sem trazer missão que já estaria cumprida.
+- **Baú do dia** ✅ com as 3 missões: ouro (30 a 60) ou 1 escudo; sorteio no banco. Desde a 1.4
+  pode sair um item do arsenal, e a tela avisa qual (016).
 - **Expedição** ✅ ouro por hora = 5 × (1 + 0,02 × nível) × consistência (0,5 · 1,0 · 1,2 · 1,4),
   teto de 12 h, coleta na tela Hoje.
 - **Ouro** ✅ como segunda moeda (os pontos continuam só para recompensas da vida real). A loja
@@ -125,18 +127,18 @@ O que faz a pessoa abrir o app amanhã. Banco na migração `005_laco_diario.sql
   E-mail pelo n8n ⏳. Widget na tela inicial precisa de app nativo: fora do escopo por enquanto.
 - Testes: 10 no banco e 5 no navegador.
 
-## Versão 1.3 — Árvore de habilidades 🔜
+## Versão 1.3 — Árvore de habilidades ✅
 
 Banco na migração `006_arvore_habilidades.sql`; tela "Habilidades" aberta pelo cartão do
 personagem na tela Hoje.
 
 - **Pontos de habilidade** ✅ 1 por nível geral (contas antigas contam o nível atual), 1 a cada
-  5 níveis de atributo e 1 por marco de sequência. ⏳ PH por conquistas.
+  5 níveis de atributo, 1 por marco de sequência e 1 por conquista épica ou lendária (016).
 - **Árvore com 5 ramos de 12 nós** ✅ (60 no total, migração `007_arvore_ampliada.sql`): cada
   ramo começa num nó marcante, passa por um pequeno e se divide em 2 caminhos (A: marcantes II e
   III; B: marcantes IV e V). Cada nó exige o anterior e um nível no atributo (de 1 a 20). Os nós
-  que dependem de mecânica que ainda não existe (trocar missão, XP do baú, bônus de time)
-  aparecem travados, com o aviso de quando chegam.
+  que esperavam mecânica já valem: bônus de time (011), +1 troca de missão e +10% de chance de
+  item no baú (016; o baú não dá XP, então o nó mudou).
 - **Tela desenhada** ✅ personagem no centro, ramos que acendem, zoom e arrastar, descrição no
   balão ao passar o mouse e painel de apoio com o nó escolhido e a soma dos bônus.
 - **Bônus** ✅ valem para o XP dos atributos, a expedição, as missões, o baú, a recuperação e
@@ -144,7 +146,8 @@ personagem na tela Hoje.
   das tarefas.
 - **Refazer a árvore** ✅ por 300 de ouro.
 - **Marcos de sequência** ✅ 7, 30, 100 e 365 dias dão 1 PH (pelo recorde) e um contorno no
-  retrato da tela Hoje enquanto a sequência atual passa do marco. ⏳ Conquista de cada marco.
+  retrato da tela Hoje enquanto a sequência atual passa do marco. Cada marco tem a sua conquista
+  (liberam desde a 015).
 - **Recuperar sequência** ✅ só no dia seguinte à quebra, 1 vez por mês, por 300 de ouro
   (210 com o ramo Espírito).
 - Testes: 9 no banco e 3 no navegador.

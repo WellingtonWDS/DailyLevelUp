@@ -30,6 +30,11 @@ export async function openDailyChest() {
     return firstRow(await rpc("open_daily_chest"), "A API não retornou o baú.");
 }
 
+/** Troca a 2ª ou a 3ª missão do dia por outra (migração 016). */
+export async function swapMission(slot) {
+    return firstRow(await rpc("swap_mission", { p_slot: slot }), "A API não confirmou a troca.");
+}
+
 export async function collectExpedition() {
     return firstRow(await rpc("collect_expedition"), "A API não retornou a coleta.");
 }

@@ -323,10 +323,18 @@ function rpcHandlers(state) {
             state.day.expedition = { ...state.day.expedition, gold_ready: 0, hours: 0 };
             return [{ gold_collected: got, gold: state.day.gold, hours: 5.5, multiplier: 1, reason: "Meta cumprida ontem" }];
         },
+        swap_mission: (p) => {
+            const m = state.day.missions.find((x) => x.slot === p.p_slot);
+            Object.assign(m, { title: "Conclua 1 tarefa recorrente", kind: "RECURRENT", target: 1, progress: 0 });
+            state.day.chest.swaps_left = 0;
+            state.day.missions.forEach((x) => { x.swappable = false; });
+            return [{ slot: p.p_slot, title: m.title, swaps_left: 0 }];
+        },
         open_daily_chest: () => {
             state.day.gold += 45;
             state.day.chest = { available: false, opened: { chest_date: state.day.today, reward_type: "GOLD", amount: 45 } };
-            return [{ reward_type: "GOLD", amount: 45, gold: state.day.gold, available_shields: 1 }];
+            state.day.chest.opened.item_name = state.chestItem ?? null;
+            return [{ reward_type: "GOLD", amount: 45, gold: state.day.gold, available_shields: 1, item_name: state.chestItem ?? null }];
         },
         skill_tree: () => [state.skills],
         unlock_skill: (p) => {

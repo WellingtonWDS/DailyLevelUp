@@ -233,8 +233,9 @@ function paint() {
                     <div>
                         <p class="text-2xl font-bold">${points.available} <span class="text-base font-normal text-gray-400">PH livres</span></p>
                         <p class="text-xs text-gray-500">
-                            ${points.earned} ganhos: ${points.from_level} pelo nível geral, ${points.from_attributes} pelos atributos
-                            e ${points.from_milestones} pelos marcos de sequência · ${points.spent} de ${nodes.length} nós
+                            ${points.earned} ganhos: ${points.from_level} pelo nível geral, ${points.from_attributes} pelos atributos,
+                            ${points.from_milestones} pelos marcos de sequência
+                            e ${points.from_achievements ?? 0} pelas conquistas épicas e lendárias · ${points.spent} de ${nodes.length} nós
                         </p>
                     </div>
                     <button type="button" data-reset class="rounded-lg border border-game-edge2 px-3 py-1.5 text-xs text-gray-300 transition hover:border-purple-500/50 disabled:opacity-50"

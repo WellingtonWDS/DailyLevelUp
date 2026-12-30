@@ -126,3 +126,26 @@ test("celular: título longo sem espaços não cria rolagem lateral na tela Hoje
         assert.equal(scroll, width);
     } finally { await app.close(); }
 });
+
+test("trocar missão e item que sai do baú (migração 016)", async () => {
+    const state = newState();
+    state.day.chest = { available: true, opened: null, swaps_left: 1 };
+    state.day.missions.forEach((m) => { m.swappable = m.slot > 1; });
+    state.chestItem = "Capuz verde";
+    const app = await openApp(server, state);
+    try {
+        const { page } = app;
+        await page.goto(`${server.url}/dashboard.html#today`);
+        assert.equal(await page.locator('[data-swap="1"]').count(), 0, "a 1ª não troca");
+        await page.locator("#today-missions").getByText("🔄 1 troca").waitFor();
+        await page.locator('[data-swap="3"]').click();
+        await page.locator("#toast-container").getByText("Nova missão: Conclua 1 tarefa recorrente.").waitFor();
+        await page.locator("#today-missions").getByText("Conclua 1 tarefa recorrente").waitFor();
+        assert.equal(await page.locator("[data-swap]").count(), 0, "acabaram as trocas");
+
+        await page.getByRole("button", { name: /Abrir o baú/ }).click();
+        await page.locator("#toast-container").getByText("Saiu do baú: Capuz verde. Veja no Arsenal.").waitFor();
+        await page.locator("#today-missions").getByText("e ⚔️ Capuz verde").waitFor();
+        assert.deepEqual(app.errors, []);
+    } finally { await app.close(); }
+});

@@ -8,7 +8,7 @@
  * Sem a migração 005 no banco, mostra o painel antigo (Estatísticas).
  */
 
-import { getToday, setDailyGoal, openDailyChest, collectExpedition, getPoints, GOALS } from "../services/today.service.js";
+import { getToday, setDailyGoal, openDailyChest, collectExpedition, getPoints, swapMission, GOALS } from "../services/today.service.js";
 import { getSkillTree, getStreakRecovery, recoverStreak } from "../services/skills.service.js";
 import { getTasks, completeTask } from "../services/tasks.service.js";
 import { refreshCharacter } from "../character/character.controller.js";
@@ -173,7 +173,10 @@ function missionsCard(day) {
         <li data-mission="${m.slot}" class="${m.completed ? "opacity-70" : ""}">
             <div class="flex items-center justify-between gap-3 text-sm">
                 <span>${m.completed ? "✅" : "⬜"} ${escapeHtml(m.title)}</span>
-                <span class="flex-shrink-0 text-xs text-yellow-300">🪙 ${m.gold}</span>
+                <span class="flex flex-shrink-0 items-center gap-2">
+                    ${m.swappable ? `<button type="button" data-swap="${m.slot}" class="rounded-md border border-game-edge2 px-2 py-0.5 text-[11px] text-gray-300 hover:bg-game-raise" aria-label="Trocar a missão ${escapeHtml(m.title)}">🔄 Trocar</button>` : ""}
+                    <span class="text-xs text-yellow-300">🪙 ${m.gold}</span>
+                </span>
             </div>
             <div class="mt-1.5">${bar(m.progress, m.target, m.completed ? "bg-green-500" : "bg-purple-500")}</div>
             <p class="mt-1 text-[11px] text-gray-500">${m.progress} / ${m.target}</p>
@@ -182,7 +185,7 @@ function missionsCard(day) {
 
     const opened = day.chest?.opened;
     const chest = opened
-        ? `<p class="text-sm text-gray-300">Baú aberto: ${opened.reward_type === "SHIELD" ? "🛡️ 1 escudo" : `🪙 ${opened.amount} de ouro`}.</p>`
+        ? `<p class="text-sm text-gray-300">Baú aberto: ${opened.reward_type === "SHIELD" ? "🛡️ 1 escudo" : `🪙 ${opened.amount} de ouro`}${opened.item_name ? ` e ⚔️ ${escapeHtml(opened.item_name)}` : ""}.</p>`
         : day.chest?.available
             ? `<button type="button" data-chest class="${BUTTON} w-full">🎁 Abrir o baú do dia</button>`
             : `<p class="text-xs text-gray-500">🎁 Cumpra as 3 missões para abrir o baú do dia.</p>`;
@@ -191,7 +194,7 @@ function missionsCard(day) {
         <article class="${CARD}" id="today-missions">
             <div class="flex items-center justify-between gap-3">
                 <h2 class="font-semibold">Missões de hoje</h2>
-                <span class="text-xs text-gray-500">pagam ouro · renovam à meia-noite</span>
+                <span class="text-xs text-gray-500">pagam ouro · renovam à meia-noite${day.chest?.swaps_left ? ` · 🔄 ${day.chest.swaps_left} ${day.chest.swaps_left === 1 ? "troca" : "trocas"}` : ""}</span>
             </div>
             <ul class="mt-4 space-y-4">${missions}</ul>
             <div class="mt-4 border-t border-game-edge pt-4">${chest}</div>
@@ -346,6 +349,16 @@ function bindEvents() {
             return;
         }
 
+        const swap = event.target.closest("[data-swap]");
+        if (swap) {
+            act(swap, async () => {
+                const r = await swapMission(Number(swap.dataset.swap));
+                if (!r.success) return showErrorToast(r.data?.message || "Não foi possível trocar a missão.");
+                showSuccessToast(`Nova missão: ${r.data.title}.`, "Missão trocada");
+            });
+            return;
+        }
+
         const chest = event.target.closest("[data-chest]");
         if (chest) {
             act(chest, async () => {
@@ -356,6 +369,7 @@ function bindEvents() {
                     : `Você ganhou ${r.data.amount} de ouro.`, "Baú do dia");
                 if (r.data.reward_type === "SHIELD") { burst(["#38bdf8", "#facc15", "#ffffff"], 60); sfx("chest"); }
                 else celebrateGold(r.data.amount, true);
+                if (r.data.item_name) showSuccessToast(`Saiu do baú: ${r.data.item_name}. Veja no Arsenal.`, "Item novo");
                 window.dispatchEvent(new Event(PROGRESS_EVENT));
             });
             return;
