@@ -113,7 +113,7 @@ function creationTemplate(character) {
     return `
         <div id="${MODAL_ID}" class="fixed inset-0 z-[140] flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
              role="dialog" aria-modal="true" aria-labelledby="character-creation-title">
-            <form class="max-h-[100dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-game-edge bg-game-panel p-5 sm:max-h-[92vh] sm:rounded-2xl sm:p-6"
+            <form class="max-h-[100dvh] w-full max-w-2xl overflow-y-auto scroll-pb-24 rounded-t-2xl border border-game-edge bg-game-panel p-5 sm:max-h-[92vh] sm:rounded-2xl sm:p-6"
                   novalidate>
 
                 <h2 id="character-creation-title" class="text-lg font-bold">${editing ? "Editar personagem" : "Crie o seu personagem"}</h2>
