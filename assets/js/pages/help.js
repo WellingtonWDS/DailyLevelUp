@@ -22,223 +22,149 @@ import {
  * Conteúdo inicial do Manual da Guilda.
  *
  * Nesta primeira versão, os artigos permanecem
- * estáticos no frontend. Futuramente poderão ser
- * migrados para o banco.
+ * estáticos no frontend. Ao mudar uma regra do jogo, atualize o artigo correspondente.
  */
-const HELP_SECTIONS =
-    Object.freeze([
-
-        Object.freeze({
-            id:
-                "getting-started",
-
-            icon:
-                "star",
-
-            title:
-                "Primeiros passos",
-
-            description:
-                "Entenda o fluxo básico da sua jornada.",
-
-            articles: Object.freeze([
-                Object.freeze({
-                    title:
-                        "Como começar",
-
-                    content:
-                        "Crie tarefas relacionadas aos hábitos, responsabilidades " +
-                        "e objetivos que deseja desenvolver. Ao concluir uma tarefa, " +
-                        "você poderá receber XP e pontos."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Tarefas e prazos",
-
-                    content:
-                        "As tarefas organizam sua rotina. Para que uma conclusão seja " +
-                        "considerada em determinadas mecânicas, como a sequência, ela " +
-                        "precisa atender às regras e aos prazos definidos pelo sistema."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Dashboard",
-
-                    content:
-                        "O Dashboard reúne seu nível, experiência, pontos, sequência, " +
-                        "indicadores de atividade e atalhos para as principais áreas."
-                })
-            ])
-        }),
-
-        Object.freeze({
-            id:
-                "progression",
-
-            icon:
-                "analytics",
-
-            title:
-                "Progressão",
-
-            description:
-                "Aprenda como seu personagem evolui.",
-
-            articles: Object.freeze([
-                Object.freeze({
-                    title:
-                        "Experiência e níveis",
-
-                    content:
-                        "O XP representa sua evolução acumulada. Ao alcançar o requisito " +
-                        "do próximo nível, seu nível atual é atualizado automaticamente."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Limite diário de XP",
-
-                    content:
-                        "Tarefas podem estar sujeitas ao limite diário de XP. Recompensas " +
-                        "de conquistas são concedidas integralmente e não são reduzidas " +
-                        "por esse limite."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Pontos",
-
-                    content:
-                        "Pontos constituem a economia do Daily Level Up. Eles podem ser " +
-                        "recebidos por tarefas e conquistas e utilizados na área de recompensas."
-                })
-            ])
-        }),
-
-        Object.freeze({
-            id:
-                "consistency",
-
-            icon:
-                "fire",
-
-            title:
-                "Consistência e escudos",
-
-            description:
-                "Proteja e desenvolva sua sequência diária.",
-
-            articles: Object.freeze([
-                Object.freeze({
-                    title:
-                        "Como a sequência funciona",
-
-                    content:
-                        "A sequência aumenta quando você conclui pelo menos uma tarefa " +
-                        "qualificada dentro do prazo em dias consecutivos."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Escudos de Sequência",
-
-                    content:
-                        "Você pode possuir até três escudos. Quando existem dias faltantes, " +
-                        "os escudos disponíveis são consumidos automaticamente para tentar " +
-                        "preservar a sequência."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Quando os escudos não são suficientes",
-
-                    content:
-                        "Se a quantidade de dias perdidos for superior ao saldo disponível, " +
-                        "os escudos existentes são consumidos e a sequência é interrompida."
-                })
-            ])
-        }),
-
-        Object.freeze({
-            id:
-                "achievements",
-
-            icon:
-                "award",
-
-            title:
-                "Conquistas",
-
-            description:
-                "Desbloqueie marcos e colete recompensas.",
-
-            articles: Object.freeze([
-                Object.freeze({
-                    title:
-                        "Desbloqueio",
-
-                    content:
-                        "As conquistas são liberadas quando você alcança seus requisitos. " +
-                        "Algumas acompanham tarefas, XP, pontos, níveis ou dias de sequência."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Coleta de recompensas",
-
-                    content:
-                        "Após desbloquear uma conquista, abra a área de Conquistas no Perfil " +
-                        "e resgate suas recompensas."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Escudos como recompensa",
-
-                    content:
-                        "Algumas conquistas também concedem Escudos de Sequência. Caso seu " +
-                        "saldo já esteja no limite, a quantidade excedente não é armazenada."
-                })
-            ])
-        }),
-
-        Object.freeze({
-            id:
-                "rewards",
-
-            icon:
-                "gift",
-
-            title:
-                "Recompensas",
-
-            description:
-                "Transforme seu progresso em benefícios pessoais.",
-
-            articles: Object.freeze([
-                Object.freeze({
-                    title:
-                        "Como funcionam",
-
-                    content:
-                        "As recompensas permitem trocar os pontos acumulados por benefícios " +
-                        "cadastrados no sistema."
-                }),
-
-                Object.freeze({
-                    title:
-                        "Recompensas personalizadas",
-
-                    content:
-                        "Você pode organizar recompensas coerentes com seus objetivos, como " +
-                        "momentos de lazer, compras planejadas ou experiências."
-                })
-            ])
-        })
-
-    ]);
+const HELP_SECTIONS = Object.freeze([
+    Object.freeze({
+        id: "getting-started",
+        icon: "star",
+        title: "Primeiros passos",
+        description: "O caminho básico, do personagem à primeira tarefa.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Como começar", content: "No primeiro acesso você cria o seu personagem: nome, aparência e 1 ou 2 áreas de foco, que ganham +10% de XP nas 4 primeiras semanas. Depois é só cadastrar tarefas dos hábitos que quer construir e concluí-las." }),
+            Object.freeze({ title: "Tela Hoje", content: "É a página inicial: seu personagem, a meta do dia, as missões com o baú, o chefão do time, a expedição e as tarefas que vencem hoje (e as atrasadas), com o botão Concluir direto." }),
+            Object.freeze({ title: "Tarefas e recorrentes", content: "Cada tarefa tem dificuldade (Simples 10 XP, Moderada 25 XP, Complexa 50 XP, além de pontos), prazo e área. Recorrentes geram as tarefas sozinhas no dia certo (diária, semanal, mensal…) e as tarefas geradas herdam a área." }),
+            Object.freeze({ title: "Navegação", content: "No computador, o menu lateral leva a todas as telas. No celular, a barra de baixo tem Hoje, Tarefas, Recompensas e Perfil, e o botão Mais abre Habilidades, Arsenal, Times, Jornada, Estatísticas, Ajuda e Sair." }),
+        ])
+    }),
+    Object.freeze({
+        id: "character",
+        icon: "user",
+        title: "Personagem",
+        description: "Atributos, patentes, títulos e como o herói cresce.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Áreas e atributos", content: "Toda tarefa treina um atributo: Vigor (corpo e saúde), Intelecto (estudo e trabalho), Espírito (mente e bem-estar), Carisma (relações) ou Disciplina (rotina; é a área de quem não escolhe outra). O atributo ganha o mesmo XP da tarefa e sobe de nível com curva própria. O radar no Perfil compara com o seu dia 1." }),
+            Object.freeze({ title: "Patentes", content: "Vêm do nível geral: Novato, Aprendiz (5), Aventureiro (10), Veterano (20), Mestre (35) e Lenda (50). A moldura do retrato muda a cada patente, e algumas liberam itens do Arsenal." }),
+            Object.freeze({ title: "Títulos", content: "Conquistas grandes dão um título. Escolha qual usar e ele aparece sob o nome do personagem para você, seus amigos e o time." }),
+            Object.freeze({ title: "Editar o personagem", content: "Em Perfil › Visão geral › Editar personagem. Nome e aparência mudam; atributos, nível e o retrato do dia 1 ficam como estão." }),
+        ])
+    }),
+    Object.freeze({
+        id: "progression",
+        icon: "analytics",
+        title: "XP, níveis e moedas",
+        description: "O que cada número do topo significa.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Experiência e níveis", content: "O XP das tarefas faz o nível geral subir; a barra do topo mostra quanto falta para o próximo. Só tarefas dão XP geral: expedição, loja e baú nunca dão." }),
+            Object.freeze({ title: "Limite diário de XP", content: "O XP de tarefas tem um limite por dia, conforme o seu nível, e cada atributo ganha no máximo 150 XP por dia. Recompensas de conquistas não contam para o limite." }),
+            Object.freeze({ title: "Pontos ⭐ e ouro 🪙", content: "Pontos vêm só de tarefas (e conquistas) e compram recompensas da vida real. Ouro é a moeda do jogo: vem de missões, baú, expedição, chefões e desafios, e compra itens do Arsenal, refaz a árvore e recupera a sequência." }),
+            Object.freeze({ title: "Tarefa relâmpago", content: "Tarefa avulsa criada e concluída em menos de 5 minutos dá metade do XP e não conta para o time nem para desafios." }),
+        ])
+    }),
+    Object.freeze({
+        id: "daily",
+        icon: "calendar",
+        title: "Meta, missões e expedição",
+        description: "O que há para ganhar todo dia.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Meta diária", content: "Leve (10 XP), Regular (25 XP) ou Intensa (50 XP), escolhida na tela Hoje. Cumprir a meta é o que faz o dia contar na sequência." }),
+            Object.freeze({ title: "Missões e baú", content: "São 3 missões por dia, que pagam ouro e renovam à meia-noite; a primeira é sempre no seu atributo mais fraco. Dá para trocar a 2ª ou a 3ª uma vez por dia. Cumprindo as 3, o baú do dia abre: ouro, um escudo ou, às vezes, um item do Arsenal." }),
+            Object.freeze({ title: "Expedição", content: "Seu personagem junta ouro enquanto você está fora, até 12 horas. Quanto mais consistente você está, mais ouro por hora. Colete na tela Hoje." }),
+            Object.freeze({ title: "Volta por cima", content: "No primeiro dia depois de 3 dias ou mais fora, o XP de atributo vale em dobro e as missões pagam o dobro de ouro." }),
+        ])
+    }),
+    Object.freeze({
+        id: "consistency",
+        icon: "fire",
+        title: "Sequência e escudos",
+        description: "Proteja os seus dias seguidos.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Como a sequência funciona", content: "Cada dia em que você cumpre a meta diária soma 1 à sequência. Faltar custa só a sequência: nunca nível nem itens." }),
+            Object.freeze({ title: "Escudos", content: "Você guarda até 3 escudos. Se um dia passa sem a meta, um escudo é usado sozinho para manter a sequência. Escudos vêm do baú e de conquistas; o que passar de 3 se perde." }),
+            Object.freeze({ title: "Recuperar a sequência", content: "Se a sequência quebrar, dá para recuperá-la no dia seguinte, uma vez por mês, por 300 de ouro (menos com o ramo Espírito da árvore)." }),
+            Object.freeze({ title: "Marcos", content: "7, 30, 100 e 365 dias dão 1 ponto de habilidade (pelo seu recorde), uma conquista e um contorno no retrato enquanto a sequência atual passar do marco." }),
+        ])
+    }),
+    Object.freeze({
+        id: "skills",
+        icon: "skillTree",
+        title: "Habilidades",
+        description: "A árvore de bônus permanentes.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Pontos de habilidade (PH)", content: "Você ganha 1 PH por nível geral, 1 a cada 5 níveis de atributo, 1 por marco de sequência e 1 por conquista épica ou lendária. Os PH livres aparecem no menu, em Habilidades." }),
+            Object.freeze({ title: "A árvore", content: "São 5 ramos, um por atributo, com 12 nós cada. Cada nó exige o anterior e um nível mínimo no atributo. Os bônus valem para o XP dos atributos, o ouro, as missões, o baú, a recuperação e os escudos, com teto por tipo. O nível geral continua só pelas tarefas." }),
+            Object.freeze({ title: "Refazer a árvore", content: "Por 300 de ouro, todos os PH voltam para você distribuir de novo." }),
+        ])
+    }),
+    Object.freeze({
+        id: "armory",
+        icon: "sword",
+        title: "Arsenal",
+        description: "Loja, equipamentos e a mochila.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Equipamentos", content: "São 6 espaços: elmo, peitoral, capa, arma, escudo e aura. O que você equipa aparece no personagem em todas as telas, inclusive para amigos e time. Toque num item para ver a prévia antes de comprar ou equipar." }),
+            Object.freeze({ title: "Como se ganha", content: "Na loja (com ouro), ao subir de patente, no nível 10 de cada atributo (as auras), no baú do dia, derrotando chefões com o time e em algumas conquistas." }),
+            Object.freeze({ title: "Bônus", content: "A maioria dos itens dá um pequeno bônus de XP de atributo ou de ouro. Itens iguais somam até +10% por efeito." }),
+        ])
+    }),
+    Object.freeze({
+        id: "journey",
+        icon: "map",
+        title: "Jornada",
+        description: "A história da sua evolução.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Antes × hoje", content: "O retrato do dia 1 ao lado do personagem atual, com o radar dos atributos sobreposto e os seus números." }),
+            Object.freeze({ title: "Retratos e retrospectiva", content: "Um retrato é guardado no primeiro acesso de cada mês, e a retrospectiva resume o seu ano." }),
+            Object.freeze({ title: "Diário do herói", content: "Linha do tempo automática dos seus marcos: níveis, patentes, sequências, conquistas, itens, desafios e voltas." }),
+        ])
+    }),
+    Object.freeze({
+        id: "achievements",
+        icon: "award",
+        title: "Conquistas",
+        description: "Marcos, títulos e itens exclusivos.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Desbloqueio", content: "As conquistas liberam sozinhas quando você cumpre o requisito: tarefas, níveis, atributos, sequência, árvore, arsenal, desafios e liga. As secretas aparecem como ??? com uma dica." }),
+            Object.freeze({ title: "Resgate", content: "Depois de liberar, resgate a recompensa em Perfil › Conquistas. Um ponto vermelho no Perfil avisa quando há algo para resgatar." }),
+            Object.freeze({ title: "O que dão", content: "XP, pontos e, em algumas, escudos, um título ou um item exclusivo do Arsenal." }),
+        ])
+    }),
+    Object.freeze({
+        id: "rewards",
+        icon: "gift",
+        title: "Recompensas",
+        description: "Troque pontos por algo da vida real.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Como funcionam", content: "Cadastre recompensas que façam sentido para você (um café especial, um filme) com um custo em pontos e resgate quando tiver pontos suficientes." }),
+            Object.freeze({ title: "Requisitos", content: "Uma recompensa pode exigir um nível geral mínimo ou um nível de atributo (por exemplo, Vigor 15). Até lá, ela aparece com um cadeado e o seu nível atual." }),
+            Object.freeze({ title: "Recompensas ocultas", content: "As recompensas do catálogo que não servem para você podem ser ocultadas; elas ficam em Recompensas ocultas e voltam quando você quiser." }),
+        ])
+    }),
+    Object.freeze({
+        id: "social",
+        icon: "users",
+        title: "Times e amigos",
+        description: "Jogue junto, se quiser.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Times e chefão", content: "Times de até 10 pessoas, com entrada por código de convite. Toda semana há um chefão (o XP das tarefas é o dano) e uma missão coletiva. Derrotar o chefão dá ouro e um item exclusivo a quem ajudou." }),
+            Object.freeze({ title: "Amigos e desafios", content: "Adicione amigos pelo nome de usuário e mande parabéns uma vez por dia. Desafie um amigo: quem concluir mais tarefas em 7 dias leva a aposta de ouro dos dois, e o empate devolve." }),
+            Object.freeze({ title: "Liga e rankings", content: "A liga semanal é opcional: grupos da mesma divisão (Bronze, Prata, Ouro, Diamante) disputam o XP da semana, os melhores sobem e o pódio ganha ouro. Os rankings comparam você com amigos e time, ou com todos da liga." }),
+            Object.freeze({ title: "Privacidade", content: "Amigos e colegas de time veem personagem, patente, nível, sequência e conquistas. Na liga, desconhecidos veem só o nome do personagem, a patente e o XP da semana. Tarefas e recompensas nunca aparecem para ninguém." }),
+        ])
+    }),
+    Object.freeze({
+        id: "app",
+        icon: "settings",
+        title: "App e conta",
+        description: "Instalação, avisos e conexões.",
+        articles: Object.freeze([
+            Object.freeze({ title: "Instalar no celular", content: "Quando o navegador permite, aparece o botão 📲 Instalar no topo: o app passa a abrir como um aplicativo." }),
+            Object.freeze({ title: "Notificações", content: "Em Perfil › Conta: lembrete no horário escolhido se a meta não foi cumprida, aviso às 21 h quando a sequência está em risco e resumo semanal no domingo. Tudo desligável." }),
+            Object.freeze({ title: "Conectar ao Claude", content: "Em Perfil › Conta você gera uma chave para o Claude ver o seu dia e criar ou concluir tarefas por você. A chave pode ser revogada a qualquer momento." }),
+            Object.freeze({ title: "Som", content: "O botão 🔊 no topo liga e desliga os efeitos sonoros." }),
+        ])
+    }),
+]);
 
 
 /**

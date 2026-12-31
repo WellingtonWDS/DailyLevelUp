@@ -169,7 +169,8 @@ function creationTemplate(character) {
 
                 <p id="character-creation-error" class="mt-4 hidden rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert"></p>
 
-                <div class="mt-5 flex gap-2">
+                <!-- Rodapé preso no fim da janela: o botão de salvar fica sempre à vista -->
+                <div class="sticky bottom-0 -mx-5 -mb-5 mt-5 flex gap-2 border-t border-game-edge bg-game-panel px-5 py-4 sm:-mx-6 sm:-mb-6 sm:px-6">
                     ${editing ? `<button type="button" data-character-cancel
                         class="rounded-xl border border-game-edge2 px-4 py-3 text-sm text-gray-300 transition hover:bg-game-raise">Cancelar</button>` : ""}
                     <button type="submit" id="character-creation-submit"

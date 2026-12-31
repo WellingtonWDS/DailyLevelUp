@@ -42,7 +42,7 @@ Objetivo: uma aplicação estável, funcional e compreensível para quem acabou 
 | Erros de cadastro com nome de usuário e e-mail duplicados | ✅ no fluxo do n8n em `n8n/`; 🔜 falta importar na instância (`docs/n8n.md`) |
 | Dashboard com indicadores de progresso | ✅ |
 | Navegação SPA | ✅ |
-| Perfil em abas (Visão geral, Conquistas, Progressão, Conta) | ✅ |
+| Perfil em abas (Visão geral, Conquistas, Conta) | ✅ |
 | Logout com confirmação | ✅ |
 | Conquistas e aviso de desbloqueio | ✅ |
 | Sequência (streak) e escudos | ✅ |
@@ -276,6 +276,20 @@ Banco na migração `017_desempenho.sql`.
   fica no ícone (aparecia no canto da barra); "Penalidade -0" virou "Nenhuma"; sem "Sem descrição."
   nas recompensas; no celular, Recompensas mostra só pontos e disponíveis no topo e o herói do
   Arsenal é menor, para a loja aparecer na primeira tela.
+
+## Formulários, Perfil e Ajuda ✅
+
+- **Perfil**: saiu a aba Progressão, que era só um aviso de "em desenvolvimento" (atributos ficam
+  na Visão geral e a árvore tem tela própria); a aba Conta mostra o nome de usuário e o e-mail no
+  lugar de "Em breve".
+- **Formulários**: recompensa sem o campo "Tipo" (não aparecia em lugar nenhum), com descrição e
+  categoria marcadas como opcionais; tarefa com as 3 dificuldades lado a lado no celular (a janela
+  cabe na tela); recorrente com descrição opcional; editor de personagem com o botão de salvar
+  sempre visível.
+- **Ajuda** reescrita: 12 seções que cobrem tudo o que o jogo tem hoje (tela Hoje, personagem,
+  XP e moedas, meta, missões e expedição, sequência, habilidades, Arsenal, Jornada, conquistas,
+  recompensas, times e amigos, app e conta). A regra antiga da sequência ("uma tarefa no prazo")
+  foi corrigida para "meta do dia cumprida".
 
 ## Contínuo — Medir e ajustar ⏳
 

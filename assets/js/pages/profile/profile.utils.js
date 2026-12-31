@@ -4,7 +4,6 @@
 export const PROFILE_TABS = Object.freeze({
     OVERVIEW: "overview",
     ACHIEVEMENTS: "achievements",
-    PROGRESSION: "progression",
     ACCOUNT: "account"
 });
 

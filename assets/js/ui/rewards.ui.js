@@ -716,7 +716,7 @@ export function getRewardModalTemplate() {
                             class="mb-1 block
                                    text-xs text-gray-400"
                         >
-                            Descrição
+                            Descrição <span class="text-gray-500">(opcional)</span>
                         </label>
 
                         <textarea
@@ -751,6 +751,7 @@ export function getRewardModalTemplate() {
                                 type="number"
                                 id="reward-form-cost"
                                 min="1"
+                                placeholder="Ex.: 50"
                                 required
                                 class="w-full rounded-lg
                                        border border-game-edge2
@@ -805,19 +806,19 @@ export function getRewardModalTemplate() {
                                gap-3 sm:grid-cols-2"
                     >
 
-                        <div>
+                        <div class="sm:col-span-2">
                             <label
                                 for="reward-form-category"
                                 class="mb-1 block
                                        text-xs text-gray-400"
                             >
-                                Categoria
+                                Categoria <span class="text-gray-500">(opcional)</span>
                             </label>
 
                             <input
                                 type="text"
                                 id="reward-form-category"
-                                placeholder="Ex.: LAZER"
+                                placeholder="Ex.: Lazer"
                                 class="w-full rounded-lg
                                        border border-game-edge2
                                        bg-game-raise
@@ -826,7 +827,7 @@ export function getRewardModalTemplate() {
                             >
                         </div>
 
-                        <div>
+                        <div class="hidden">
                             <label
                                 for="reward-form-type"
                                 class="mb-1 block

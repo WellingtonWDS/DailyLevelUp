@@ -1105,8 +1105,8 @@ export function getNewTaskModalTemplate() {
                         </legend>
 
                         <div
-                            class="grid grid-cols-1
-                                   gap-2 sm:grid-cols-3"
+                            class="grid grid-cols-3
+                                   gap-2"
                         >
 
                             <label

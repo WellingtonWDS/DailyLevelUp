@@ -22,9 +22,6 @@ import {
     initAchievementsTab
 } from "./achievements.tab.js";
 
-import {
-    initProgressionTab
-} from "./progression.tab.js";
 
 import {
     initAccountTab
@@ -81,12 +78,6 @@ function getProfilePageTemplate() {
                     label: "Conquistas",
                     iconName: "award",
                     showAchievementBadge: true
-                })}
-
-                ${getProfileTabButton({
-                    tab: PROFILE_TABS.PROGRESSION,
-                    label: "Progressão",
-                    iconName: "analytics"
                 })}
 
                 ${getProfileTabButton({
@@ -299,14 +290,6 @@ async function renderProfileTab(
         case PROFILE_TABS.ACHIEVEMENTS:
 
             await initAchievementsTab(
-                content
-            );
-
-            break;
-
-        case PROFILE_TABS.PROGRESSION:
-
-            await initProgressionTab(
                 content
             );
 

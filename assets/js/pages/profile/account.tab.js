@@ -2,6 +2,9 @@ import {
     icon
 } from "../../ui/icons.ui.js";
 
+import { getUser } from "../../auth.js";
+import { escapeHtml } from "../../shared/format.js";
+
 import {
     setupLogout
 } from "../../ui/logout.ui.js";
@@ -17,6 +20,8 @@ import { notificationsSectionTemplate, initNotificationsSection } from "../../ui
  * Retorna o template da aba Conta.
  */
 function getProfileAccountTemplate() {
+
+    const user = getUser();
 
     return `
         <section class="space-y-5">
@@ -101,8 +106,7 @@ function getProfileAccountTemplate() {
                     </h3>
 
                     <p class="mt-1 text-sm text-gray-500">
-                        Seus dados pessoais serão exibidos e
-                        editados nesta área.
+                        O nome de usuário é como seus amigos te encontram.
                     </p>
                 </div>
 
@@ -128,7 +132,7 @@ function getProfileAccountTemplate() {
                         </p>
 
                         <p class="mt-1 text-sm text-gray-300">
-                            Em breve
+                            ${user?.username ? `@${escapeHtml(user.username)}` : "—"}
                         </p>
                     </div>
 
@@ -145,8 +149,8 @@ function getProfileAccountTemplate() {
                             E-mail
                         </p>
 
-                        <p class="mt-1 text-sm text-gray-300">
-                            Em breve
+                        <p class="mt-1 break-all text-sm text-gray-300">
+                            ${escapeHtml(user?.email || "—")}
                         </p>
                     </div>
                 </div>

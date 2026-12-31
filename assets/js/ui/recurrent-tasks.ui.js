@@ -1285,7 +1285,7 @@ export function getRecurrentTaskModalTemplate() {
                                 text-gray-400
                             "
                         >
-                            Descrição
+                            Descrição <span class="text-gray-500">(opcional)</span>
                         </label>
 
                         <textarea
@@ -1304,7 +1304,7 @@ export function getRecurrentTaskModalTemplate() {
                                 focus:border-purple-500
                                 focus:outline-none
                             "
-                            placeholder="Detalhes opcionais da rotina"
+                            placeholder="Detalhes da rotina"
                         ></textarea>
                     </div>
 
